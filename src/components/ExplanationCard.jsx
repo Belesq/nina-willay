@@ -8,7 +8,7 @@ export default function ExplanationCard({ summary }) {
   return (
     <section className="panel col-7" aria-labelledby="card-h">
       <h2 id="card-h">
-        Today's card — {summary.community.name} <Badge type="experimental" />
+        {summary.dayOffset === 1 ? "Tomorrow's" : "Today's"} card — {summary.community.name} <Badge type="experimental" />
         <SourceBadge summary={summary} />
       </h2>
       <p className={`status ${summary.postpone ? 'postpone' : 'window'}`} role="status">
