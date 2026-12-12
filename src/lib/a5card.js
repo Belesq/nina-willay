@@ -1,0 +1,147 @@
+// Builds a printable A5 (148 × 210 mm) SVG card from a daily summary. Icon-first, minimal text.
+// Units in the viewBox are millimetres.
+
+const esc = (s) =>
+  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = (h) => String(h).padStart(2, '0');
+
+const GREEN = '#2f7d4f';
+const RED = '#b3261e';
+const GREY = '#d9d2c8';
+const INK = '#2a1f17';
+
+function sector(cx, cy, r0, r1, h) {
+  const gap = 0.012;
+  const a0 = (h / 24) * 2 * Math.PI - Math.PI / 2 + gap;
+  const a1 = ((h + 1) / 24) * 2 * Math.PI - Math.PI / 2 - gap;
+  const p = (r, a) => `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`;
+  return `M ${p(r1, a0)} A ${r1} ${r1} 0 0 1 ${p(r1, a1)} L ${p(r0, a1)} A ${r0} ${r0} 0 0 0 ${p(r0, a0)} Z`;
+}
+
+function windStrokes(maxWind) {
+  if (maxWind == null) return 0;
+  if (maxWind < 15) return 1;
+  if (maxWind < 25) return 2;
+  return 3;
+}
+
+function dropLevel(minRh) {
+  if (minRh == null) return null;
+  if (minRh >= 50) return 'full';
+  if (minRh >= 30) return 'half';
+  return 'empty';
+}
+
+export function a5Classification(summary) {
+  const inWindow = (hr) => summary.windows.some((w) => hr >= w.start && hr < w.end);
+  const hours = Array.from({ length: 24 }, (_, hr) => {
+    const h = summary.hours.find((x) => new Date(x.time).getHours() === hr);
+    if (inWindow(hr)) return 'lower';
+    if (h?.risk.score != null && h.risk.score >= 45) return 'higher';
+    return 'other';
+  });
+  return {
+    hours,
+    strokes: windStrokes(summary.daylight?.maxWind),
+    drop: dropLevel(summary.daylight?.minRh),
+  };
+}
+
+export function buildA5Svg(summary) {
+  const { hours, strokes, drop } = a5Classification(summary);
+  const name = esc(summary.community.name);
+  const status = summary.postpone
+    ? 'POSTPONE BURNING'
+    : `LOWER RELATIVE RISK ${summary.windows.map((w) => `${pad(w.start)}–${pad(w.end)}`).join(' · ')}`;
+  const cx = 74, cy = 90;
+
+  const segs = hours
+    .map((k, hr) => `<path d="${sector(cx, cy, 22, 35, hr)}" fill="${k === 'lower' ? GREEN : k === 'higher' ? RED : GREY}"/>`)
+    .join('');
+  const labels = [0, 6, 12, 18]
+    .map((hr) => {
+      const a = (hr / 24) * 2 * Math.PI - Math.PI / 2;
+      return `<text x="${(cx + 40 * Math.cos(a)).toFixed(1)}" y="${(cy + 40 * Math.sin(a) + 1.6).toFixed(1)}" font-size="4.5" text-anchor="middle" fill="${INK}">${pad(hr)}</text>`;
+    })
+    .join('');
+
+  // Sun (midday, bottom) and moon (midnight, top) inside the ring.
+  const sun = `<g transform="translate(${cx} ${cy + 13})"><circle r="3" fill="#e0a100"/>${[0, 45, 90, 135, 180, 225, 270, 315]
+    .map((d) => `<line x1="0" y1="-4.2" x2="0" y2="-5.6" stroke="#e0a100" stroke-width="0.8" transform="rotate(${d})"/>`)
+    .join('')}</g>`;
+  const moon = `<path transform="translate(${cx} ${cy - 13})" d="M 1.5 -3.2 A 3.4 3.4 0 1 0 1.5 3.2 A 2.6 2.6 0 1 1 1.5 -3.2 Z" fill="#6b5d52"/>`;
+
+  // Wind arrow with 1–3 speed strokes.
+  const wx = 18, wy = 152;
+  const windLines = Array.from({ length: strokes }, (_, i) =>
+    `<line x1="${wx}" y1="${wy - 6 + i * 6}" x2="${wx + 14}" y2="${wy - 6 + i * 6}" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`
+  ).join('');
+  const wind = `<g>${windLines}<line x1="${wx + 18}" y1="${wy}" x2="${wx + 40}" y2="${wy}" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><path d="M ${wx + 40} ${wy - 4.5} L ${wx + 47} ${wy} L ${wx + 40} ${wy + 4.5} Z" fill="${INK}"/></g>
+    <text x="${wx + 24}" y="${wy + 13}" font-size="4" text-anchor="middle" fill="${INK}">${summary.daylight?.maxWind != null ? `max ${Math.round(summary.daylight.maxWind)} km/h` : 'wind n/a'}</text>`;
+
+  // Humidity drop: full / half / empty.
+  const dx = 110, dy = 152;
+  const dropPath = `M ${dx} ${dy - 11} C ${dx + 3} ${dy - 6}, ${dx + 8} ${dy - 1}, ${dx + 8} ${dy + 3} A 8 8 0 0 1 ${dx - 8} ${dy + 3} C ${dx - 8} ${dy - 1}, ${dx - 3} ${dy - 6}, ${dx} ${dy - 11} Z`;
+  const fillY = drop === 'full' ? dy - 12 : drop === 'half' ? dy + 1 : dy + 12;
+  const humidity = `<defs><clipPath id="dropclip"><path d="${dropPath}"/></clipPath></defs>
+    <rect x="${dx - 9}" y="${fillY}" width="18" height="${dy + 12 - fillY}" fill="#2a6fb0" clip-path="url(#dropclip)"/>
+    <path d="${dropPath}" fill="none" stroke="#2a6fb0" stroke-width="1.2"/>
+    <text x="${dx}" y="${dy + 16}" font-size="4" text-anchor="middle" fill="${INK}">${summary.daylight?.minRh != null ? `min ${summary.daylight.minRh}% humidity` : 'humidity n/a'}</text>`;
+
+  // Checklist icons.
+  const box = (x, y) => `<rect x="${x}" y="${y}" width="6" height="6" rx="1" fill="none" stroke="${INK}" stroke-width="0.8"/>`;
+  const firebreak = (x, y) =>
+    `<path d="M ${x} ${y + 8} L ${x + 4} ${y} L ${x + 8} ${y + 8} L ${x + 12} ${y} L ${x + 16} ${y + 8}" fill="none" stroke="${RED}" stroke-width="1.2"/><line x1="${x}" y1="${y + 11}" x2="${x + 16}" y2="${y + 11}" stroke="${INK}" stroke-width="1.6" stroke-dasharray="2 1.2"/>`;
+  const willaq = (x, y) =>
+    `<circle cx="${x + 5}" cy="${y + 2.5}" r="2.5" fill="${INK}"/><path d="M ${x + 1} ${y + 12} Q ${x + 5} ${y + 4} ${x + 9} ${y + 12} Z" fill="${INK}"/><path d="M ${x + 11} ${y + 1} Q ${x + 14} ${y + 4} ${x + 11} ${y + 7} M ${x + 13.5} ${y - 0.5} Q ${x + 17.5} ${y + 4} ${x + 13.5} ${y + 8.5}" fill="none" stroke="${INK}" stroke-width="0.8"/>`;
+  const water = (x, y) =>
+    `<path d="M ${x + 1} ${y + 2} L ${x + 11} ${y + 2} L ${x + 9.5} ${y + 12} L ${x + 2.5} ${y + 12} Z" fill="#2a6fb0"/><path d="M ${x + 13} ${y} L ${x + 13} ${y + 8} M ${x + 11} ${y + 8} L ${x + 15} ${y + 8} L ${x + 14} ${y + 12} L ${x + 12} ${y + 12} Z" fill="#8a5a2b" stroke="#8a5a2b" stroke-width="0.8"/>`;
+  const items = [
+    ['Firebreak', firebreak],
+    ['Tell Willaq', willaq],
+    ['Water + soil', water],
+  ]
+    .map(([label, icon], i) => {
+      const x = 12 + i * 45;
+      return `<g>${icon(x + 8, 179)}${box(x, 194)}<text x="${x + 9}" y="${199}" font-size="4.2" fill="${INK}">${label}</text><text x="${x + 2}" y="${182}" font-size="5" font-weight="700" fill="${INK}">${i + 1}</text></g>`;
+    })
+    .join('');
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="148mm" height="210mm" viewBox="0 0 148 210" font-family="Arial, Helvetica, sans-serif">
+  <title>Nina Willay card — ${name} — ${summary.date}</title>
+  <rect width="148" height="210" fill="#ffffff"/>
+  <text x="10" y="14" font-size="6" font-weight="700" fill="${INK}">NINA WILLAY</text>
+  <text x="138" y="14" font-size="5" text-anchor="end" fill="${INK}">${summary.date}</text>
+  <text x="10" y="27" font-size="10" font-weight="700" fill="${INK}">${name}</text>
+  <text x="138" y="27" font-size="3.2" text-anchor="end" fill="#5c4500">EXPERIMENTAL${summary.isDemo ? ' · DEMO DATA' : ''}</text>
+  <rect x="10" y="33" width="128" height="13" rx="3" fill="${summary.postpone ? RED : GREEN}"/>
+  <text x="74" y="41.6" font-size="${status.length > 34 ? 4.4 : 5.5}" font-weight="700" text-anchor="middle" fill="#fff">${esc(status)}</text>
+  ${segs}
+  ${labels}
+  ${sun}
+  ${moon}
+  <g transform="translate(10 135)">
+    <rect width="5" height="4" fill="${GREEN}"/><text x="7" y="3.4" font-size="3.6" fill="${INK}">lower relative risk</text>
+    <rect x="48" width="5" height="4" fill="${RED}"/><text x="55" y="3.4" font-size="3.6" fill="${INK}">higher</text>
+    <rect x="78" width="5" height="4" fill="${GREY}"/><text x="85" y="3.4" font-size="3.6" fill="${INK}">night / other</text>
+  </g>
+  ${wind}
+  ${humidity}
+  <line x1="10" y1="172" x2="138" y2="172" stroke="${GREY}" stroke-width="0.4"/>
+  ${items}
+  <text x="74" y="206.5" font-size="2.9" text-anchor="middle" fill="${INK}">Experimental indicator. Does not guarantee safety. Follow local rules and authorities.</text>
+</svg>`;
+}
+
+export function downloadA5Svg(summary) {
+  const svg = buildA5Svg(summary);
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `nina-willay-card-${summary.community.id}-${summary.date}.svg`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
