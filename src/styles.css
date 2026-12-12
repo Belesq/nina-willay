@@ -130,6 +130,15 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .sms { background: #e7f0ff; border-radius: 14px 14px 14px 4px; padding: 10px 12px; max-width: 420px; font-family: ui-monospace, Consolas, monospace; font-size: .9rem; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
+/* Why strip */
+.why { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: var(--radius); padding: 10px 16px; margin: 0; }
+.why > summary { font-size: 1.05rem; padding: 4px 0; }
+.why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 20px; }
+.why h3 { font-size: .95rem; margin: 8px 0 4px; }
+.why p, .why ul { margin: 0; font-size: .92rem; }
+.why ul { padding-left: 18px; }
+.source-placeholder { font-size: .8rem; color: var(--muted); }
+
 /* Phone simulator */
 .phone-layout { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
 .phone { width: 280px; flex: 0 0 auto; border: 10px solid #1d1611; border-radius: 34px; background: #fff; padding: 22px 12px 16px; position: relative; min-height: 420px; box-shadow: 0 6px 20px rgba(0,0,0,.12); }

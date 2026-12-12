@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { COMMUNITIES, fetchHourly, dailySummary } from '../engine/index.js';
 import Badge from './Badge.jsx';
+import WhyStrip from './WhyStrip.jsx';
 import CommunitySelector from './CommunitySelector.jsx';
 import CommunityMap from './CommunityMap.jsx';
 import CycleRunner from './CycleRunner.jsx';
@@ -44,6 +45,7 @@ export default function Dashboard() {
 
   return (
     <div className="grid">
+      <WhyStrip />
       <section className="panel col-12" aria-labelledby="community-h">
         <h2 id="community-h">
           Community <Badge type="approx" /> <Badge type="demo">Demo communities</Badge>
