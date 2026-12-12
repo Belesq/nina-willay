@@ -58,7 +58,7 @@ button { font: inherit; }
 
 /* Layout */
 main { max-width: 1200px; margin: 0 auto; padding: 20px; }
-.grid { display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(12, minmax(0, 1fr)); }
 .col-12 { grid-column: span 12; }
 .col-7 { grid-column: span 7; }
 .col-5 { grid-column: span 5; }
@@ -253,7 +253,9 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .layer-toggles { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; margin-top: 8px; font-size: .92rem; }
 .layer-toggles label { font-weight: 600; cursor: pointer; }
 .pa-note { margin: 4px 0; padding: 6px 10px; background: #e6f3ea; color: #1f5a37; border-left: 4px solid #2f7d4f; border-radius: 6px; font-size: .88rem; }
+.obs-form .obs-q { white-space: normal; }
 .obs-q { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; font-weight: 600; }
+.obs-q select { width: 100%; }
 .obs-q select, .obs-q input { font: inherit; font-weight: 400; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; max-width: 100%; }
 .obs-compare { width: 100%; border-collapse: collapse; font-size: .88rem; margin-bottom: 6px; }
 .obs-compare th, .obs-compare td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -263,3 +265,4 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .legal-note { margin: 8px 0; padding: 8px 12px; background: #f3efe8; border-left: 4px solid var(--muted); border-radius: 6px; font-size: .88rem; color: var(--ink); }
 .site-footer p { margin: 0 0 4px; }
 .site-footer .attribution a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 520px) { .badge { white-space: normal; } }
