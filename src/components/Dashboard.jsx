@@ -7,6 +7,7 @@ import CycleRunner from './CycleRunner.jsx';
 import RiskChart from './RiskChart.jsx';
 import ExplanationCard from './ExplanationCard.jsx';
 import MessagesPanel from './MessagesPanel.jsx';
+import AuditLog from './AuditLog.jsx';
 
 export default function Dashboard() {
   const [selectedId, setSelectedId] = useState(COMMUNITIES[0].id);
@@ -42,6 +43,7 @@ export default function Dashboard() {
       {summary && <RiskChart summary={summary} />}
       {summary && <ExplanationCard summary={summary} />}
       {summary && <MessagesPanel summary={summary} />}
+      <AuditLog />
 
     </div>
   );
