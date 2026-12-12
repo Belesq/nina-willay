@@ -1,19 +1,20 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { MapContainer, TileLayer, CircleMarker, Tooltip, useMap } from 'react-leaflet';
 
 const FIT = { padding: [24, 24], maxZoom: 12 };
 const boundsOf = (cs) => cs.map((c) => [c.lat, c.lon]);
+const NO_POINTS = [];
 
 // On load: fit all communities. On selection change: pan to the selected one without zooming
 // in, so the other communities stay visible when possible.
-function Framing({ communities, selected }) {
+function Framing({ points, selected }) {
   const map = useMap();
   const first = useRef(true);
   useEffect(() => {
     // Initial fit comes from MapContainer `bounds`; refit (no animation) when the layout size changes.
     const fit = () => {
       map.invalidateSize({ animate: false });
-      map.fitBounds(boundsOf(communities), { ...FIT, animate: false });
+      map.fitBounds(points, { ...FIT, animate: false });
     };
     const t = setTimeout(fit, 200);
     window.addEventListener('resize', fit);
@@ -21,7 +22,7 @@ function Framing({ communities, selected }) {
       clearTimeout(t);
       window.removeEventListener('resize', fit);
     };
-  }, [map, communities]);
+  }, [map, points]);
   useEffect(() => {
     if (first.current) {
       first.current = false;
@@ -34,11 +35,13 @@ function Framing({ communities, selected }) {
   return null;
 }
 
-export default function CommunityMap({ communities, selectedId, onSelect, picking = false, children }) {
+export default function CommunityMap({ communities, selectedId, onSelect, picking = false, extraPoints = NO_POINTS, children }) {
   const selected = communities.find((c) => c.id === selectedId);
+  // Always includes all communities; extra points (hotspots) widen the frame if needed.
+  const points = useMemo(() => [...boundsOf(communities), ...boundsOf(extraPoints)], [communities, extraPoints]);
   return (
     <div className={`map${picking ? ' picking' : ''}`} aria-label="Map of demo communities (approximate locations), declared burns and satellite hotspots" role="region">
-      <MapContainer bounds={boundsOf(communities)} boundsOptions={FIT} zoomSnap={0.25} scrollWheelZoom={false} style={{ height: '100%', width: '100%' }}>
+      <MapContainer bounds={points} boundsOptions={FIT} zoomSnap={0.25} scrollWheelZoom={false} style={{ height: '100%', width: '100%' }}>
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -60,7 +63,7 @@ export default function CommunityMap({ communities, selectedId, onSelect, pickin
             </CircleMarker>
           );
         })}
-        <Framing communities={communities} selected={selected} />
+        <Framing points={points} selected={selected} />
         {children}
       </MapContainer>
     </div>

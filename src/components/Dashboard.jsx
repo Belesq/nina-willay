@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { COMMUNITIES, fetchHourly, dailySummary } from '../engine/index.js';
+import { COMMUNITIES, fetchHourly, dailySummary, crossCheck } from '../engine/index.js';
 import Badge from './Badge.jsx';
 import WhyStrip from './WhyStrip.jsx';
 import CommunitySelector from './CommunitySelector.jsx';
@@ -15,6 +15,12 @@ import PrintableCard from './PrintableCard.jsx';
 import DeclarationLayer, { MapClickCatcher } from './DeclarationLayer.jsx';
 import DeclareForm from './DeclareForm.jsx';
 import { useDeclarations } from '../lib/declarations.js';
+import { loadSatellite, loadExampleDeclarations } from '../lib/satellite.js';
+import HotspotLayer from './HotspotLayer.jsx';
+import SatellitePanel from './SatellitePanel.jsx';
+
+const SATELLITE = loadSatellite();
+const EXAMPLE_DECLARATIONS = loadExampleDeclarations(SATELLITE.kind);
 
 const DAYS = [
   { offset: 0, label: 'Today' },
@@ -29,7 +35,10 @@ export default function Dashboard() {
   const [dayOffset, setDayOffset] = useState(0);
   const [declaring, setDeclaring] = useState(false);
   const [draft, setDraft] = useState(null);
-  const declarations = useDeclarations();
+  const ownDeclarations = useDeclarations();
+  const declarations = useMemo(() => [...EXAMPLE_DECLARATIONS, ...ownDeclarations], [ownDeclarations]);
+  const checks = useMemo(() => crossCheck(SATELLITE.hotspots, declarations), [declarations]);
+  const [hotspotId, setHotspotId] = useState(null);
 
   useEffect(() => {
     let alive = true;
@@ -56,11 +65,12 @@ export default function Dashboard() {
         <h2 id="community-h">
           Community <Badge type="approx" /> <Badge type="demo">Demo communities</Badge>
         </h2>
-        <p className="sub">Five pilot communities in the Sacred Valley (approximate district-capital coordinates). Declare a planned burn by clicking on the map.</p>
+        <p className="sub">Five pilot communities in the Sacred Valley (approximate district-capital coordinates). Declare a planned burn by clicking on the map. Small dots are satellite hotspots; D = declared burn.</p>
         <CommunitySelector communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} />
-        <CommunityMap communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} picking={declaring}>
+        <CommunityMap communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} picking={declaring} extraPoints={SATELLITE.hotspots}>
           <MapClickCatcher active={declaring} onPick={(p) => { setDraft(p); setDeclaring(false); }} />
           <DeclarationLayer declarations={declarations} draft={draft} />
+          <HotspotLayer checks={checks} selectedId={hotspotId} onSelect={setHotspotId} />
         </CommunityMap>
         <DeclareForm
           communities={COMMUNITIES}
@@ -74,6 +84,7 @@ export default function Dashboard() {
         {error && <p className="error" role="alert">Could not load weather: {error}</p>}
         {!weather && !error && <p className="meta" aria-live="polite">Loading weather…</p>}
       </section>
+      <SatellitePanel satellite={SATELLITE} checks={checks} selectedId={hotspotId} onSelect={setHotspotId} />
       <CycleRunner key={community.id} community={community} />
       <div className="col-12 row" role="group" aria-label="Choose the day">
         <div className="tabs" style={{ margin: 0 }}>

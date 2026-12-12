@@ -362,6 +362,62 @@ export function explainSteps(prior, pEgivenH1, pEgivenH0) {
   ];
 }
 
+// --- confidence.js --------------------------------------------------------
+// Confidence in the INFORMATION about a hotspot, never blame on people.
+export const CONFIDENCE_LEVELS = [
+  { id: 'satellite_unverified', label: 'Satellite only, unverified', color: '#8a8a8a', text: 'One satellite detection. Could be a fire, a controlled burn or a false detection.' },
+  { id: 'community_report_received', label: 'Community report received', color: '#1d5fbf', text: 'A community declaration matches this place and time.' },
+  { id: 'corroborated_by_second_source', label: 'Corroborated by a second source', color: '#b88a00', text: 'A second detection (another pass or satellite) within 1 km and 3 h.' },
+  { id: 'confirmed_by_authority', label: 'Confirmed by an authority', color: '#6a2c91', text: 'An authority or brigade confirmed it.' },
+];
+
+// --- verify.js ------------------------------------------------------------
+function km(a, b) {
+  const R = 6371;
+  const r = (d) => (d * Math.PI) / 180;
+  const s = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lon - a.lon) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(s));
+}
+
+// Declaration window → [start, end] in ms, local time.
+function windowOf(d) {
+  const [y, m, day] = d.date.split('-').map(Number);
+  return [new Date(y, m - 1, day, d.start).getTime(), new Date(y, m - 1, day, d.end).getTime()];
+}
+
+// crossCheck(hotspots, declarations, { radiusKm = 2 }) -> one result per hotspot:
+// { hotspot, declared, declaration, distanceKm, level, priority, reasons[], corroborations }
+export function crossCheck(hotspots, declarations, { radiusKm = 2 } = {}) {
+  return hotspots.map((h) => {
+    const t = new Date(h.time).getTime();
+    const matches = declarations
+      .map((d) => ({ d, dist: km(h, d), win: windowOf(d) }))
+      .filter((x) => x.dist <= radiusKm && t >= x.win[0] && t <= x.win[1])
+      .sort((a, b) => a.dist - b.dist);
+    const others = hotspots.filter((o) => o !== h && km(h, o) <= 1 && Math.abs(new Date(o.time).getTime() - t) <= 3 * 3600000);
+    const declared = matches.length > 0;
+    const level = h.authorityConfirmed
+      ? 'confirmed_by_authority'
+      : others.length
+        ? 'corroborated_by_second_source'
+        : declared
+          ? 'community_report_received'
+          : 'satellite_unverified';
+    const reasons = [];
+    if (declared) {
+      const m = matches[0];
+      reasons.push(`Matches a declared ${m.d.type.toLowerCase()} (${m.d.communityName}, ${String(m.d.start).padStart(2, '0')}:00–${String(m.d.end).padStart(2, '0')}:00) ${m.dist.toFixed(1)} km away.`);
+    } else {
+      reasons.push(`No declaration within ${radiusKm} km and inside its time window.`);
+      reasons.push('This does not mean anyone did something wrong: many burns are not declared yet, and satellites also make false detections.');
+    }
+    if (others.length) reasons.push(`${others.length} other detection(s) within 1 km and 3 h.`);
+    if (h.authorityConfirmed) reasons.push(h.note ?? 'Confirmed by an authority.');
+    const priority = h.authorityConfirmed ? 'follow_official' : declared ? 'monitor' : others.length ? 'check_first' : 'check';
+    return { hotspot: h, declared, declaration: matches[0]?.d ?? null, distanceKm: matches[0]?.dist ?? null, level, priority, reasons, corroborations: others.length };
+  });
+}
+
 // --- agents.js ------------------------------------------------------------
 // runCycle(community) -> steps[] (per contract). Returns the steps of the rule-based pipeline. Each step: { agent, text, status }
 // status: 'ok' | 'warn' | 'info'. The UI reveals them one by one.
