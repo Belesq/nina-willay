@@ -1,1 +1,120 @@
-# nina-willay
+# Nina Willay
+
+**Live demo:** https://nina-willay-five.vercel.app · **Repo:** https://github.com/<ORG>/<REPO> *(replace with the final repo link)* · **Video:** *(add unlisted YouTube link)*
+
+Built for the Blind Spot Hackathon 2026 (24 hours, team of four).
+
+## 1. One-line pitch
+
+A community fire-prevention early-warning system that turns weather, satellite and community information into localized, explainable and accessible alerts for rural Andean communities, and checks that they were delivered.
+
+*We don't fight the tradition. We make it safer, coordinated and verifiable.*
+
+## 2. Why it matters
+
+- In Peru, agricultural burning is an everyday farming tool for clearing fields and renewing pastures. SERFOR told Congress that **98% of forest fires come from agricultural burns that get out of control** [S1]. MINAM and IGP phrase it as 98% human-caused, mostly agricultural [S4, S5].
+- Fires are deadly in the same region we are building for. Media reported **seven deaths from forest fires in Cusco in 2026** as of 16 Oct, including the first death of the season in Yanatile, Calca [S18]. INDECI counted **1,754 fires and 35 deaths** in 2024 up to 25 Nov [S15].
+- Bans have not worked. Burning agrarian waste is prohibited (DS 011-2026-MIDAGRI, Art. 28, which replaced DS 016-2012-AG) [S19], yet researchers in Cusco find that farmers keep using fire because it is fast, cheap and has few alternatives, and that policy relies on prohibition [S5, S6]. Studies recommend community-based fire management and legal recognition of controlled burns [S7].
+- Many farmers say they lack guidance on timing and conditions that make a fire controllable [S5].
+
+Sources are in [`docs/SOURCES.md`](docs/SOURCES.md). The IDs in brackets refer to that file.
+
+## 3. After the headlines
+
+Every dry season Peru's wildfires make headlines; then the rains come, the cameras leave, and nothing changes until next year. Prevention has to happen in exactly those quiet months after the headlines.
+
+## 4. Who else is working on it
+
+Detection, warnings and response already have many actors: SENAMHI (regional fire-weather advisories), SERFOR and NASA FIRMS (detection), IGP (research and indicators), INDECI (emergency response). We use them as **data sources, not competitors**. We did not find a Peruvian public tool for coordinating burns **before** ignition, which is our hypothesis. Chile has a burn-notice system, but it requires registered property documents.
+
+Full audit with search terms, what we found and what would prove us wrong: [`docs/NEGLECT.md`](docs/NEGLECT.md).
+
+## 5. Why 24 hours was enough (what works)
+
+Only what was built in the 24 hours is judged, so here is what the app does. *Team: tick what works at the 09:00 freeze and delete the rest.*
+
+| Feature | Works on the public URL |
+|---|---|
+| Hourly weather from Open-Meteo with source and time | ☐ |
+| Experimental hourly risk indicator with reasons and missing-data list | ☐ |
+| "Lower relative risk" hours, or "Postpone burning today" | ☐ |
+| "Run today's cycle" button showing the pipeline live (Forecaster, Verifier, Critic, Communicator) | ☐ |
+| Explanation card (status, variables, why, source and time, uncertainty, advice) | ☐ |
+| Radio script (ES/EN) and SMS text | ☐ |
+| Audit log (localStorage, labelled demo) | ☐ |
+| Burn declaration on the map | ☐ |
+| NASA FIRMS historical replay cross-checked against declarations | ☐ |
+| Bayesian view with editable assumptions | ☐ |
+| Willaq messenger (assign, confirm, escalate) | ☐ |
+| Phone simulator (SMS and voice call with transcript) | ☐ |
+| Printable A5 card | ☐ |
+| "What Nina Willay cannot do yet" page, privacy note, REAL/DEMO badges | ☐ |
+
+Rough but working beats polished but fake: every screen is labelled **REAL DATA**, **HISTORICAL REPLAY**, **DEMO PEOPLE / DEMO DATA**, **TEMP AUDIO**, **EXPERIMENTAL** or **ILLUSTRATIVE SIMULATION**.
+
+## 6. Demo
+
+- **Public URL:** https://nina-willay-five.vercel.app
+- **Video (max 2:00):** *(add link)*
+
+A judge's path: pick a community, press **Run today's cycle**, read the explanation card, open the radio script and phone simulator, declare a burn on the map, and check the satellite cross-check and Bayesian view.
+
+## 7. How it works
+
+- **Architecture:** static web app, no backend. Vite + React + react-leaflet, deployed on Vercel from GitHub. Weather is fetched from Open-Meteo in the browser. FIRMS hotspots are a JSON file in the repo (historical replay). Declarations, logs and Willaq events live in localStorage.
+- **No LLM is needed.** Rules and templates produce every message, so the core cannot fail on a quota.
+- **Data:** Open-Meteo hourly forecast (CC BY 4.0, non-commercial free tier) [S23]; NASA FIRMS VIIRS 375 m hotspots [S24]; five approximate pilot points in the Sacred Valley / Calca area (Calca, Pisac, Urubamba, Ollantaytambo, Chinchero).
+- **Risk indicator (experimental, weights are unvalidated assumptions):**
+
+```
+score = 0.45 * min(100, wind_kmh / 30 * 100)
+      + 0.35 * (100 - relative_humidity)
+      + 0.20 * min(100, dry_days / 15 * 100)
+```
+
+  Levels: Low, Moderate, High, Very high. A "lower relative risk" window is a block of at least 2 hours between 06:00 and 17:00 local with score below 45 and wind below 15 km/h. If none exists, the app says **Postpone burning today**. The idea of using dry days comes from IGP's monitoring [S14].
+- **Confidence levels** for information: satellite unverified, community report received, corroborated by a second source, confirmed by authority. A hotspot is never presented as a confirmed fire.
+- **Bayesian view:** illustrative, editable assumptions, *not calibrated values*.
+
+Weather data by [Open-Meteo.com](https://open-meteo.com/).
+
+## 8. What Nina Willay cannot do yet
+
+It is an experiment. The indicator is unvalidated and is not a fire probability, the app never says "safe", hotspots are a historical replay, people and declarations are demo data, Quechua audio is a placeholder unless a native speaker recorded it, nothing was tested with real phones or communities, and it does not replace authorities or firefighters. Burning agrarian waste is prohibited in Peru, and this tool is not a permit system. See [`docs/CANNOT_DO_YET.md`](docs/CANNOT_DO_YET.md) and [`docs/PRIVACY.md`](docs/PRIVACY.md).
+
+## 9. Next steps and sustainability
+
+These are hypotheses, not commitments:
+
+- **Pilot** with a Cusco municipality and community authorities, agreeing first how declarations may be used.
+- **Native Quechua recordings** and testing wording and the printable card with community members.
+- **Free for communities.** Possible funders: municipal and risk-management budgets, SERFOR and INDECI, agricultural insurers, payment-for-ecosystem-services programmes, protected areas.
+- **Validate the indicator** against real outcomes, and compare it with SENAMHI's advisories.
+- **Extend to frost (heladas) warnings**, where SENAMHI has already shown that plain-language formats work [S11].
+- **Production data:** Open-Meteo's free tier is non-commercial, so a deployed service would need a paid plan or another source.
+
+## 10. Sources
+
+Full list with links, publishers, dates and English summaries: [`docs/SOURCES.md`](docs/SOURCES.md). The main ones:
+
+- SERFOR, presentation to the Peruvian Congress, 1 Sep 2023: 98% of forest fires due to uncontrolled agricultural burns [S1]
+- MINEDU teacher leaflet (2024) and MINAM via Andina [S2, S4]
+- IGP + UNSAAC, *Fire use and the role of the population… in Cusco*, May 2023 [S5]; Alvarez et al., IJDRR, 2025 [S6]
+- Luna-Celino et al. (UEA), *Journal of Rural Studies*, May 2025 [S7]
+- IGP, *Heat spots from satellites… in Andean Cusco*, Apr 2024: satellites miss small burns [S9]
+- SENAMHI Tambos warning redesign, 2025 [S11]; SENAMHI fire-conditions advisories [S12]
+- INDECI via Andina, 25 Nov 2024 [S15]; news on 2024, 2025 and 2026 fires from El Búho, Andina, Infobae, La República, RPP, Correo [S16–S18]
+- El Peruano, DS 011-2026-MIDAGRI, 9 Oct 2026 (repeals DS 016-2012-AG) [S19]
+- Chile CONAF burn notice, via ChileAtiende and press [S21]
+- Open-Meteo [S23]; NASA FIRMS [S24]
+
+Non-English sources are Spanish; the summaries are our own English paraphrases.
+
+## 11. AI tools used
+
+- **Codex** for the forecasting and risk engine and the interface (two team members).
+- **Claude Code / Codex** for data preparation. *(confirm exact tool)*
+- **Claude (chat)** for research, documentation, the video script and review of the project as a judge would.
+- **StarChart** was used to explain physics and for training only. It is not integrated in the app, and the team gives feedback to StarChart separately.
+
+*(Team: confirm this list matches what each person actually used before submitting.)*
