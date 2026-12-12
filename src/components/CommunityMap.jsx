@@ -34,10 +34,10 @@ function Framing({ communities, selected }) {
   return null;
 }
 
-export default function CommunityMap({ communities, selectedId, onSelect, children }) {
+export default function CommunityMap({ communities, selectedId, onSelect, picking = false, children }) {
   const selected = communities.find((c) => c.id === selectedId);
   return (
-    <div className="map" aria-label="Map of demo communities (approximate locations)" role="region">
+    <div className={`map${picking ? ' picking' : ''}`} aria-label="Map of demo communities (approximate locations), declared burns and satellite hotspots" role="region">
       <MapContainer bounds={boundsOf(communities)} boundsOptions={FIT} zoomSnap={0.25} scrollWheelZoom={false} style={{ height: '100%', width: '100%' }}>
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'

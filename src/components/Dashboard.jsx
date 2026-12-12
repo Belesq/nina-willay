@@ -12,6 +12,9 @@ import AuditLog from './AuditLog.jsx';
 import PhoneSimulator from './PhoneSimulator.jsx';
 import WillaqPanel from './WillaqPanel.jsx';
 import PrintableCard from './PrintableCard.jsx';
+import DeclarationLayer, { MapClickCatcher } from './DeclarationLayer.jsx';
+import DeclareForm from './DeclareForm.jsx';
+import { useDeclarations } from '../lib/declarations.js';
 
 const DAYS = [
   { offset: 0, label: 'Today' },
@@ -24,6 +27,9 @@ export default function Dashboard() {
   const [weather, setWeather] = useState(null);
   const [error, setError] = useState(null);
   const [dayOffset, setDayOffset] = useState(0);
+  const [declaring, setDeclaring] = useState(false);
+  const [draft, setDraft] = useState(null);
+  const declarations = useDeclarations();
 
   useEffect(() => {
     let alive = true;
@@ -50,9 +56,21 @@ export default function Dashboard() {
         <h2 id="community-h">
           Community <Badge type="approx" /> <Badge type="demo">Demo communities</Badge>
         </h2>
-        <p className="sub">Five pilot communities in the Sacred Valley. Markers use approximate district-capital coordinates.</p>
+        <p className="sub">Five pilot communities in the Sacred Valley (approximate district-capital coordinates). Declare a planned burn by clicking on the map.</p>
         <CommunitySelector communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} />
-        <CommunityMap communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} />
+        <CommunityMap communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} picking={declaring}>
+          <MapClickCatcher active={declaring} onPick={(p) => { setDraft(p); setDeclaring(false); }} />
+          <DeclarationLayer declarations={declarations} draft={draft} />
+        </CommunityMap>
+        <DeclareForm
+          communities={COMMUNITIES}
+          draft={draft}
+          declaring={declaring}
+          setDeclaring={setDeclaring}
+          declarations={declarations}
+          suggestedWindow={summary && summary.dayOffset === 0 ? summary.windows[0] : null}
+          onDone={() => { setDraft(null); setDeclaring(false); }}
+        />
         {error && <p className="error" role="alert">Could not load weather: {error}</p>}
         {!weather && !error && <p className="meta" aria-live="polite">Loading weather…</p>}
       </section>
