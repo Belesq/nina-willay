@@ -130,7 +130,12 @@ export default function Dashboard() {
         </div>
         {summary?.isForecast && <span className="meta">Forecast: less certain than today.</span>}
       </div>
-      {error && <p className="col-12 meta">Weather unavailable: the chart, card and messages will appear when the request succeeds (use “Try again” above).</p>}
+      {error && (
+        <div className="col-12 error-box">
+          <p>Weather unavailable for {community.name}: the chart, card and messages will appear when the request succeeds.</p>
+          <button type="button" className="btn" onClick={() => setAttempt((n) => n + 1)}>Try again</button>
+        </div>
+      )}
       {weather && !summary && <p className="col-12 error" role="alert">No hourly data for this day in the weather response.</p>}
       {summary && <RiskChart summary={summary} />}
       {summary && <ExplanationCard summary={summary} />}
