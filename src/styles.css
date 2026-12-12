@@ -222,5 +222,28 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 
 .empty { color: var(--muted); font-style: italic; }
 .error { background: #fde3df; color: #7d1a12; padding: 10px; border-radius: 8px; }
+.error-box { background: #fde3df; color: #7d1a12; padding: 10px 12px; border-radius: 8px; margin-top: 10px; }
+.error-box p { margin: 0 0 8px; }
 .site-footer { max-width: 1200px; margin: 0 auto; padding: 20px; color: var(--muted); font-size: .85rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+
+/* Tour */
+.tour-start { position: fixed; right: 16px; bottom: 16px; z-index: 1200; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+.tour-box { position: fixed; right: 16px; bottom: 16px; z-index: 1200; width: min(380px, calc(100vw - 32px)); background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 12px 14px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+.tour-box h3 { margin: 2px 0 6px; font-size: 1.05rem; }
+.tour-box p { margin: 0 0 8px; }
+.tour-box .row { gap: 6px; flex-wrap: wrap; }
+.tour-progress { height: 4px; background: #f3ece3; border-radius: 2px; overflow: hidden; margin-bottom: 6px; }
+.tour-progress span { display: block; height: 100%; background: var(--accent); width: 0; animation-name: tour-fill; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes tour-fill { to { width: 100%; } }
+.tour-focus { scroll-margin-top: 16px; outline: 4px solid var(--accent); outline-offset: 4px; border-radius: var(--radius); position: relative; z-index: 2; transition: outline-color .2s; }
+.nav a.tour-focus { outline-offset: 2px; background: #fff3; }
+@media (prefers-reduced-motion: reduce) { .tour-progress span { animation: none; width: 100%; } }
+@media print { .tour-start, .tour-box { display: none; } }
+
+/* Community observations */
+.obs-form fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 8px; padding: 6px 10px; }
+.obs-form legend { font-weight: 600; padding: 0 4px; }
+.obs-form label { margin-right: 14px; white-space: nowrap; }
+.obs-result { margin-top: 10px; background: #f8f4ee; border-radius: 8px; padding: 8px 12px; }
+.leaflet-tooltip.sim-label { background: #6a2c91; color: #fff; border: 0; font-weight: 700; font-size: .7rem; letter-spacing: .03em; }

@@ -48,7 +48,11 @@ export default function CycleRunner({ community, onDone, verifierContext }) {
       <button className="btn" type="button" onClick={run} disabled={running}>
         {running ? 'Running…' : `Run today's cycle now — ${community.name}`}
       </button>
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && (
+        <p className="error" role="alert">
+          Cycle stopped: {error}. Nothing was guessed. Press the button to try again.
+        </p>
+      )}
       <ol className="steps" aria-live="polite">
         {steps.map((s, i) => (
           <li key={i} className={`step ${s.status}`}>
