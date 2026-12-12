@@ -1,6 +1,9 @@
 import { CONFIDENCE_LEVELS } from '../engine/index.js';
 import { levelOf } from './HotspotLayer.jsx';
 import Badge from './Badge.jsx';
+import { distanceKm } from '../lib/geo.js';
+
+const NEAR_KM = 15;
 
 const PRIORITY = {
   check_first: 'Check first',
@@ -11,7 +14,9 @@ const PRIORITY = {
 const ORDER = { check_first: 0, follow_official: 1, check: 2, monitor: 3 };
 const fmt = (iso) => new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
-export default function SatellitePanel({ satellite, checks, selectedId, onSelect }) {
+export default function SatellitePanel({ satellite, checks, selectedId, onSelect, community }) {
+  const near = community ? checks.filter((c) => distanceKm(c.hotspot, community) <= NEAR_KM) : checks;
+  const nearUndeclared = near.filter((c) => !c.declared).length;
   const sorted = [...checks].sort((a, b) => ORDER[a.priority] - ORDER[b.priority]);
   const declared = checks.filter((c) => c.declared).length;
   return (
@@ -33,6 +38,16 @@ export default function SatellitePanel({ satellite, checks, selectedId, onSelect
         ))}
         <li><i className="swatch ring-solid" /> solid white ring = planned (declared) · <i className="swatch ring-dashed" /> dashed ring = undeclared</li>
       </ul>
+      {community && (
+        <p className={near.length ? 'meta' : 'empty'} aria-live="polite">
+          {near.length
+            ? `${near.length} of these within ${NEAR_KM} km of ${community.name}: ${near.length - nearUndeclared} planned (declared), ${nearUndeclared} undeclared.`
+            : `No satellite hotspots within ${NEAR_KM} km of ${community.name} in this dataset. That does not prove there was no burn: satellites miss small and short burns, and clouds hide others.`}
+        </p>
+      )}
+      {checks.length === 0 ? (
+        <p className="empty">This dataset has no hotspots for the area.</p>
+      ) : (
       <div className="chart-wrap">
         <table className="hotspots">
           <thead>
@@ -56,6 +71,7 @@ export default function SatellitePanel({ satellite, checks, selectedId, onSelect
           </tbody>
         </table>
       </div>
+      )}
       <p className="meta">
         Cross-check rule: a hotspot counts as planned if a declaration is within 2 km and the detection time falls inside the
         declared window. Try it: declare a burn on the map near an undeclared hotspot, for its date and hour.

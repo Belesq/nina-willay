@@ -222,5 +222,7 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 
 .empty { color: var(--muted); font-style: italic; }
 .error { background: #fde3df; color: #7d1a12; padding: 10px; border-radius: 8px; }
+.error-box { background: #fde3df; color: #7d1a12; padding: 10px 12px; border-radius: 8px; margin-top: 10px; }
+.error-box p { margin: 0 0 8px; }
 .site-footer { max-width: 1200px; margin: 0 auto; padding: 20px; color: var(--muted); font-size: .85rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }

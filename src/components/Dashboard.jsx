@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { fetchHourly, dailySummary, crossCheck } from '../engine/index.js';
 import { COMMUNITIES } from '../lib/communities.js';
 import { distanceKm } from '../lib/geo.js';
+import { appendLog } from '../lib/auditLog.js';
 import Badge from './Badge.jsx';
 import WhyStrip from './WhyStrip.jsx';
 import CommunitySelector from './CommunitySelector.jsx';
@@ -37,6 +38,7 @@ export default function Dashboard() {
   const community = COMMUNITIES.find((c) => c.id === selectedId);
   const [weather, setWeather] = useState(null);
   const [error, setError] = useState(null);
+  const [attempt, setAttempt] = useState(0);
   const [dayOffset, setDayOffset] = useState(0);
   const [declaring, setDeclaring] = useState(false);
   const [draft, setDraft] = useState(null);
@@ -51,11 +53,15 @@ export default function Dashboard() {
     setError(null);
     fetchHourly(community.lat, community.lon)
       .then((w) => alive && setWeather(w))
-      .catch((e) => alive && setError(e.message || 'Weather request failed'));
+      .catch((e) => {
+        if (!alive) return;
+        setError(e.message || 'Weather request failed');
+        appendLog({ type: 'weather_failed', community: community.name, text: `Weather request failed: ${e.message || 'unknown error'}` });
+      });
     return () => {
       alive = false;
     };
-  }, [community]);
+  }, [community, attempt]);
 
   const summary = useMemo(() => {
     if (!weather) return null;
@@ -86,10 +92,18 @@ export default function Dashboard() {
           suggestedWindow={summary && summary.dayOffset === 0 ? summary.windows[0] : null}
           onDone={() => { setDraft(null); setDeclaring(false); }}
         />
-        {error && <p className="error" role="alert">Could not load weather: {error}</p>}
+        {error && (
+          <div className="error-box" role="alert">
+            <p>
+              <strong>Could not load weather from Open-Meteo</strong> for {community.name}: {error}. No indicator, window or
+              message is shown, because Nina Willay does not guess weather.
+            </p>
+            <button type="button" className="btn" onClick={() => setAttempt((n) => n + 1)}>Try again</button>
+          </div>
+        )}
         {!weather && !error && <p className="meta" aria-live="polite">Loading weather…</p>}
       </section>
-      <SatellitePanel satellite={SATELLITE} checks={checks} selectedId={hotspotId} onSelect={setHotspotId} />
+      <SatellitePanel satellite={SATELLITE} checks={checks} selectedId={hotspotId} onSelect={setHotspotId} community={community} />
       <BayesView check={checks.find((c) => c.hotspot.id === hotspotId) ?? null} />
       <CycleRunner key={community.id} community={community} verifierContext={{ checks, sourceLabel: SATELLITE.label }} />
       <div className="col-12 row" role="group" aria-label="Choose the day">
@@ -102,6 +116,7 @@ export default function Dashboard() {
         </div>
         {summary?.isForecast && <span className="meta">Forecast: less certain than today.</span>}
       </div>
+      {error && <p className="col-12 meta">Weather unavailable: the chart, card and messages will appear when the request succeeds (use “Try again” above).</p>}
       {weather && !summary && <p className="col-12 error" role="alert">No hourly data for this day in the weather response.</p>}
       {summary && <RiskChart summary={summary} />}
       {summary && <ExplanationCard summary={summary} />}
