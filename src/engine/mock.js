@@ -124,6 +124,30 @@ export function lowerRiskWindows(hoursToday, dryDays) {
   return windows.filter((w) => w.end - w.start >= 2);
 }
 
+// Compares 06:00–12:00 with 12:00–18:00 so messages only claim an afternoon rise when
+// the data shows one. rises = afternoon mean indicator ≥ morning mean + 5 points.
+function compareAfternoon(hours) {
+  const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+  const pick = (from, to, f) =>
+    hours
+      .filter((h) => { const hr = new Date(h.time).getHours(); return hr >= from && hr < to; })
+      .map(f)
+      .filter((v) => v != null);
+  const morning = avg(pick(6, 12, (h) => h.risk.score));
+  const after = avg(pick(12, 18, (h) => h.risk.score));
+  const windM = avg(pick(6, 12, (h) => h.wind));
+  const windA = avg(pick(12, 18, (h) => h.wind));
+  const rhM = avg(pick(6, 12, (h) => h.rh));
+  const rhA = avg(pick(12, 18, (h) => h.rh));
+  return {
+    morningAvg: morning == null ? null : Math.round(morning),
+    afternoonAvg: after == null ? null : Math.round(after),
+    rises: morning != null && after != null && after >= morning + 5,
+    windUp: windM != null && windA != null && windA >= windM + 2,
+    rhDown: rhM != null && rhA != null && rhA <= rhM - 5,
+  };
+}
+
 export function dailySummary(community, weather) {
   const dryDays = daysSinceRain(weather.hours);
   const today = new Date().toDateString();
@@ -135,7 +159,16 @@ export function dailySummary(community, weather) {
   const missing = hours
     .filter((h) => h.risk.missing.length)
     .map((h) => `${String(new Date(h.time).getHours()).padStart(2, '0')}:00 — ${h.risk.missing.join(', ')}`);
+  const afternoon = compareAfternoon(hours);
+  const daylight = hours.filter((h) => { const hr = new Date(h.time).getHours(); return hr >= 6 && hr < 17; });
+  const maxWind = Math.max(...daylight.map((h) => h.wind ?? -Infinity));
+  const rhVals = daylight.map((h) => h.rh).filter((v) => v != null);
   return {
+    afternoon,
+    daylight: {
+      maxWind: Number.isFinite(maxWind) ? maxWind : null,
+      minRh: rhVals.length ? Math.min(...rhVals) : null,
+    },
     community,
     date: new Date().toISOString().slice(0, 10),
     dryDays,
@@ -166,7 +199,10 @@ export function buildCard(summary) {
     ],
     why: postpone
       ? 'No block of 2+ hours between 06:00 and 17:00 has an indicator under 45 and wind under 15 km/h.'
-      : `Between ${windows.map(windowText).join(' and ')} the indicator stays under 45 and wind under 15 km/h. Afternoon wind rises and humidity drops.`,
+      : `Between ${windows.map(windowText).join(' and ')} the indicator stays under 45 and wind under 15 km/h.` +
+        (summary.afternoon.rises
+          ? ` In the afternoon the indicator rises (average ${summary.afternoon.morningAvg} → ${summary.afternoon.afternoonAvg}${afternoonReasons(summary, 'en').replace(' (', '; ').replace(')', '')}).`
+          : ''),
     uncertainty:
       'Weights are unvalidated assumptions. Forecasts can change; local wind in valleys can differ from the grid forecast.' +
       (summary.missing.length ? ` Missing data: ${summary.missing.join('; ')}.` : ''),
@@ -181,24 +217,84 @@ export function buildCard(summary) {
   };
 }
 
+// Only mentions wind / humidity if the data shows that change.
+function afternoonReasons(summary, lang) {
+  const { windUp, rhDown } = summary.afternoon;
+  if (lang === 'es') {
+    if (windUp && rhDown) return ' (sube el viento y baja la humedad)';
+    if (windUp) return ' (sube el viento)';
+    if (rhDown) return ' (baja la humedad)';
+    return '';
+  }
+  if (windUp && rhDown) return ' (wind rises and humidity drops)';
+  if (windUp) return ' (wind rises)';
+  if (rhDown) return ' (humidity drops)';
+  return '';
+}
+
+// Data-driven description of why there is no window (only conditions that are present).
+function postponeReasons(summary, lang) {
+  const { maxWind, minRh } = summary.daylight;
+  const parts = [];
+  if (maxWind != null && maxWind >= 15) parts.push(lang === 'es' ? `viento de hasta ${Math.round(maxWind)} km/h` : `wind up to ${Math.round(maxWind)} km/h`);
+  if (minRh != null && minRh < 35) parts.push(lang === 'es' ? `humedad de hasta ${minRh}%` : `humidity down to ${minRh}%`);
+  if (summary.dryDays >= 7) parts.push(lang === 'es' ? `${summary.dryDays} días sin lluvia` : `${summary.dryDays} days without rain`);
+  return parts.join(lang === 'es' ? ', ' : ', ');
+}
+
+const DISCLAIMER_RADIO = {
+  en: 'This is an experimental indicator: it does not guarantee safety. Follow local rules and authorities.',
+  es: 'Este es un indicador experimental: no garantiza seguridad. Siga las normas y a las autoridades locales.',
+};
+
 export function buildRadioScript(summary, lang = 'en') {
   const name = summary.community.name;
   const w = summary.windows.map(windowText);
-  if (lang === 'es') {
-    return summary.postpone
-      ? `Atención, comunidad de ${name}. Hoy hay viento fuerte y aire seco: lleva ${summary.dryDays} días sin lluvia. Nina Willay recomienda posponer las quemas hoy. Si ve fuego fuera de control, avise de inmediato a su autoridad comunal y a los bomberos. Este es un indicador experimental: no garantiza seguridad. Siga las normas y a las autoridades locales.`
-      : `Atención, comunidad de ${name}. Hoy las horas de menor riesgo relativo para quemar son de ${w.join(' y ')}. Por la tarde sube el viento y baja la humedad: no queme después del mediodía. Avise a sus vecinos, haga una línea cortafuego y tenga agua lista. Este es un indicador experimental: no garantiza seguridad. Siga las normas y a las autoridades locales.`;
+  const es = lang === 'es';
+  const parts = [];
+  parts.push(es ? `Atención, comunidad de ${name}.` : `Attention, ${name} community.`);
+  if (summary.postpone) {
+    const why = postponeReasons(summary, lang);
+    parts.push(
+      es
+        ? `Hoy no hay horas de menor riesgo relativo para quemar${why ? `: ${why}` : ''}. Nina Willay recomienda posponer las quemas hoy.`
+        : `Today there are no lower relative risk hours for burning${why ? `: ${why}` : ''}. Nina Willay recommends postponing burns today.`
+    );
+    parts.push(
+      es
+        ? 'Si ve fuego fuera de control, avise de inmediato a su autoridad comunal y a los bomberos.'
+        : 'If you see a fire out of control, tell your community authority and firefighters right away.'
+    );
+  } else {
+    parts.push(
+      es
+        ? `Hoy las horas de menor riesgo relativo para quemar son de ${w.join(' y ')}.`
+        : `Today the lower relative risk hours for burning are ${w.join(' and ')}.`
+    );
+    if (summary.afternoon.rises) {
+      parts.push(
+        es
+          ? `Por la tarde el indicador sube${afternoonReasons(summary, lang)}: evite quemar en la tarde.`
+          : `In the afternoon the indicator rises${afternoonReasons(summary, lang)}: avoid burning in the afternoon.`
+      );
+    }
+    parts.push(
+      es
+        ? 'Avise a sus vecinos, haga una línea cortafuego y tenga agua lista.'
+        : 'Tell your neighbours, clear a firebreak and keep water ready.'
+    );
   }
-  return summary.postpone
-    ? `Attention, ${name} community. Today there is strong wind and dry air: ${summary.dryDays} days without rain. Nina Willay recommends postponing burns today. If you see a fire out of control, tell your community authority and firefighters right away. This is an experimental indicator: it does not guarantee safety. Follow local rules and authorities.`
-    : `Attention, ${name} community. Today the lower relative risk hours for burning are ${w.join(' and ')}. In the afternoon the wind rises and humidity drops: do not burn after midday. Tell your neighbours, clear a firebreak and keep water ready. This is an experimental indicator: it does not guarantee safety. Follow local rules and authorities.`;
+  parts.push(DISCLAIMER_RADIO[es ? 'es' : 'en']);
+  return parts.join(' ');
 }
 
 export function buildSMS(summary) {
   const name = summary.community.name;
-  return summary.postpone
-    ? `NINA WILLAY ${name} ${summary.date}: POSTPONE burning today. Strong wind, ${summary.dryDays} days no rain. Experimental, not a safety guarantee.`
-    : `NINA WILLAY ${name} ${summary.date}: lower relative risk ${summary.windows.map(windowText).join(', ')}. No burning after 12:00. Warn neighbours, keep water. Experimental.`;
+  if (summary.postpone) {
+    const why = postponeReasons(summary, 'en');
+    return `NINA WILLAY ${name} ${summary.date}: POSTPONE burning today.${why ? ` ${why[0].toUpperCase()}${why.slice(1)}.` : ''} Experimental, not a safety guarantee.`;
+  }
+  return `NINA WILLAY ${name} ${summary.date}: lower relative risk ${summary.windows.map(windowText).join(', ')}.${summary.afternoon.rises ? ' Avoid afternoon burning.' : ''} Warn neighbours, keep water. Experimental.`;
 }
 
 export function quechuaFragments(summary) {
