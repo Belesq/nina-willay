@@ -261,3 +261,5 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .toggle-line { display: block; font-weight: 600; margin: 6px 0 10px; cursor: pointer; }
 .spread-img { image-rendering: pixelated; }
 .legal-note { margin: 8px 0; padding: 8px 12px; background: #f3efe8; border-left: 4px solid var(--muted); border-radius: 6px; font-size: .88rem; color: var(--ink); }
+.site-footer p { margin: 0 0 4px; }
+.site-footer .attribution a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
