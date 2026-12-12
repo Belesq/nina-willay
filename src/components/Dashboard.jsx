@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { COMMUNITIES, fetchHourly, dailySummary } from '../engine/index.js';
 import Badge from './Badge.jsx';
 import CommunitySelector from './CommunitySelector.jsx';
@@ -9,23 +9,35 @@ import ExplanationCard from './ExplanationCard.jsx';
 import MessagesPanel from './MessagesPanel.jsx';
 import AuditLog from './AuditLog.jsx';
 
+const DAYS = [
+  { offset: 0, label: 'Today' },
+  { offset: 1, label: 'Tomorrow (forecast)' },
+];
+
 export default function Dashboard() {
   const [selectedId, setSelectedId] = useState(COMMUNITIES[0].id);
   const community = COMMUNITIES.find((c) => c.id === selectedId);
-  const [summary, setSummary] = useState(null);
+  const [weather, setWeather] = useState(null);
   const [error, setError] = useState(null);
+  const [dayOffset, setDayOffset] = useState(0);
 
   useEffect(() => {
     let alive = true;
-    setSummary(null);
+    setWeather(null);
     setError(null);
     fetchHourly(community.lat, community.lon)
-      .then((w) => alive && setSummary(dailySummary(community, w)))
+      .then((w) => alive && setWeather(w))
       .catch((e) => alive && setError(e.message || 'Weather request failed'));
     return () => {
       alive = false;
     };
   }, [community]);
+
+  const summary = useMemo(() => {
+    if (!weather) return null;
+    const s = dailySummary(community, weather, dayOffset);
+    return s.hours.length ? s : null;
+  }, [weather, community, dayOffset]);
 
   return (
     <div className="grid">
@@ -37,14 +49,24 @@ export default function Dashboard() {
         <CommunitySelector communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} />
         <CommunityMap communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} />
         {error && <p className="error" role="alert">Could not load weather: {error}</p>}
-        {!summary && !error && <p className="meta" aria-live="polite">Loading weather…</p>}
+        {!weather && !error && <p className="meta" aria-live="polite">Loading weather…</p>}
       </section>
       <CycleRunner key={community.id} community={community} />
+      <div className="col-12 row" role="group" aria-label="Choose the day">
+        <div className="tabs" style={{ margin: 0 }}>
+          {DAYS.map((d) => (
+            <button key={d.offset} type="button" aria-pressed={dayOffset === d.offset} aria-selected={dayOffset === d.offset} onClick={() => setDayOffset(d.offset)}>
+              {d.label}
+            </button>
+          ))}
+        </div>
+        {summary?.isForecast && <span className="meta">Forecast: less certain than today.</span>}
+      </div>
+      {weather && !summary && <p className="col-12 error" role="alert">No hourly data for this day in the weather response.</p>}
       {summary && <RiskChart summary={summary} />}
       {summary && <ExplanationCard summary={summary} />}
       {summary && <MessagesPanel summary={summary} />}
       <AuditLog />
-
     </div>
   );
 }
