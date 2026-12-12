@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import * as engine from '../engine/index.js';
-import ObservationsPanel, { DEFAULT_QUESTIONS } from './ObservationsPanel.jsx';
+import ObservationsPanel from './ObservationsPanel.jsx';
 import SpreadPanel, { SpreadLayer } from './SpreadPanel.jsx';
 import { COMMUNITIES, COMMUNITIES_SOURCE } from '../lib/communities.js';
 import { distanceKm } from '../lib/geo.js';
@@ -38,8 +38,7 @@ const { fetchHourly, dailySummary, crossCheck } = engine;
 const optional = (name) => engine[name];
 const applyCommunityObservations = optional('applyCommunityObservations');
 const simulateSpread = optional('simulateSpread');
-const engineQuestions = optional('COMMUNITY_QUESTIONS');
-const QUESTIONS = Array.isArray(engineQuestions) && engineQuestions.length ? engineQuestions : DEFAULT_QUESTIONS;
+const ADJUSTMENT_LABEL = optional('COMMUNITY_ADJUSTMENT_LABEL') ?? 'community-adjusted, experimental';
 
 const DAYS = [
   { offset: 0, label: 'Today' },
@@ -74,6 +73,8 @@ export default function Dashboard() {
   const checks = useMemo(() => crossCheck(hotspots, declarations), [hotspots, declarations]);
   const [hotspotId, setHotspotId] = useState(null);
   const [spread, setSpread] = useState(null);
+  const [observed, setObserved] = useState(null); // last community-observations result
+  useEffect(() => setObserved(null), [community, dayOffset]);
   // Protected areas: fetched only when the layer is shown or a burn is being declared.
   const [showProtected, setShowProtected] = useState(false);
   const [protectedAreas, setProtectedAreas] = useState(null);
@@ -90,7 +91,6 @@ export default function Dashboard() {
       alive = false;
     };
   }, [needAreas, protectedAreas]);
-  useEffect(() => setSpread(null), [community, dayOffset]);
 
   useEffect(() => {
     let alive = true;
@@ -138,7 +138,7 @@ export default function Dashboard() {
           <MapClickCatcher active={declaring} onPick={(p) => { setDraft(p); setDeclaring(false); }} />
           <DeclarationLayer declarations={declarations} draft={draft} />
           <HotspotLayer checks={checks} selectedId={hotspotId} onSelect={setHotspotId} />
-          {spread?.grid && <SpreadLayer result={spread} center={spread.center} />}
+          {spread?.grid && <SpreadLayer result={spread} />}
           {showProtected && <ProtectedAreaLayer areas={protectedAreas} communities={COMMUNITIES} />}
         </CommunityMap>
         <DeclareForm
@@ -209,10 +209,10 @@ export default function Dashboard() {
       {summary && <PhoneSimulator summary={summary} />}
       {summary && <WillaqPanel summary={summary} />}
       {summary && typeof applyCommunityObservations === 'function' && (
-        <ObservationsPanel key={`${community.id}-${dayOffset}`} summary={summary} apply={applyCommunityObservations} questions={QUESTIONS} />
+        <ObservationsPanel key={`${community.id}-${dayOffset}`} summary={summary} apply={applyCommunityObservations} label={ADJUSTMENT_LABEL} onResult={setObserved} />
       )}
       {summary && typeof simulateSpread === 'function' && (
-        <SpreadPanel summary={summary} simulate={simulateSpread} result={spread} setResult={setSpread} />
+        <SpreadPanel key={`spread-${community.id}`} summary={summary} weather={weather} declarations={declarations} simulate={simulateSpread} result={spread} setResult={setSpread} communityDryDays={observed?.summary?.communityObservations?.observedDryDays ?? null} />
       )}
       {summary && <PrintableCard summary={summary} />}
       <AuditLog />

@@ -253,3 +253,10 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .layer-toggles { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; margin-top: 8px; font-size: .92rem; }
 .layer-toggles label { font-weight: 600; cursor: pointer; }
 .pa-note { margin: 4px 0; padding: 6px 10px; background: #e6f3ea; color: #1f5a37; border-left: 4px solid #2f7d4f; border-radius: 6px; font-size: .88rem; }
+.obs-q { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; font-weight: 600; }
+.obs-q select, .obs-q input { font: inherit; font-weight: 400; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; max-width: 100%; }
+.obs-compare { width: 100%; border-collapse: collapse; font-size: .88rem; margin-bottom: 6px; }
+.obs-compare th, .obs-compare td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.obs-compare tr.changed td:last-child { font-weight: 700; color: var(--accent); }
+.toggle-line { display: block; font-weight: 600; margin: 6px 0 10px; cursor: pointer; }
+.spread-img { image-rendering: pixelated; }

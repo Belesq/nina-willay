@@ -1,5 +1,5 @@
 const API = 'https://api.open-meteo.com/v1/forecast';
-const HOURLY = 'temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_gusts_10m';
+const HOURLY = 'temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m';
 
 // How far back we look for rain. daysSinceRain() reports "≥ PAST_DAYS" when none is found.
 export const PAST_DAYS = 14;
@@ -24,6 +24,8 @@ export async function fetchHourly(lat, lon, fetchImpl = fetch) {
     rh: h.relative_humidity_2m?.[i] ?? null,
     wind: h.wind_speed_10m?.[i] ?? null,
     gust: h.wind_gusts_10m?.[i] ?? null,
+    // Meteorological convention: degrees clockwise from north the wind comes FROM.
+    windDir: h.wind_direction_10m?.[i] ?? null,
     precip: h.precipitation?.[i] ?? null,
   }));
   return { source: 'Open-Meteo (forecast API)', fetchedAt: new Date().toISOString(), hours, pastDays: PAST_DAYS };

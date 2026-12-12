@@ -1,93 +1,107 @@
 import { useState } from 'react';
 import Badge from './Badge.jsx';
 import { appendLog } from '../lib/auditLog.js';
+import { dryDaysText } from '../engine/index.js';
 
-// Slot for the P2 engine function applyCommunityObservations (src/engine/sensor.js).
-// Rendered by Dashboard only if the engine exports it.
-// Expected contract (flexible):
-//   applyCommunityObservations(summary, answers) -> {
-//     summary?   (adjusted dailySummary),  delta? / adjustment? (number, indicator points),
-//     explanation? (string | string[])
-//   }
-//   answers = { [question.id]: 'yes' | 'no' | 'unknown' }
-// Questions come from the engine's COMMUNITY_QUESTIONS if exported, else these defaults.
-export const DEFAULT_QUESTIONS = [
-  { id: 'dryVegetation', text: 'Is the grass or stubble dry and crunchy underfoot?' },
-  { id: 'strongerWind', text: 'Is the wind on the slopes stronger than the forecast says?' },
-  { id: 'recentRain', text: 'Has it rained, or was there heavy dew, since yesterday?' },
-];
-const OPTIONS = [
-  { id: 'yes', label: 'Yes' },
-  { id: 'no', label: 'No' },
-  { id: 'unknown', label: "Don't know" },
+// Community as a sensor: three simple questions passed to the engine's
+// applyCommunityObservations(summary, { smokeDirection, observedDryDays, grassCrackles }).
+// The engine returns { summary (adjusted, with .original), delta, explanation[], label }.
+const DIRECTIONS = [
+  ['', "Don't know / no smoke"],
+  ['north', 'North'], ['northeast', 'Northeast'], ['east', 'East'], ['southeast', 'Southeast'],
+  ['south', 'South'], ['southwest', 'Southwest'], ['west', 'West'], ['northwest', 'Northwest'],
+  ['up the valley', 'Up the valley'], ['down the valley', 'Down the valley'],
 ];
 const pad = (h) => `${String(h).padStart(2, '0')}:00`;
+const windowsText = (s) => (s.windows.length ? s.windows.map((w) => `${pad(w.start)}–${pad(w.end)}`).join(', ') : 'none: postpone burning');
+const peakText = (s) => (s.peak ? `${s.peak.score}/100 (${s.peak.level}) at ${pad(s.peak.hour)}` : 'n/a');
 
-export default function ObservationsPanel({ summary, apply, questions = DEFAULT_QUESTIONS }) {
-  const [answers, setAnswers] = useState(() => Object.fromEntries(questions.map((q) => [q.id, 'unknown'])));
+export default function ObservationsPanel({ summary, apply, label = 'community-adjusted, experimental', onResult }) {
+  const [smoke, setSmoke] = useState('');
+  const [days, setDays] = useState('');
+  const [crackles, setCrackles] = useState('unknown');
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
 
   function run(e) {
     e.preventDefault();
+    const obs = {};
+    if (smoke) obs.smokeDirection = smoke;
+    if (days !== '') obs.observedDryDays = Number(days);
+    if (crackles !== 'unknown') obs.grassCrackles = crackles === 'yes';
     try {
-      const r = apply(summary, answers);
-      setResult(r ?? {});
+      const r = apply(summary, obs);
+      setResult(r);
+      onResult?.(r);
       setError(null);
-      appendLog({ type: 'observations_applied', community: summary.community.name, text: `Community observations applied (${Object.entries(answers).map(([k, v]) => `${k}: ${v}`).join(', ')})` });
+      appendLog({
+        type: 'observations_applied',
+        community: summary.community.name,
+        text: `Community observations (${label}): smoke ${smoke || 'unknown'}, dry days ${days === '' ? 'not given' : days}, grass crackles ${crackles}`,
+      });
     } catch (err) {
       setResult(null);
+      onResult?.(null);
       setError(err.message || 'The engine could not apply the observations');
     }
   }
 
-  const adjusted = result?.summary;
-  const delta = result?.delta ?? result?.adjustment;
-  const explanation = [result?.explanation ?? result?.reasons ?? []].flat().filter(Boolean);
+  const adj = result?.summary;
+  const rows = adj
+    ? [
+        ['Days since rain', dryDaysText(summary), dryDaysText(adj)],
+        ['Peak indicator', peakText(summary), peakText(adj)],
+        ['Lower relative risk hours', windowsText(summary), windowsText(adj)],
+      ]
+    : [];
 
   return (
     <section className="panel col-6" aria-labelledby="obs-h">
       <h2 id="obs-h">
-        Community as a sensor <Badge type="experimental" /> <Badge type="demo">Demo answers</Badge>
+        Community as a sensor <Badge type="experimental">{label}</Badge>
       </h2>
       <p className="sub">
-        People on the ground see things a weather grid cannot. Three quick answers adjust the indicator, and every change is
-        explained.
+        People on the ground see things a weather grid cannot. Three quick answers; the original values stay visible next to
+        the adjusted ones, and every change is explained.
       </p>
       <form onSubmit={run} className="obs-form">
-        {questions.map((q) => (
-          <fieldset key={q.id}>
-            <legend>{q.text}</legend>
-            {OPTIONS.map((o) => (
-              <label key={o.id}>
-                <input type="radio" name={q.id} value={o.id} checked={answers[q.id] === o.id} onChange={() => setAnswers({ ...answers, [q.id]: o.id })} /> {o.label}
-              </label>
-            ))}
-          </fieldset>
-        ))}
+        <label className="obs-q">
+          <span>1. Which way is smoke from cooking fires moving?</span>
+          <select value={smoke} onChange={(e) => setSmoke(e.target.value)}>
+            {DIRECTIONS.map(([v, l]) => <option key={l} value={v}>{l}</option>)}
+          </select>
+        </label>
+        <label className="obs-q">
+          <span>2. How many days without rain have you seen? (leave empty if unsure)</span>
+          <input type="number" min="0" max="120" step="1" inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} placeholder={`Forecast data: ${dryDaysText(summary)}`} />
+        </label>
+        <fieldset>
+          <legend>3. Does the grass crackle when you step on it?</legend>
+          {[['yes', 'Yes'], ['no', 'No'], ['unknown', "Don't know"]].map(([v, l]) => (
+            <label key={v}>
+              <input type="radio" name="crackles" value={v} checked={crackles === v} onChange={() => setCrackles(v)} /> {l}
+            </label>
+          ))}
+        </fieldset>
         <button type="submit" className="btn">Apply observations</button>
       </form>
       {error && <p className="error" role="alert">{error}</p>}
-      {result && (
+      {adj && (
         <div className="obs-result" aria-live="polite">
-          {typeof delta === 'number' && (
-            <p>
-              Indicator adjustment: <strong>{delta > 0 ? '+' : ''}{delta}</strong> points.
-            </p>
+          <table className="obs-compare">
+            <thead>
+              <tr><th></th><th>Forecast only</th><th>Community-adjusted</th></tr>
+            </thead>
+            <tbody>
+              {rows.map(([k, a, b]) => (
+                <tr key={k} className={a !== b ? 'changed' : ''}><th scope="row">{k}</th><td>{a}</td><td>{b}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          {typeof result.delta === 'number' && (
+            <p>Peak change: <strong>{result.delta > 0 ? '+' : ''}{result.delta}</strong> points.</p>
           )}
-          {adjusted?.peak && summary.peak && (
-            <p>
-              Peak: {summary.peak.score} → <strong>{adjusted.peak.score}</strong>/100 at {pad(adjusted.peak.hour)}.
-            </p>
-          )}
-          {adjusted?.windows && (
-            <p>
-              Lower relative risk hours after adjustment:{' '}
-              <strong>{adjusted.windows.length ? adjusted.windows.map((w) => `${pad(w.start)}–${pad(w.end)}`).join(', ') : 'none, postpone burning'}</strong>.
-            </p>
-          )}
-          {explanation.length > 0 && <ul>{explanation.map((t) => <li key={t}>{t}</li>)}</ul>}
-          <p className="meta">The adjustment rules are experimental assumptions, like the indicator weights.</p>
+          <ul>{[result.explanation ?? []].flat().map((t) => <li key={t}>{t}</li>)}</ul>
         </div>
       )}
     </section>
