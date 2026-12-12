@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { buildA5Svg, downloadA5Svg } from '../lib/a5card.js';
 import { appendLog } from '../lib/auditLog.js';
 import Badge from './Badge.jsx';
+import SourceBadge from './SourceBadge.jsx';
 
 export default function PrintableCard({ summary }) {
   const src = useMemo(() => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(buildA5Svg(summary))}`, [summary]);
@@ -13,7 +14,7 @@ export default function PrintableCard({ summary }) {
 
   return (
     <section className="panel col-12" aria-labelledby="a5-h">
-      <h2 id="a5-h">Printable card (A5) <Badge type="experimental" /></h2>
+      <h2 id="a5-h">Printable card (A5) <Badge type="experimental" /> <SourceBadge summary={summary} /></h2>
       <p className="sub">
         For the community notice board or the Willaq's pocket. Icon-first: 24-hour clock (green = lower relative risk, red =
         higher), wind strokes (1–3 by intensity), humidity drop (full / half / empty) and a 3-step checklist.
