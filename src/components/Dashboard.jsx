@@ -5,6 +5,8 @@ import CommunitySelector from './CommunitySelector.jsx';
 import CommunityMap from './CommunityMap.jsx';
 import CycleRunner from './CycleRunner.jsx';
 import RiskChart from './RiskChart.jsx';
+import ExplanationCard from './ExplanationCard.jsx';
+import MessagesPanel from './MessagesPanel.jsx';
 
 export default function Dashboard() {
   const [selectedId, setSelectedId] = useState(COMMUNITIES[0].id);
@@ -38,6 +40,8 @@ export default function Dashboard() {
       </section>
       <CycleRunner key={community.id} community={community} />
       {summary && <RiskChart summary={summary} />}
+      {summary && <ExplanationCard summary={summary} />}
+      {summary && <MessagesPanel summary={summary} />}
 
     </div>
   );
