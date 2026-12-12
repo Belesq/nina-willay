@@ -20,3 +20,12 @@ function load() {
 const loaded = load();
 export const COMMUNITIES = loaded.list;
 export const COMMUNITIES_FROM_FILE = loaded.fromFile;
+
+// "Label: https://..." -> { label, url }. Shared source of the coordinates, if any.
+function parseSource(s) {
+  if (!s) return null;
+  const m = String(s).match(/^(.*?):\s*(https?:\/\/\S+)\s*$/);
+  return m ? { label: m[1].trim(), url: m[2] } : { label: String(s), url: null };
+}
+const sources = [...new Set(COMMUNITIES.map((c) => c.source).filter(Boolean))];
+export const COMMUNITIES_SOURCE = sources.length === 1 ? parseSource(sources[0]) : null;

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import * as engine from '../engine/index.js';
 import ObservationsPanel, { DEFAULT_QUESTIONS } from './ObservationsPanel.jsx';
 import SpreadPanel, { SpreadLayer } from './SpreadPanel.jsx';
-import { COMMUNITIES } from '../lib/communities.js';
+import { COMMUNITIES, COMMUNITIES_SOURCE } from '../lib/communities.js';
 import { distanceKm } from '../lib/geo.js';
 import { appendLog } from '../lib/auditLog.js';
 import { loadProtectedAreas, NEAR_PROTECTED_KM } from '../lib/protectedAreas.js';
@@ -122,6 +122,17 @@ export default function Dashboard() {
           Community <Badge type="approx" /> <Badge type="demo">Demo communities</Badge>
         </h2>
         <p className="sub">Five pilot communities in the Sacred Valley (approximate district-capital coordinates). Declare a planned burn by clicking on the map. Small dots are satellite hotspots; D = declared burn.</p>
+        {COMMUNITIES_SOURCE && (
+          <p className="meta">
+            Coordinates: district capitals, not the fields where people burn. Source:{' '}
+            {COMMUNITIES_SOURCE.url ? (
+              <a href={COMMUNITIES_SOURCE.url} target="_blank" rel="noopener noreferrer">{COMMUNITIES_SOURCE.label}</a>
+            ) : (
+              COMMUNITIES_SOURCE.label
+            )}
+            .
+          </p>
+        )}
         <CommunitySelector communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} />
         <CommunityMap communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} picking={declaring} extraPoints={frameHotspots}>
           <MapClickCatcher active={declaring} onPick={(p) => { setDraft(p); setDeclaring(false); }} />
