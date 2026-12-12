@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fetchHourly } from '../weather.js';
-import { dailySummary, hourlyRisk, lowerRiskWindows } from '../risk.js';
+import { dailySummary, daysSinceRain, hourlyRisk, lowerRiskWindows } from '../risk.js';
+import { crossCheck } from '../verify.js';
+import { posterior } from '../bayes.js';
+import { createRunCycle } from '../agents.js';
+import { buildCard } from '../messages.js';
 
 const community = { id: 'calca', name: 'Calca', lat: -13.3226, lon: -71.9567, approx: true };
 function localHour(dayOffset, hour, values = {}) {
@@ -58,5 +62,52 @@ describe('Open-Meteo adapter', () => {
 
   it('reports HTTP failures instead of fabricating weather', async () => {
     await expect(fetchHourly(community.lat, community.lon, async () => ({ ok: false, status: 503 }))).rejects.toThrow('503');
+  });
+});
+
+describe('honest dry-day count', () => {
+  it('returns the lookback limit with atLeast when no rain is found', () => {
+    const hours = Array.from({ length: 14 * 24 }, (_, i) => ({ time: new Date(Date.UTC(2026, 11, 1) + i * 3600000).toISOString(), precip: 0 }));
+    const ref = Date.UTC(2026, 11, 15);
+    expect(daysSinceRain(hours, ref)).toEqual({ days: 14, atLeast: true });
+  });
+  it('counts days since the last rain ≥ 1 mm', () => {
+    const hours = [{ time: new Date(Date.UTC(2026, 11, 10)).toISOString(), precip: 2 }, { time: new Date(Date.UTC(2026, 11, 11)).toISOString(), precip: 0.5 }];
+    expect(daysSinceRain(hours, Date.UTC(2026, 11, 13, 1))).toEqual({ days: 3, atLeast: false });
+  });
+  it('shows "≥ N (lookback limit)" on the card instead of an invented number', () => {
+    const weather = { source: 's', fetchedAt: '2026-12-12T12:00:00.000Z', hours: [localHour(-14, 6), localHour(0, 6), localHour(0, 7)] };
+    const s = dailySummary(community, weather);
+    expect(s.dryDaysAtLeast).toBe(true);
+    expect(buildCard(s).variables[0].value).toMatch(/^≥ \d+ \(lookback limit\)$/);
+  });
+  it('requests 14 past days from Open-Meteo', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ hourly: { time: [], temperature_2m: [] } }) });
+    await fetchHourly(0, 0, fetchImpl);
+    expect(new URL(fetchImpl.mock.calls[0][0]).searchParams.get('past_days')).toBe('14');
+  });
+});
+
+describe('cross-check and Bayes', () => {
+  const decl = { id: 'd', lat: -13.32, lon: -71.95, date: '2026-12-11', start: 10, end: 12, type: 'Pasture renewal', communityName: 'Calca' };
+  const at = (h, lat = -13.321, lon = -71.951) => ({ id: `h${h}${lat}`, lat, lon, time: new Date(2026, 11, 11, h, 30).toISOString() });
+  it('declared only when near and inside the declared window', () => {
+    const [inside, outside, far] = crossCheck([at(10), at(15), at(10, -13.5, -71.95)], [decl]);
+    expect(inside).toMatchObject({ declared: true, level: 'community_report_received', priority: 'monitor' });
+    expect(outside.declared).toBe(false);
+    expect(far.declared).toBe(false);
+    expect(outside.reasons.join(' ')).toMatch(/does not mean anyone did something wrong/);
+  });
+  it('reproduces the AGENTS.md examples', () => {
+    expect(posterior(0.6, 0.9, 0.15)).toBeCloseTo(0.9, 2);
+    expect(posterior(0.6, 0.1, 0.85)).toBeCloseTo(0.15, 2);
+  });
+  it('runCycle uses the given weather and reports the cross-check in the Verifier step', async () => {
+    const weather = { source: 'Open-Meteo (forecast API)', fetchedAt: new Date().toISOString(), hours: [localHour(0, 6), localHour(0, 7)] };
+    const run = createRunCycle(async () => weather);
+    const checks = crossCheck([at(15)], [decl]);
+    const steps = await run(community, { checks, sourceLabel: 'MOCK HOTSPOTS' });
+    expect(steps[0].text).toContain('Open-Meteo');
+    expect(steps.find((s) => s.agent === 'Verifier').text).toContain('1 satellite hotspot(s) within 15 km of Calca (MOCK HOTSPOTS): 0 planned (declared), 1 undeclared');
   });
 });
