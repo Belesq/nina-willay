@@ -18,6 +18,7 @@ import { useDeclarations } from '../lib/declarations.js';
 import { loadSatellite, loadExampleDeclarations } from '../lib/satellite.js';
 import HotspotLayer from './HotspotLayer.jsx';
 import SatellitePanel from './SatellitePanel.jsx';
+import BayesView from './BayesView.jsx';
 
 const SATELLITE = loadSatellite();
 const EXAMPLE_DECLARATIONS = loadExampleDeclarations(SATELLITE.kind);
@@ -85,6 +86,7 @@ export default function Dashboard() {
         {!weather && !error && <p className="meta" aria-live="polite">Loading weather…</p>}
       </section>
       <SatellitePanel satellite={SATELLITE} checks={checks} selectedId={hotspotId} onSelect={setHotspotId} />
+      <BayesView check={checks.find((c) => c.hotspot.id === hotspotId) ?? null} />
       <CycleRunner key={community.id} community={community} />
       <div className="col-12 row" role="group" aria-label="Choose the day">
         <div className="tabs" style={{ margin: 0 }}>

@@ -106,6 +106,15 @@ main { max-width: 1200px; margin: 0 auto; padding: 20px; }
 .hotspots th, .hotspots td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
 .hotspots tr.selected td { background: #fff7ef; }
 
+/* Bayes */
+.bayes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 8px 0; }
+.bayes-slider { display: flex; flex-direction: column; gap: 4px; background: #f8f4ee; border-radius: 8px; padding: 10px; }
+.bayes-slider input { width: 100%; accent-color: var(--accent); }
+.formula { font-family: ui-monospace, Consolas, monospace; background: #f3ece3; padding: 8px 10px; border-radius: 8px; overflow-x: auto; font-size: .88rem; }
+.bayes-steps { font-family: ui-monospace, Consolas, monospace; font-size: .88rem; }
+.bayes-bar { height: 14px; background: #f3ece3; border-radius: 7px; overflow: hidden; }
+.bayes-bar span { display: block; height: 100%; background: #6a2c91; transition: width .2s; }
+
 /* Cycle */
 .steps { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .step { display: grid; grid-template-columns: 120px 1fr; gap: 8px; padding: 8px 10px; border-radius: 8px; background: #f8f4ee; border-left: 4px solid var(--muted); animation: fadein .3s ease; }
