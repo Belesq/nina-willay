@@ -1,0 +1,44 @@
+import { buildCard } from '../engine/index.js';
+import Badge from './Badge.jsx';
+
+export default function ExplanationCard({ summary }) {
+  const card = buildCard(summary);
+  return (
+    <section className="panel col-7" aria-labelledby="card-h">
+      <h2 id="card-h">
+        Today's card — {summary.community.name} <Badge type="experimental" />
+        {summary.isDemo ? <Badge type="demo" /> : <Badge type="real" />}
+      </h2>
+      <p className={`status ${summary.postpone ? 'postpone' : 'window'}`} role="status">
+        {card.status}
+      </p>
+      <dl className="kv">
+        {card.variables.map((v) => (
+          <div key={v.label}>
+            <dt>{v.label}</dt>
+            <dd>{v.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="card-section">
+        <h3>Why</h3>
+        <p>{card.why}</p>
+      </div>
+      <div className="card-section">
+        <h3>Uncertainty</h3>
+        <p>{card.uncertainty}</p>
+      </div>
+      <div className="card-section">
+        <h3>Preventive advice</h3>
+        <ol>
+          {card.advice.map((a) => <li key={a}>{a}</li>)}
+        </ol>
+      </div>
+      <p className="meta" style={{ marginTop: 12 }}>
+        Source: {card.source} · {new Date(card.fetchedAt).toLocaleString()}
+        <br />
+        <strong>{card.disclaimer}</strong>
+      </p>
+    </section>
+  );
+}
