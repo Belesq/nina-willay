@@ -1,0 +1,41 @@
+[
+  {
+    "id": "replay-demo-urubamba",
+    "seed": true,
+    "demo": true,
+    "lat": -13.349,
+    "lon": -72.102,
+    "communityId": "urubamba",
+    "communityName": "Urubamba",
+    "date": "2026-09-15",
+    "start": 13,
+    "end": 14,
+    "type": "Pasture renewal"
+  },
+  {
+    "id": "replay-demo-calca",
+    "seed": true,
+    "demo": true,
+    "lat": -13.344,
+    "lon": -71.971,
+    "communityId": "calca",
+    "communityName": "Calca",
+    "date": "2026-09-23",
+    "start": 12,
+    "end": 14,
+    "type": "Crop residue"
+  },
+  {
+    "id": "replay-demo-chinchero",
+    "seed": true,
+    "demo": true,
+    "lat": -13.376,
+    "lon": -72.067,
+    "communityId": "chinchero",
+    "communityName": "Chinchero",
+    "date": "2026-10-19",
+    "start": 12,
+    "end": 14,
+    "type": "Crop residue"
+  }
+]
