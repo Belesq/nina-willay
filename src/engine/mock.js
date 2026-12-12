@@ -1,4 +1,4 @@
-﻿// DEMO ENGINE (mock) â€” used by the UI until the real engine (branch `engine`) is merged.
+// DEMO ENGINE (mock) — used by the UI until the real engine (branch `engine`) is merged.
 // Same function names as the file contracts in AGENTS.md. All weather here is FAKE and
 // labeled DEMO DATA. The risk formula is the agreed EXPERIMENTAL heuristic so the UI
 // behaves like the real thing, but every number this file produces is demo data.
@@ -102,7 +102,7 @@ export function hourlyRisk(hour, dryDays) {
     ? null
     : Math.round(components.wind + components.humidity + components.dryness);
   const reasons = [];
-  if (hour.wind != null && hour.wind >= 15) reasons.push(`Wind ${hour.wind} km/h (â‰¥ 15 km/h)`);
+  if (hour.wind != null && hour.wind >= 15) reasons.push(`Wind ${hour.wind} km/h (≥ 15 km/h)`);
   if (hour.rh != null && hour.rh < 35) reasons.push(`Low humidity ${hour.rh}%`);
   if (dryDays != null && dryDays >= 7) reasons.push(`${dryDays} days without rain`);
   return { time: hour.time, score, level: riskLevel(score), components, reasons, missing };
@@ -130,8 +130,8 @@ export function lowerRiskWindows(hoursToday, dryDays) {
   return windows.filter((w) => w.end - w.start >= 2);
 }
 
-// Compares 06:00â€“12:00 with 12:00â€“18:00 so messages only claim an afternoon rise when
-// the data shows one. rises = afternoon mean indicator â‰¥ morning mean + 5 points.
+// Compares 06:00–12:00 with 12:00–18:00 so messages only claim an afternoon rise when
+// the data shows one. rises = afternoon mean indicator ≥ morning mean + 5 points.
 function compareAfternoon(hours) {
   const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
   const pick = (from, to, f) =>
@@ -171,7 +171,7 @@ export function dailySummary(community, weather, dayOffset = 0) {
   const peak = scored.reduce((a, b) => (b.risk.score > (a?.risk.score ?? -1) ? b : a), null);
   const missing = hours
     .filter((h) => h.risk.missing.length)
-    .map((h) => `${String(new Date(h.time).getHours()).padStart(2, '0')}:00 â€” ${h.risk.missing.join(', ')}`);
+    .map((h) => `${String(new Date(h.time).getHours()).padStart(2, '0')}:00 — ${h.risk.missing.join(', ')}`);
   const afternoon = compareAfternoon(hours);
   const daylight = hours.filter((h) => { const hr = new Date(h.time).getHours(); return hr >= 6 && hr < 17; });
   const maxWind = Math.max(...daylight.map((h) => h.wind ?? -Infinity));
@@ -200,7 +200,7 @@ export function dailySummary(community, weather, dayOffset = 0) {
 
 // --- messages.js ----------------------------------------------------------
 const pad = (h) => `${String(h).padStart(2, '0')}:00`;
-const windowText = (w) => `${pad(w.start)}â€“${pad(w.end)}`;
+const windowText = (w) => `${pad(w.start)}–${pad(w.end)}`;
 
 export function buildCard(summary) {
   const { windows, postpone, peak, dryDays } = summary;
@@ -216,7 +216,7 @@ export function buildCard(summary) {
       ? 'No block of 2+ hours between 06:00 and 17:00 has an indicator under 45 and wind under 15 km/h.'
       : `Between ${windows.map(windowText).join(' and ')} the indicator stays under 45 and wind under 15 km/h.` +
         (summary.afternoon.rises
-          ? ` In the afternoon the indicator rises (average ${summary.afternoon.morningAvg} â†’ ${summary.afternoon.afternoonAvg}${afternoonReasons(summary, 'en').replace(' (', '; ').replace(')', '')}).`
+          ? ` In the afternoon the indicator rises (average ${summary.afternoon.morningAvg} → ${summary.afternoon.afternoonAvg}${afternoonReasons(summary, 'en').replace(' (', '; ').replace(')', '')}).`
           : ''),
     uncertainty:
       (summary.isForecast ? 'This is a forecast for tomorrow and may change by then. ' : '') + 'Weights are unvalidated assumptions. Forecasts can change; local wind in valleys can differ from the grid forecast.' +
@@ -234,7 +234,7 @@ export function buildCard(summary) {
 
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 function dayWord(summary, lang) {
-  if (lang === 'es') return summary.dayOffset === 1 ? 'maÃ±ana' : 'hoy';
+  if (lang === 'es') return summary.dayOffset === 1 ? 'mañana' : 'hoy';
   return summary.dayOffset === 1 ? 'tomorrow' : 'today';
 }
 
@@ -259,7 +259,7 @@ function postponeReasons(summary, lang) {
   const parts = [];
   if (maxWind != null && maxWind >= 15) parts.push(lang === 'es' ? `viento de hasta ${Math.round(maxWind)} km/h` : `wind up to ${Math.round(maxWind)} km/h`);
   if (minRh != null && minRh < 35) parts.push(lang === 'es' ? `humedad de hasta ${minRh}%` : `humidity down to ${minRh}%`);
-  if (summary.dryDays >= 7) parts.push(lang === 'es' ? `${summary.dryDays} dÃ­as sin lluvia` : `${summary.dryDays} days without rain`);
+  if (summary.dryDays >= 7) parts.push(lang === 'es' ? `${summary.dryDays} días sin lluvia` : `${summary.dryDays} days without rain`);
   return parts.join(lang === 'es' ? ', ' : ', ');
 }
 
@@ -273,7 +273,7 @@ export function buildRadioScript(summary, lang = 'en') {
   const w = summary.windows.map(windowText);
   const es = lang === 'es';
   const parts = [];
-  parts.push(es ? `AtenciÃ³n, comunidad de ${name}.` : `Attention, ${name} community.`);
+  parts.push(es ? `Atención, comunidad de ${name}.` : `Attention, ${name} community.`);
   if (summary.postpone) {
     const why = postponeReasons(summary, lang);
     parts.push(
@@ -301,7 +301,7 @@ export function buildRadioScript(summary, lang = 'en') {
     }
     parts.push(
       es
-        ? 'Avise a sus vecinos, haga una lÃ­nea cortafuego y tenga agua lista.'
+        ? 'Avise a sus vecinos, haga una línea cortafuego y tenga agua lista.'
         : 'Tell your neighbours, clear a firebreak and keep water ready.'
     );
   }
@@ -321,7 +321,7 @@ export function buildSMS(summary) {
 export function quechuaFragments(summary) {
   // TEMP AUDIO placeholders until native-speaker recordings exist.
   return [
-    { id: 'greeting', file: '/audio/greeting.mp3', es: `AtenciÃ³n, comunidad de ${summary.community.name}.`, en: `Attention, ${summary.community.name} community.`, qu: '(pending native speaker)', temp: true },
+    { id: 'greeting', file: '/audio/greeting.mp3', es: `Atención, comunidad de ${summary.community.name}.`, en: `Attention, ${summary.community.name} community.`, qu: '(pending native speaker)', temp: true },
     { id: summary.postpone ? 'postpone' : 'window', file: `/audio/${summary.postpone ? 'postpone' : 'window'}.mp3`, es: summary.postpone ? 'Hoy posponga la quema.' : 'Queme solo en las horas indicadas.', en: summary.postpone ? 'Postpone burning today.' : 'Burn only in the indicated hours.', qu: '(pending native speaker)', temp: true },
   ];
 }
@@ -349,7 +349,7 @@ export async function runCycle(community) {
   const summary = dailySummary(community, weather);
   const steps = [
     { agent: 'Forecaster', status: 'info', text: `Fetched ${weather.hours.length} hourly records for ${community.name} (${weather.source}).` },
-    { agent: 'Forecaster', status: 'info', text: `${summary.dryDays} days since last rain â‰¥ 1 mm. Peak indicator ${summary.peak?.score ?? 'n/a'}/100 at ${summary.peak ? pad(summary.peak.hour) : 'n/a'}.` },
+    { agent: 'Forecaster', status: 'info', text: `${summary.dryDays} days since last rain ≥ 1 mm. Peak indicator ${summary.peak?.score ?? 'n/a'}/100 at ${summary.peak ? pad(summary.peak.hour) : 'n/a'}.` },
     { agent: 'Verifier', status: 'info', text: 'No satellite hotspots checked in this cycle (FIRMS replay not connected in the demo engine).' },
     summary.missing.length
       ? { agent: 'Critic', status: 'warn', text: `Incomplete data: ${summary.missing.join('; ')}. Those hours are excluded from lower-risk windows.` }
