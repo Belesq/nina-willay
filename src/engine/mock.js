@@ -421,13 +421,37 @@ export function crossCheck(hotspots, declarations, { radiusKm = 2 } = {}) {
 // --- agents.js ------------------------------------------------------------
 // runCycle(community) -> steps[] (per contract). Returns the steps of the rule-based pipeline. Each step: { agent, text, status }
 // status: 'ok' | 'warn' | 'info'. The UI reveals them one by one.
-export async function runCycle(community) {
+// Verifier: summarises crossCheck() results near the community (default 15 km).
+function verifierSteps(community, ctx) {
+  const checks = ctx?.checks;
+  if (!checks) {
+    return [{ agent: 'Verifier', status: 'info', text: 'No satellite data passed to this cycle.' }];
+  }
+  const near = checks.filter((c) => km(c.hotspot, community) <= (ctx.radiusKm ?? 15));
+  const src = ctx.sourceLabel ? ` (${ctx.sourceLabel})` : '';
+  if (!near.length) {
+    return [{ agent: 'Verifier', status: 'ok', text: `0 satellite hotspots within ${ctx.radiusKm ?? 15} km of ${community.name}${src}; ${checks.length} in the whole area.` }];
+  }
+  const declared = near.filter((c) => c.declared).length;
+  const undeclared = near.length - declared;
+  const corroborated = near.filter((c) => c.level === 'corroborated_by_second_source').length;
+  const steps = [
+    { agent: 'Verifier', status: 'info', text: `${near.length} satellite hotspot(s) within ${ctx.radiusKm ?? 15} km of ${community.name}${src}: ${declared} planned (declared), ${undeclared} undeclared.` },
+  ];
+  if (undeclared) {
+    steps.push({ agent: 'Verifier', status: 'warn', text: `${undeclared} undeclared hotspot(s)${corroborated ? `, ${corroborated} corroborated by a second detection` : ''}: ask the Willaq to check locally. A hotspot is not a confirmed fire and implies no blame.` });
+  }
+  return steps;
+}
+
+// runCycle(community, ctx?) — ctx = { checks: crossCheck(...) results, sourceLabel, radiusKm } (optional).
+export async function runCycle(community, ctx) {
   const weather = await fetchHourly(community.lat, community.lon);
   const summary = dailySummary(community, weather);
   const steps = [
     { agent: 'Forecaster', status: 'info', text: `Fetched ${weather.hours.length} hourly records for ${community.name} (${weather.source}).` },
     { agent: 'Forecaster', status: 'info', text: `${summary.dryDays} days since last rain ≥ 1 mm. Peak indicator ${summary.peak?.score ?? 'n/a'}/100 at ${summary.peak ? pad(summary.peak.hour) : 'n/a'}.` },
-    { agent: 'Verifier', status: 'info', text: 'No satellite hotspots checked in this cycle (FIRMS replay not connected in the demo engine).' },
+    ...verifierSteps(community, ctx),
     summary.missing.length
       ? { agent: 'Critic', status: 'warn', text: `Incomplete data: ${summary.missing.join('; ')}. Those hours are excluded from lower-risk windows.` }
       : { agent: 'Critic', status: 'ok', text: 'No missing variables today.' },

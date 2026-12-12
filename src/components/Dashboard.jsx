@@ -87,7 +87,7 @@ export default function Dashboard() {
       </section>
       <SatellitePanel satellite={SATELLITE} checks={checks} selectedId={hotspotId} onSelect={setHotspotId} />
       <BayesView check={checks.find((c) => c.hotspot.id === hotspotId) ?? null} />
-      <CycleRunner key={community.id} community={community} />
+      <CycleRunner key={community.id} community={community} verifierContext={{ checks, sourceLabel: SATELLITE.label }} />
       <div className="col-12 row" role="group" aria-label="Choose the day">
         <div className="tabs" style={{ margin: 0 }}>
           {DAYS.map((d) => (
