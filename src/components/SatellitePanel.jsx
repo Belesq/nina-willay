@@ -18,7 +18,7 @@ export default function SatellitePanel({ satellite, checks, selectedId, onSelect
     <section className="panel col-12" aria-labelledby="sat-h">
       <h2 id="sat-h">
         Satellite hotspots vs declared burns{' '}
-        {satellite.kind === 'replay' ? <Badge type="replay" /> : <Badge type="demo">Mock hotspots</Badge>}
+        {satellite.kind === 'replay' ? <Badge type="replay">{satellite.label}</Badge> : <Badge type="demo">Mock hotspots</Badge>}
       </h2>
       <p className="sub">
         {checks.length} hotspots · {declared} planned (declared) · {checks.length - declared} undeclared. A hotspot is a heat

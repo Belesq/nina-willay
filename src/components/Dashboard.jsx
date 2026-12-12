@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { COMMUNITIES, fetchHourly, dailySummary, crossCheck } from '../engine/index.js';
+import { fetchHourly, dailySummary, crossCheck } from '../engine/index.js';
+import { COMMUNITIES } from '../lib/communities.js';
+import { distanceKm } from '../lib/geo.js';
 import Badge from './Badge.jsx';
 import WhyStrip from './WhyStrip.jsx';
 import CommunitySelector from './CommunitySelector.jsx';
@@ -22,6 +24,8 @@ import BayesView from './BayesView.jsx';
 
 const SATELLITE = loadSatellite();
 const EXAMPLE_DECLARATIONS = loadExampleDeclarations(SATELLITE.kind);
+// Map framing only widens for hotspots near the pilot communities (a FIRMS file may cover a whole region).
+const FRAME_HOTSPOTS = SATELLITE.hotspots.filter((h) => COMMUNITIES.some((c) => distanceKm(h, c) <= 25));
 
 const DAYS = [
   { offset: 0, label: 'Today' },
@@ -68,7 +72,7 @@ export default function Dashboard() {
         </h2>
         <p className="sub">Five pilot communities in the Sacred Valley (approximate district-capital coordinates). Declare a planned burn by clicking on the map. Small dots are satellite hotspots; D = declared burn.</p>
         <CommunitySelector communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} />
-        <CommunityMap communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} picking={declaring} extraPoints={SATELLITE.hotspots}>
+        <CommunityMap communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} picking={declaring} extraPoints={FRAME_HOTSPOTS}>
           <MapClickCatcher active={declaring} onPick={(p) => { setDraft(p); setDeclaring(false); }} />
           <DeclarationLayer declarations={declarations} draft={draft} />
           <HotspotLayer checks={checks} selectedId={hotspotId} onSelect={setHotspotId} />
