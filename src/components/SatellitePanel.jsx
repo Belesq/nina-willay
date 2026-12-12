@@ -59,7 +59,7 @@ export default function SatellitePanel({ satellite, checks, selectedId, onSelect
       <div className="chart-wrap">
         <table className="hotspots">
           <thead>
-            <tr><th>Detected</th><th>Status</th><th>Confidence</th><th>Priority</th><th>Satellite</th><th></th></tr>
+            <tr><th>Detected</th><th>Status</th><th>Confidence</th><th>Priority</th><th>Satellite</th><th><span className="visually-hidden">Action</span></th></tr>
           </thead>
           <tbody>
             {rows.map((c) => {

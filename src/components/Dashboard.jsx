@@ -189,7 +189,7 @@ export default function Dashboard() {
       <div className="col-12 row" role="group" aria-label="Choose the day">
         <div className="tabs" style={{ margin: 0 }}>
           {DAYS.map((d) => (
-            <button key={d.offset} type="button" aria-pressed={dayOffset === d.offset} aria-selected={dayOffset === d.offset} onClick={() => setDayOffset(d.offset)}>
+            <button key={d.offset} type="button" aria-pressed={dayOffset === d.offset} onClick={() => setDayOffset(d.offset)}>
               {d.label}
             </button>
           ))}
