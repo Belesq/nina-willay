@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-// 60-second guided tour: highlights one part of the dashboard at a time (9 stops × ~6.5 s).
-// Targets are CSS selectors; a stop whose target is missing (e.g. weather not loaded) is skipped.
 const STEP_MS = 6500;
 const STOPS = [
   { sel: '.why', title: 'Why this exists', text: 'Out-of-control agricultural burns cause most forest fires in Peru. Every dry season it makes headlines, then it is forgotten. Nina Willay works before ignition.' },
@@ -18,6 +16,7 @@ const STOPS = [
 export default function Tour() {
   const [step, setStep] = useState(-1);
   const [paused, setPaused] = useState(false);
+  const [targetReady, setTargetReady] = useState(true);
   const marked = useRef([]);
   const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -30,34 +29,64 @@ export default function Tour() {
     clear();
     setStep(-1);
     setPaused(false);
+    setTargetReady(true);
   }, []);
 
-  // Find the next stop (in direction dir) whose target exists on the page.
-  const go = useCallback((from, dir) => {
-    for (let i = from; i >= 0 && i < STOPS.length; i += dir) {
-      if (document.querySelector(STOPS[i].sel)) return setStep(i);
+  const go = useCallback((index) => {
+    if (index < 0) return;
+    if (index >= STOPS.length) {
+      stop();
+      return;
     }
-    if (dir > 0) stop();
+    setStep(index);
   }, [stop]);
 
   useEffect(() => {
     if (step < 0) return undefined;
+
     clear();
-    const els = [...document.querySelectorAll(STOPS[step].sel)];
-    els.forEach((el) => el.classList.add('tour-focus'));
-    marked.current = els;
-    els[0]?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: els[0].offsetHeight > window.innerHeight * 0.7 ? 'start' : 'center' });
-    if (paused) return undefined;
-    const t = setTimeout(() => go(step + 1, 1), STEP_MS);
-    return () => clearTimeout(t);
-  }, [step, paused, go, reduce]);
+    setTargetReady(false);
+
+    const focusTarget = () => {
+      const els = [...document.querySelectorAll(STOPS[step].sel)];
+      if (!els.length) return false;
+
+      els.forEach((el) => el.classList.add('tour-focus'));
+      marked.current = els;
+      els[0].scrollIntoView({
+        behavior: reduce ? 'auto' : 'smooth',
+        block: els[0].offsetHeight > window.innerHeight * 0.7 ? 'start' : 'center',
+      });
+      setTargetReady(true);
+      return true;
+    };
+
+    if (!focusTarget()) {
+      const observer = new MutationObserver(() => {
+        if (focusTarget()) observer.disconnect();
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+      return () => {
+        observer.disconnect();
+        clear();
+      };
+    }
+
+    return clear;
+  }, [step, reduce]);
+
+  useEffect(() => {
+    if (step < 0 || paused || !targetReady || reduce) return undefined;
+    const timer = setTimeout(() => go(step + 1), STEP_MS);
+    return () => clearTimeout(timer);
+  }, [step, paused, targetReady, reduce, go]);
 
   useEffect(() => {
     if (step < 0) return undefined;
-    const onKey = (e) => {
-      if (e.key === 'Escape') stop();
-      if (e.key === 'ArrowRight') go(step + 1, 1);
-      if (e.key === 'ArrowLeft') go(step - 1, -1);
+    const onKey = (event) => {
+      if (event.key === 'Escape') stop();
+      if (event.key === 'ArrowRight') go(step + 1);
+      if (event.key === 'ArrowLeft') go(step - 1);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -67,25 +96,42 @@ export default function Tour() {
 
   if (step < 0) {
     return (
-      <button type="button" className="btn tour-start" onClick={() => { setPaused(false); go(0, 1); }}>
+      <button type="button" className="btn tour-start" onClick={() => { setPaused(false); go(0); }}>
         ▶ 60-second tour
       </button>
     );
   }
-  const s = STOPS[step];
+
+  const current = STOPS[step];
+  const progress = ((step + 1) / STOPS.length) * 100;
+  const status = !targetReady
+    ? 'This section is still loading. The tour will keep this step here.'
+    : paused
+      ? 'Paused'
+      : reduce
+        ? 'Use Next to continue'
+        : 'Moving to the next step automatically';
+
   return (
     <div className="tour-box" role="dialog" aria-modal="false" aria-labelledby="tour-title" aria-live="polite">
-      <div className="tour-progress" aria-hidden="true">
-        <span key={`${step}-${paused}`} style={{ animationDuration: `${STEP_MS}ms`, animationPlayState: paused ? 'paused' : 'running' }} />
+      <div className="tour-header">
+        <span className="tour-kicker">Nina Willay · Guided tour</span>
+        <button type="button" className="tour-close" onClick={stop} aria-label="Close the tour">×</button>
       </div>
-      <p className="meta">Step {step + 1} of {STOPS.length}</p>
-      <h3 id="tour-title">{s.title}</h3>
-      <p>{s.text}</p>
-      <div className="row">
-        <button type="button" className="btn-ghost" onClick={() => go(step - 1, -1)} disabled={step === 0}>Back</button>
-        <button type="button" className="btn-ghost" onClick={() => setPaused((p) => !p)}>{paused ? 'Resume' : 'Pause'}</button>
-        <button type="button" className="btn-ghost" onClick={() => go(step + 1, 1)}>{step === STOPS.length - 1 ? 'Finish' : 'Next'}</button>
-        <button type="button" className="btn-ghost" onClick={stop} aria-label="Close the tour">✕</button>
+      <div className="tour-progress" role="progressbar" aria-label="Tour progress" aria-valuemin="1" aria-valuemax={STOPS.length} aria-valuenow={step + 1} aria-valuetext={`Step ${step + 1} of ${STOPS.length}`}>
+        <span style={{ width: `${progress}%` }} />
+      </div>
+      <div className="tour-meta">
+        <span className="tour-step-count">Step {String(step + 1).padStart(2, '0')} <span>of {String(STOPS.length).padStart(2, '0')}</span></span>
+        <span className="tour-status">{status}</span>
+      </div>
+      <h3 id="tour-title">{current.title}</h3>
+      <p className="tour-copy">{current.text}</p>
+      {!targetReady && <p className="tour-loading" role="status">You can continue now. This step will not be skipped.</p>}
+      <div className="tour-controls">
+        <button type="button" className="btn-ghost" onClick={() => go(step - 1)} disabled={step === 0}>Back</button>
+        <button type="button" className="btn-ghost" onClick={() => setPaused((value) => !value)} disabled={!targetReady || reduce}>{paused ? 'Resume' : 'Pause'}</button>
+        <button type="button" className="btn tour-next" onClick={() => go(step + 1)}>{step === STOPS.length - 1 ? 'Finish tour' : 'Next step'} <span aria-hidden="true">→</span></button>
       </div>
     </div>
   );
