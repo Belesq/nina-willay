@@ -240,3 +240,10 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .nav a.tour-focus { outline-offset: 2px; background: #fff3; }
 @media (prefers-reduced-motion: reduce) { .tour-progress span { animation: none; width: 100%; } }
 @media print { .tour-start, .tour-box { display: none; } }
+
+/* Community observations */
+.obs-form fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 8px; padding: 6px 10px; }
+.obs-form legend { font-weight: 600; padding: 0 4px; }
+.obs-form label { margin-right: 14px; white-space: nowrap; }
+.obs-result { margin-top: 10px; background: #f8f4ee; border-radius: 8px; padding: 8px 12px; }
+.leaflet-tooltip.sim-label { background: #6a2c91; color: #fff; border: 0; font-weight: 700; font-size: .7rem; letter-spacing: .03em; }

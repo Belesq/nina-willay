@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { fetchHourly, dailySummary, crossCheck } from '../engine/index.js';
+import * as engine from '../engine/index.js';
+import ObservationsPanel, { DEFAULT_QUESTIONS } from './ObservationsPanel.jsx';
+import SpreadPanel, { SpreadLayer } from './SpreadPanel.jsx';
 import { COMMUNITIES } from '../lib/communities.js';
 import { distanceKm } from '../lib/geo.js';
 import { appendLog } from '../lib/auditLog.js';
@@ -28,6 +30,15 @@ const EXAMPLE_DECLARATIONS = loadExampleDeclarations(SATELLITE.kind);
 // Map framing only widens for hotspots near the pilot communities (a FIRMS file may cover a whole region).
 const FRAME_HOTSPOTS = SATELLITE.hotspots.filter((h) => COMMUNITIES.some((c) => distanceKm(h, c) <= 25));
 
+// Optional P2 engine functions: their panels render only if the engine exports them.
+const { fetchHourly, dailySummary, crossCheck } = engine;
+// Looked up by name so the build does not warn while the engine does not export them yet.
+const optional = (name) => engine[name];
+const applyCommunityObservations = optional('applyCommunityObservations');
+const simulateSpread = optional('simulateSpread');
+const engineQuestions = optional('COMMUNITY_QUESTIONS');
+const QUESTIONS = Array.isArray(engineQuestions) && engineQuestions.length ? engineQuestions : DEFAULT_QUESTIONS;
+
 const DAYS = [
   { offset: 0, label: 'Today' },
   { offset: 1, label: 'Tomorrow (forecast)' },
@@ -46,6 +57,8 @@ export default function Dashboard() {
   const declarations = useMemo(() => [...EXAMPLE_DECLARATIONS, ...ownDeclarations], [ownDeclarations]);
   const checks = useMemo(() => crossCheck(SATELLITE.hotspots, declarations), [declarations]);
   const [hotspotId, setHotspotId] = useState(null);
+  const [spread, setSpread] = useState(null);
+  useEffect(() => setSpread(null), [community, dayOffset]);
 
   useEffect(() => {
     let alive = true;
@@ -82,6 +95,7 @@ export default function Dashboard() {
           <MapClickCatcher active={declaring} onPick={(p) => { setDraft(p); setDeclaring(false); }} />
           <DeclarationLayer declarations={declarations} draft={draft} />
           <HotspotLayer checks={checks} selectedId={hotspotId} onSelect={setHotspotId} />
+          {spread?.grid && <SpreadLayer result={spread} center={spread.center} />}
         </CommunityMap>
         <DeclareForm
           communities={COMMUNITIES}
@@ -123,6 +137,12 @@ export default function Dashboard() {
       {summary && <MessagesPanel summary={summary} />}
       {summary && <PhoneSimulator summary={summary} />}
       {summary && <WillaqPanel summary={summary} />}
+      {summary && typeof applyCommunityObservations === 'function' && (
+        <ObservationsPanel key={`${community.id}-${dayOffset}`} summary={summary} apply={applyCommunityObservations} questions={QUESTIONS} />
+      )}
+      {summary && typeof simulateSpread === 'function' && (
+        <SpreadPanel summary={summary} simulate={simulateSpread} result={spread} setResult={setSpread} />
+      )}
       {summary && <PrintableCard summary={summary} />}
       <AuditLog />
     </div>
