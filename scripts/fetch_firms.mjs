@@ -5,6 +5,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUTPUT = path.join(ROOT, 'src', 'data', 'firms_replay.json');
+const API = 'https://firms.modaps.eosdis.nasa.gov/api';
+// The FIRMS Area API accepts at most five days per request.
+const MAX_DAYS_PER_REQUEST = 5;
 const BBOX = { west: -72.4, south: -13.6, east: -71.7, north: -13.1 };
 const PRODUCTS = [
   'VIIRS_NOAA20_SP', 'VIIRS_NOAA21_SP', 'VIIRS_SNPP_SP',
@@ -28,12 +31,14 @@ async function readMapKey() {
   return env;
 }
 
-function csvRows(text) {
+function csvRows(text, requiredHeaders) {
   const lines = text.trim().split(/\r?\n/);
-  if (lines.length < 2) return [];
   const split = (line) => [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)]
     .map((m) => (m[1] ?? m[2] ?? '').replace(/""/g, '"'));
   const headers = split(lines[0]);
+  if (!requiredHeaders.every((header) => headers.includes(header))) {
+    throw new Error('Unexpected NASA FIRMS CSV response.');
+  }
   return lines.slice(1).filter(Boolean).map((line) => {
     const values = split(line);
     return Object.fromEntries(headers.map((header, i) => [header, values[i] ?? '']));
@@ -45,7 +50,7 @@ function chunks(start, end) {
   const cursor = new Date(`${start}T00:00:00Z`);
   const last = new Date(`${end}T00:00:00Z`);
   while (cursor <= last) {
-    const chunkEnd = new Date(Math.min(cursor.getTime() + 9 * 86400000, last.getTime()));
+    const chunkEnd = new Date(Math.min(cursor.getTime() + (MAX_DAYS_PER_REQUEST - 1) * 86400000, last.getTime()));
     result.push({ start: cursor.toISOString().slice(0, 10), end: chunkEnd.toISOString().slice(0, 10) });
     cursor.setTime(chunkEnd.getTime() + 86400000);
   }
@@ -55,7 +60,7 @@ function chunks(start, end) {
 const numberOrNull = (value) => value === '' || value == null || !Number.isFinite(Number(value)) ? null : Number(value);
 function normalize(row, product) {
   return {
-    id: `firms-${product}-${row.acq_date}-${row.acq_time}-${row.latitude}-${row.longitude}`,
+    id: `firms-${row.satellite}-${row.acq_date}-${String(row.acq_time).padStart(4, '0')}-${Number(row.latitude)}-${Number(row.longitude)}`,
     latitude: Number(row.latitude),
     longitude: Number(row.longitude),
     acq_date: row.acq_date,
@@ -79,36 +84,46 @@ async function fetchProduct(mapKey, product, period) {
   const area = [BBOX.west, BBOX.south, BBOX.east, BBOX.north].join(',');
   for (const chunk of chunks(period.start, period.end)) {
     const dayRange = Math.round((Date.parse(`${chunk.end}T00:00:00Z`) - Date.parse(`${chunk.start}T00:00:00Z`)) / 86400000) + 1;
-    const url = `https://firms.modaps.eosdis.nasa.gov/api/area/csv/${encodeURIComponent(mapKey)}/${product}/${area}/${dayRange}/${chunk.end}`;
-    const response = await fetch(url);
+    const url = `${API}/area/csv/${encodeURIComponent(mapKey)}/${product}/${area}/${dayRange}/${chunk.start}`;
+    const response = await fetch(url, { signal: AbortSignal.timeout(20000), redirect: 'error' });
     if (!response.ok) throw new Error(`NASA FIRMS request failed for ${product}, ${chunk.start}–${chunk.end} (HTTP ${response.status}).`);
     const body = await response.text();
     if (/^Invalid MAP_KEY|^Error/i.test(body.trim())) throw new Error(`NASA FIRMS rejected the key or request for ${product}, ${chunk.start}–${chunk.end}.`);
-    rows.push(...csvRows(body).map((row) => normalize(row, product)));
+    rows.push(...csvRows(body, ['latitude', 'longitude', 'acq_date', 'acq_time', 'satellite', 'instrument', 'confidence', 'frp'])
+      .map((row) => normalize(row, product))
+      .filter((row) => row.latitude >= BBOX.south && row.latitude <= BBOX.north
+        && row.longitude >= BBOX.west && row.longitude <= BBOX.east
+        && row.acq_date >= chunk.start && row.acq_date <= chunk.end
+        && /^(?:[01]\d|2[0-3])[0-5]\d$/.test(row.acq_time)));
   }
   return rows;
 }
 
 async function main() {
   const mapKey = await readMapKey();
+  const availability = await fetch(`${API}/data_availability/csv/${encodeURIComponent(mapKey)}/all`, {
+    signal: AbortSignal.timeout(20000),
+    redirect: 'error',
+  });
+  if (!availability.ok) throw new Error(`NASA FIRMS availability request failed (HTTP ${availability.status}).`);
+  const products = new Map(csvRows(await availability.text(), ['data_id', 'min_date', 'max_date'])
+    .map((row) => [row.data_id, row]));
   let hotspots = [];
   let selectedPeriod = PERIODS[0];
-  let selectedProducts = [];
 
   for (const period of PERIODS) {
     selectedPeriod = period;
     const periodRows = [];
-    for (const product of PRODUCTS) {
-      try {
-        const rows = await fetchProduct(mapKey, product, period);
-        if (rows.length) {
-          periodRows.push(...rows);
-          selectedProducts.push(product);
-        }
-      } catch (error) {
-        // Keep the credential and server response out of logs.
-        console.warn(`${error.message} Continuing with other VIIRS products.`);
-      }
+    const results = await Promise.allSettled(PRODUCTS.map(async (product) => {
+      const available = products.get(product);
+      if (!available) return [];
+      const start = period.start > available.min_date ? period.start : available.min_date;
+      const end = period.end < available.max_date ? period.end : available.max_date;
+      return start <= end ? fetchProduct(mapKey, product, { start, end }) : [];
+    }));
+    for (const [index, result] of results.entries()) {
+      if (result.status === 'fulfilled') periodRows.push(...result.value);
+      else console.warn(`Could not complete ${PRODUCTS[index]} for ${period.start} to ${period.end}.`);
     }
     hotspots = periodRows;
     if (hotspots.length) break;
@@ -121,12 +136,14 @@ async function main() {
     return;
   }
 
-  const unique = [...new Map(hotspots.map((row) => [row.id, row])).values()]
+  // Products are ordered with standard processing first when a detection overlaps.
+  const unique = [...new Map(hotspots.reverse().map((row) => [row.id, row])).values()]
     .sort((a, b) => `${a.acq_date}${a.acq_time}`.localeCompare(`${b.acq_date}${b.acq_time}`));
   const document = {
+    source: 'NASA FIRMS',
     metadata: {
       source: 'NASA FIRMS',
-      products: [...new Set(selectedProducts)],
+      products: [...new Set(unique.map((row) => row.product))],
       bbox: BBOX,
       dateRange: { start: selectedPeriod.start, end: selectedPeriod.end },
       downloadedAt: new Date().toISOString(),
@@ -138,7 +155,7 @@ async function main() {
   console.log(`Wrote ${unique.length} real NASA FIRMS hotspots to src/data/firms_replay.json (${selectedPeriod.start} to ${selectedPeriod.end}).`);
 }
 
-main().catch((error) => {
-  console.error(error.message);
+main().catch(() => {
+  console.error('NASA FIRMS download failed. Check the local FIRMS_MAP_KEY and network connection.');
   process.exitCode = 1;
 });
