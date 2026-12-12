@@ -85,6 +85,36 @@ main { max-width: 1200px; margin: 0 auto; padding: 20px; }
 .map { height: 320px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
 @media (max-width: 860px) { .map { height: 260px; } }
 
+/* Declarations */
+.decl-icon { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 4px; background: #1d5fbf; color: #fff; font: 700 12px/1 system-ui, sans-serif; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+.decl-icon.seed { background: #5a7fb8; }
+.map.picking { cursor: crosshair; outline: 3px solid #1d5fbf; }
+.map.picking .leaflet-container { cursor: crosshair; }
+.declare { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.declare-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 12px; background: #f3f7fd; border: 1px solid #c9d9f0; border-radius: 10px; padding: 12px; }
+.declare-form > p, .declare-form > .row { grid-column: 1 / -1; margin: 0; }
+.declare-form label { display: flex; flex-direction: column; font-size: .85rem; font-weight: 600; gap: 2px; }
+.declare-form select, .declare-form input { font: inherit; padding: 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.declared-list ul { margin: 6px 0 0; padding-left: 18px; font-size: .9rem; }
+.declared-list li { margin-bottom: 4px; }
+
+/* Satellite */
+.levels { list-style: none; padding: 0; margin: 0 0 10px; font-size: .85rem; display: grid; gap: 4px; }
+.ring-solid { background: #ccc; border: 2px solid #fff; box-shadow: 0 0 0 1px #888; }
+.ring-dashed { background: #ccc; border: 2px dashed #2a1f17; }
+.hotspots { border-collapse: collapse; width: 100%; min-width: 640px; font-size: .88rem; }
+.hotspots th, .hotspots td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.hotspots tr.selected td { background: #fff7ef; }
+
+/* Bayes */
+.bayes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 8px 0; }
+.bayes-slider { display: flex; flex-direction: column; gap: 4px; background: #f8f4ee; border-radius: 8px; padding: 10px; }
+.bayes-slider input { width: 100%; accent-color: var(--accent); }
+.formula { font-family: ui-monospace, Consolas, monospace; background: #f3ece3; padding: 8px 10px; border-radius: 8px; overflow-x: auto; font-size: .88rem; }
+.bayes-steps { font-family: ui-monospace, Consolas, monospace; font-size: .88rem; }
+.bayes-bar { height: 14px; background: #f3ece3; border-radius: 7px; overflow: hidden; }
+.bayes-bar span { display: block; height: 100%; background: #6a2c91; transition: width .2s; }
+
 /* Cycle */
 .steps { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .step { display: grid; grid-template-columns: 120px 1fr; gap: 8px; padding: 8px 10px; border-radius: 8px; background: #f8f4ee; border-left: 4px solid var(--muted); animation: fadein .3s ease; }
@@ -129,6 +159,15 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .script { background: #f8f4ee; border-radius: 8px; padding: 12px; white-space: pre-wrap; margin: 0 0 8px; }
 .sms { background: #e7f0ff; border-radius: 14px 14px 14px 4px; padding: 10px 12px; max-width: 420px; font-family: ui-monospace, Consolas, monospace; font-size: .9rem; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Why strip */
+.why { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: var(--radius); padding: 10px 16px; margin: 0; }
+.why > summary { font-size: 1.05rem; padding: 4px 0; }
+.why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 20px; }
+.why h3 { font-size: .95rem; margin: 8px 0 4px; }
+.why p, .why ul { margin: 0; font-size: .92rem; }
+.why ul { padding-left: 18px; }
+.source-placeholder { font-size: .8rem; color: var(--muted); }
 
 /* Phone simulator */
 .phone-layout { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
