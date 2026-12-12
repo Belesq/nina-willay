@@ -1,6 +1,6 @@
 # Nina Willay
 
-**Live demo:** https://nina-willay-five.vercel.app · **Repo:** https://github.com/<ORG>/<REPO> *(replace with the final repo link)* · **Video:** *(add unlisted YouTube link)*
+**Live demo:** https://nina-willay-five.vercel.app · **Repo:** https://github.com/Belesq/nina-willay · **Video:** *(add unlisted YouTube link)*
 
 Built for the Blind Spot Hackathon 2026 (24 hours, team of four).
 
@@ -112,9 +112,10 @@ Non-English sources are Spanish; the summaries are our own English paraphrases.
 
 ## 11. AI tools used
 
-- **Codex** for the forecasting and risk engine and the interface (two team members).
-- **Claude Code / Codex** for data preparation. *(confirm exact tool)*
-- **Claude (chat)** for research, documentation, the video script and review of the project as a judge would.
+- **Codex** (Person 1) for the forecasting and risk engine and its tests.
+- **Claude Code** (Person 2) for the interface and integration.
+- **Codex** (Person 3) for data preparation (FIRMS replay, communities, demo declarations).
+- **Claude (chat)** (Person 4) for research, documentation, the video script and review of the project as a judge would.
 - **StarChart** was used to explain physics and for training only. It is not integrated in the app, and the team gives feedback to StarChart separately.
 
 *(Team: confirm this list matches what each person actually used before submitting.)*
