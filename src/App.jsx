@@ -3,6 +3,7 @@ import Header from './components/Header.jsx';
 import Dashboard from './components/Dashboard.jsx';
 import CannotDoYet from './components/CannotDoYet.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
+import Tour from './components/Tour.jsx';
 import { IS_MOCK } from './engine/index.js';
 
 function useRoute() {
@@ -29,6 +30,9 @@ export default function App() {
           <ErrorBoundary name="dashboard">
             <Dashboard />
           </ErrorBoundary>
+        )}
+        {route === 'dashboard' && (
+          <Tour />
         )}
         {route === 'cannot' && <CannotDoYet />}
       </main>
