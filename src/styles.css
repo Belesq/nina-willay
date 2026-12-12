@@ -127,7 +127,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 20px; }
 @media (prefers-reduced-motion: reduce) { .step { animation: none; } }
 
 /* Risk chart */
-.chart-wrap { width: 100%; overflow-x: auto; }
+.chart-wrap { width: 100%; overflow-x: auto; position: relative; }
 .chart { width: 100%; min-width: 520px; height: auto; display: block; }
 .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: .82rem; color: var(--muted); margin-top: 8px; }
 .legend span { display: inline-flex; align-items: center; gap: 4px; }
