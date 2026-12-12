@@ -5,6 +5,8 @@ import SpreadPanel, { SpreadLayer } from './SpreadPanel.jsx';
 import { COMMUNITIES } from '../lib/communities.js';
 import { distanceKm } from '../lib/geo.js';
 import { appendLog } from '../lib/auditLog.js';
+import { loadProtectedAreas, NEAR_PROTECTED_KM } from '../lib/protectedAreas.js';
+import ProtectedAreaLayer from './ProtectedAreaLayer.jsx';
 import Badge from './Badge.jsx';
 import WhyStrip from './WhyStrip.jsx';
 import CommunitySelector from './CommunitySelector.jsx';
@@ -72,6 +74,22 @@ export default function Dashboard() {
   const checks = useMemo(() => crossCheck(hotspots, declarations), [hotspots, declarations]);
   const [hotspotId, setHotspotId] = useState(null);
   const [spread, setSpread] = useState(null);
+  // Protected areas: fetched only when the layer is shown or a burn is being declared.
+  const [showProtected, setShowProtected] = useState(false);
+  const [protectedAreas, setProtectedAreas] = useState(null);
+  const [paError, setPaError] = useState(null);
+  const needAreas = showProtected || declaring || Boolean(draft);
+  useEffect(() => {
+    if (!needAreas || protectedAreas) return;
+    let alive = true;
+    setPaError(null);
+    loadProtectedAreas()
+      .then((a) => alive && setProtectedAreas(a))
+      .catch((e) => alive && setPaError(e.message || 'Could not load protected areas'));
+    return () => {
+      alive = false;
+    };
+  }, [needAreas, protectedAreas]);
   useEffect(() => setSpread(null), [community, dayOffset]);
 
   useEffect(() => {
@@ -110,6 +128,7 @@ export default function Dashboard() {
           <DeclarationLayer declarations={declarations} draft={draft} />
           <HotspotLayer checks={checks} selectedId={hotspotId} onSelect={setHotspotId} />
           {spread?.grid && <SpreadLayer result={spread} center={spread.center} />}
+          {showProtected && <ProtectedAreaLayer areas={protectedAreas} communities={COMMUNITIES} />}
         </CommunityMap>
         <DeclareForm
           communities={COMMUNITIES}
@@ -117,9 +136,24 @@ export default function Dashboard() {
           declaring={declaring}
           setDeclaring={setDeclaring}
           declarations={declarations}
+          protectedAreas={protectedAreas}
           suggestedWindow={summary && summary.dayOffset === 0 ? summary.windows[0] : null}
           onDone={() => { setDraft(null); setDeclaring(false); }}
         />
+        <div className="layer-toggles">
+          <label>
+            <input type="checkbox" checked={showProtected} onChange={(e) => setShowProtected(e.target.checked)} /> Machupicchu Historic Sanctuary (SERNANP)
+          </label>
+          {showProtected && protectedAreas && (
+            <span className="meta">
+              Green dashed line. Source:{' '}
+              <a href={protectedAreas[0]?.sourceUrl ?? 'https://geoservidorperu.minam.gob.pe/'} target="_blank" rel="noopener noreferrer">SERNANP official boundary via MINAM Geoservidor</a>
+              , simplified for the web (~20 m). Declared burns within {NEAR_PROTECTED_KM} km get a “near protected area” note.
+            </span>
+          )}
+          {showProtected && !protectedAreas && !paError && <span className="meta">Loading boundary…</span>}
+          {paError && <span className="error" role="alert">{paError}</span>}
+        </div>
         {error && (
           <div className="error-box" role="alert">
             <p>

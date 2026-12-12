@@ -250,3 +250,6 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .leaflet-tooltip.sim-label { background: #6a2c91; color: #fff; border: 0; font-weight: 700; font-size: .7rem; letter-spacing: .03em; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .table-controls { gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.layer-toggles { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; margin-top: 8px; font-size: .92rem; }
+.layer-toggles label { font-weight: 600; cursor: pointer; }
+.pa-note { margin: 4px 0; padding: 6px 10px; background: #e6f3ea; color: #1f5a37; border-left: 4px solid #2f7d4f; border-radius: 6px; font-size: .88rem; }

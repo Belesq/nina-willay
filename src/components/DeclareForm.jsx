@@ -3,11 +3,21 @@ import { addDeclaration, removeDeclaration, BURN_TYPES } from '../lib/declaratio
 import { appendLog } from '../lib/auditLog.js';
 import { nearest, localDateStr } from '../lib/geo.js';
 import Badge from './Badge.jsx';
+import { nearProtected } from '../lib/protectedAreas.js';
 
 const pad = (h) => `${String(h).padStart(2, '0')}:00`;
 const HOURS = Array.from({ length: 25 }, (_, h) => h);
 
-export default function DeclareForm({ communities, draft, suggestedWindow, onDone, declaring, setDeclaring, declarations }) {
+function ProtectedNote({ hit }) {
+  if (!hit) return null;
+  return (
+    <p className="pa-note" role="note">
+      Near protected area: {hit.distanceKm === 0 ? 'inside' : `${hit.distanceKm.toFixed(1)} km from`} {hit.area.name} ({hit.area.category}, SERNANP). Check the area's rules and tell the park rangers before burning.
+    </p>
+  );
+}
+
+export default function DeclareForm({ communities, draft, suggestedWindow, onDone, declaring, setDeclaring, declarations, protectedAreas }) {
   const near = draft ? nearest(draft, communities) : null;
   const [form, setForm] = useState(null);
 
@@ -28,8 +38,9 @@ export default function DeclareForm({ communities, draft, suggestedWindow, onDon
     e.preventDefault();
     if (!valid) return;
     const c = communities.find((x) => x.id === form.communityId);
+    const paHit = nearProtected(draft, protectedAreas);
     const d = addDeclaration({ lat: draft.lat, lon: draft.lon, communityId: c.id, communityName: c.name, date: form.date, start: +form.start, end: +form.end, type: form.type });
-    appendLog({ type: 'declaration', community: c.name, text: `Burn declared (DEMO): ${d.date} ${pad(d.start)}–${pad(d.end)}, ${d.type}, ${near.d.toFixed(1)} km from ${near.item.name}` });
+    appendLog({ type: 'declaration', community: c.name, text: `Burn declared (DEMO): ${d.date} ${pad(d.start)}–${pad(d.end)}, ${d.type}, ${near.d.toFixed(1)} km from ${near.item.name}${paHit ? `; near protected area ${paHit.area.name} (${paHit.distanceKm.toFixed(1)} km)` : ''}` });
     onDone();
   }
 
@@ -55,6 +66,7 @@ export default function DeclareForm({ communities, draft, suggestedWindow, onDon
             Location {draft.lat.toFixed(4)}, {draft.lon.toFixed(4)} · {near.d.toFixed(1)} km from {near.item.name}. No names or phone numbers
             are stored.
           </p>
+          <ProtectedNote hit={nearProtected(draft, protectedAreas)} />
           <label>
             Community
             <select value={form.communityId} onChange={(e) => setForm({ ...form, communityId: e.target.value })}>
@@ -100,6 +112,7 @@ export default function DeclareForm({ communities, draft, suggestedWindow, onDon
               <li key={d.id}>
                 {d.communityName} · {d.date} · {pad(d.start)}–{pad(d.end)} · {d.type}{' '}
                 <button type="button" className="btn-ghost" onClick={() => remove(d)}>Correct / remove</button>
+                <ProtectedNote hit={nearProtected(d, protectedAreas)} />
               </li>
             ))}
           </ul>
