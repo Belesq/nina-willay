@@ -3,6 +3,7 @@ import { COMMUNITIES, fetchHourly, dailySummary } from '../engine/index.js';
 import Badge from './Badge.jsx';
 import CommunitySelector from './CommunitySelector.jsx';
 import CommunityMap from './CommunityMap.jsx';
+import CycleRunner from './CycleRunner.jsx';
 
 export default function Dashboard() {
   const [selectedId, setSelectedId] = useState(COMMUNITIES[0].id);
@@ -34,6 +35,8 @@ export default function Dashboard() {
         {error && <p className="error" role="alert">Could not load weather: {error}</p>}
         {!summary && !error && <p className="meta" aria-live="polite">Loading weather…</p>}
       </section>
+      <CycleRunner key={community.id} community={community} />
+
     </div>
   );
 }
