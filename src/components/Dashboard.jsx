@@ -8,6 +8,7 @@ import RiskChart from './RiskChart.jsx';
 import ExplanationCard from './ExplanationCard.jsx';
 import MessagesPanel from './MessagesPanel.jsx';
 import AuditLog from './AuditLog.jsx';
+import PhoneSimulator from './PhoneSimulator.jsx';
 
 const DAYS = [
   { offset: 0, label: 'Today' },
@@ -66,6 +67,7 @@ export default function Dashboard() {
       {summary && <RiskChart summary={summary} />}
       {summary && <ExplanationCard summary={summary} />}
       {summary && <MessagesPanel summary={summary} />}
+      {summary && <PhoneSimulator summary={summary} />}
       <AuditLog />
     </div>
   );

@@ -319,11 +319,32 @@ export function buildSMS(summary) {
 }
 
 export function quechuaFragments(summary) {
-  // TEMP AUDIO placeholders until native-speaker recordings exist.
-  return [
-    { id: 'greeting', file: '/audio/greeting.mp3', es: `Atención, comunidad de ${summary.community.name}.`, en: `Attention, ${summary.community.name} community.`, qu: '(pending native speaker)', temp: true },
-    { id: summary.postpone ? 'postpone' : 'window', file: `/audio/${summary.postpone ? 'postpone' : 'window'}.mp3`, es: summary.postpone ? 'Hoy posponga la quema.' : 'Queme solo en las horas indicadas.', en: summary.postpone ? 'Postpone burning today.' : 'Burn only in the indicated hours.', qu: '(pending native speaker)', temp: true },
+  // Reusable fragments: each key is one short recording (see public/audio/README.md), so a
+  // native speaker records a fixed set once and any day's message is assembled from it.
+  // qu text stays empty until a native speaker provides it: no machine translation.
+  const QU = null;
+  const frag = (key, es, en) => ({ key, file: `/audio/${key}.mp3`, qu: QU, es, en, temp: true });
+  const tomorrow = summary.dayOffset === 1;
+  const out = [
+    frag('greeting', 'Atención, comunidad.', 'Attention, community.'),
+    frag(`community_${summary.community.id}`, summary.community.name, summary.community.name),
+    frag(tomorrow ? 'day_tomorrow' : 'day_today', tomorrow ? 'Mañana:' : 'Hoy:', tomorrow ? 'Tomorrow:' : 'Today:'),
   ];
+  if (summary.postpone) {
+    out.push(frag('status_postpone', 'No queme. Posponga la quema.', 'Do not burn. Postpone burning.'));
+  } else {
+    out.push(frag('status_window', 'Horas de menor riesgo relativo:', 'Lower relative risk hours:'));
+    for (const w of summary.windows) {
+      out.push(frag('from', 'desde', 'from'));
+      out.push(frag(`hour_${String(w.start).padStart(2, '0')}`, pad(w.start), pad(w.start)));
+      out.push(frag('to', 'hasta', 'to'));
+      out.push(frag(`hour_${String(w.end).padStart(2, '0')}`, pad(w.end), pad(w.end)));
+    }
+    if (summary.afternoon.rises) out.push(frag('afternoon_rises', 'En la tarde sube el riesgo. No queme en la tarde.', 'Risk rises in the afternoon. Do not burn in the afternoon.'));
+    out.push(frag('advice', 'Avise a sus vecinos y al Willaq. Haga cortafuego. Tenga agua lista.', 'Tell your neighbours and the Willaq. Make a firebreak. Keep water ready.'));
+  }
+  out.push(frag('disclaimer', 'Es un indicador experimental. No garantiza seguridad. Siga a sus autoridades.', 'This is an experimental indicator. It does not guarantee safety. Follow your authorities.'));
+  return out;
 }
 
 // --- bayes.js -------------------------------------------------------------
