@@ -103,6 +103,12 @@ main { max-width: 1200px; margin: 0 auto; padding: 20px; }
 .legend span { display: inline-flex; align-items: center; gap: 4px; }
 .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.hourly { border-collapse: collapse; font-size: .82rem; min-width: 620px; margin-top: 8px; }
+.hourly th, .hourly td { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: right; }
+.hourly th:first-child, .hourly td:first-child { text-align: left; }
+
 /* Status pill */
 .status { display: inline-block; font-weight: 800; padding: 6px 12px; border-radius: 8px; font-size: 1.05rem; }
 .status.postpone { background: #fde3df; color: #7d1a12; }
