@@ -7,10 +7,14 @@ const localDate = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2
  * data (≈ PAST_DAYS) and atLeast = true: the real value is unknown but at least that many days.
  */
 export function daysSinceRain(hours, refTime = Date.now()) {
-  const past = hours.filter(h => new Date(h.time).getTime() <= refTime);
+  const past = hours.map(h => ({ ...h, timestamp: new Date(h.time).getTime() }))
+    .filter(h => Number.isFinite(h.timestamp) && h.timestamp <= refTime);
   const rain = past.filter(h => (h.precip ?? 0) >= 1);
-  if (rain.length) return { days: Math.floor((refTime - new Date(rain.at(-1).time).getTime()) / 86400000), atLeast: false };
-  const first = past.length ? new Date(past[0].time).getTime() : refTime;
+  if (rain.length) {
+    const lastRain = Math.max(...rain.map(h => h.timestamp));
+    return { days: Math.floor((refTime - lastRain) / 86400000), atLeast: false };
+  }
+  const first = past.length ? Math.min(...past.map(h => h.timestamp)) : refTime;
   return { days: Math.floor((refTime - first) / 86400000), atLeast: true };
 }
 export function riskLevel(score) {
@@ -44,6 +48,10 @@ export function lowerRiskWindows(hoursToday, dryDays) {
     const hr = new Date(h.time).getHours(), r = hourlyRisk(h, dryDays);
     const ok = hr >= 6 && hr < 17 && r.score != null && r.score < 45 && h.wind < 15;
     if (ok) {
+      if (current && hr !== current.end) {
+        windows.push(current);
+        current = null;
+      }
       if (!current) current = { start: hr, end: hr + 1, maxScore: r.score };
       else { current.end = hr + 1; current.maxScore = Math.max(current.maxScore, r.score); }
     } else if (current) { windows.push(current); current = null; }

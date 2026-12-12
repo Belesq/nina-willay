@@ -42,6 +42,31 @@ describe('risk contract', () => {
     expect(risk.components).toHaveProperty('humidity', null);
     expect(lowerRiskWindows([localHour(0, 8, { wind: null }), localHour(0, 9)], 3)).toEqual([]);
   });
+
+  it('forms only contiguous windows of at least two hours between 06:00 and 17:00', () => {
+    const hours = Array.from({ length: 13 }, (_, i) => localHour(0, i + 5)); // 05:00–17:00
+    expect(lowerRiskWindows(hours, 2)).toEqual([{ start: 6, end: 17, maxScore: 17 }]);
+    expect(lowerRiskWindows([localHour(0, 6)], 2)).toEqual([]);
+    expect(lowerRiskWindows([localHour(0, 6), localHour(0, 8)], 2)).toEqual([]);
+  });
+
+  it('breaks lower-risk windows on wind ≥ 15 km/h and on missing data', () => {
+    expect(lowerRiskWindows([localHour(0, 6), localHour(0, 7, { wind: 15 }), localHour(0, 8), localHour(0, 9)], 2))
+      .toEqual([{ start: 8, end: 10, maxScore: 17 }]);
+    expect(lowerRiskWindows([localHour(0, 6), localHour(0, 7, { rh: null }), localHour(0, 8), localHour(0, 9)], 2))
+      .toEqual([{ start: 8, end: 10, maxScore: 17 }]);
+  });
+
+  it.each([
+    ['wind', { wind: null }, 2, 'wind'],
+    ['relative humidity', { rh: null }, 2, 'relative humidity'],
+    ['days since rain', {}, null, 'days since rain'],
+  ])('hourlyRisk reports missing %s', (_label, values, dryDays, missing) => {
+    const result = hourlyRisk(localHour(0, 8, values), dryDays);
+    expect(result.score).toBeNull();
+    expect(result.missing).toContain(missing);
+    expect(result.level).toBe('Unknown');
+  });
 });
 
 describe('Open-Meteo adapter', () => {
@@ -75,6 +100,13 @@ describe('honest dry-day count', () => {
     const hours = [{ time: new Date(Date.UTC(2026, 11, 10)).toISOString(), precip: 2 }, { time: new Date(Date.UTC(2026, 11, 11)).toISOString(), precip: 0.5 }];
     expect(daysSinceRain(hours, Date.UTC(2026, 11, 13, 1))).toEqual({ days: 3, atLeast: false });
   });
+  it('uses the latest rain timestamp even if input hours are unordered', () => {
+    const hours = [
+      { time: new Date(Date.UTC(2026, 11, 11)).toISOString(), precip: 2 },
+      { time: new Date(Date.UTC(2026, 11, 10)).toISOString(), precip: 3 },
+    ];
+    expect(daysSinceRain(hours, Date.UTC(2026, 11, 13, 1))).toEqual({ days: 2, atLeast: false });
+  });
   it('shows "≥ N (lookback limit)" on the card instead of an invented number', () => {
     const weather = { source: 's', fetchedAt: '2026-12-12T12:00:00.000Z', hours: [localHour(-14, 6), localHour(0, 6), localHour(0, 7)] };
     const s = dailySummary(community, weather);
@@ -99,6 +131,7 @@ describe('cross-check and Bayes', () => {
     expect(outside.reasons.join(' ')).toMatch(/does not mean anyone did something wrong/);
   });
   it('reproduces the AGENTS.md examples', () => {
+    expect(posterior(0.6)).toBeCloseTo(0.9, 2);
     expect(posterior(0.6, 0.9, 0.15)).toBeCloseTo(0.9, 2);
     expect(posterior(0.6, 0.1, 0.85)).toBeCloseTo(0.15, 2);
   });
