@@ -1,5 +1,6 @@
 import { buildCard } from '../engine/index.js';
 import Badge from './Badge.jsx';
+import SourceBadge from './SourceBadge.jsx';
 
 export default function ExplanationCard({ summary }) {
   const card = buildCard(summary);
@@ -7,7 +8,7 @@ export default function ExplanationCard({ summary }) {
     <section className="panel col-7" aria-labelledby="card-h">
       <h2 id="card-h">
         Today's card — {summary.community.name} <Badge type="experimental" />
-        {summary.isDemo ? <Badge type="demo" /> : <Badge type="real" />}
+        <SourceBadge summary={summary} />
       </h2>
       <p className={`status ${summary.postpone ? 'postpone' : 'window'}`} role="status">
         {card.status}

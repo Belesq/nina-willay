@@ -114,7 +114,7 @@ export function buildA5Svg(summary) {
   <text x="10" y="14" font-size="6" font-weight="700" fill="${INK}">NINA WILLAY</text>
   <text x="138" y="14" font-size="5" text-anchor="end" fill="${INK}">${summary.date}</text>
   <text x="10" y="27" font-size="10" font-weight="700" fill="${INK}">${name}</text>
-  <text x="138" y="27" font-size="3.2" text-anchor="end" fill="#5c4500">EXPERIMENTAL${summary.isDemo ? ' · DEMO DATA' : ''}</text>
+  <text x="138" y="27" font-size="3.2" text-anchor="end" fill="#5c4500">EXPERIMENTAL${summary.isDemo ? ' · DEMO DATA' : ' · REAL DATA, OPEN-METEO'}</text>
   <rect x="10" y="33" width="128" height="13" rx="3" fill="${summary.postpone ? RED : GREEN}"/>
   <text x="74" y="41.6" font-size="${status.length > 34 ? 4.4 : 5.5}" font-weight="700" text-anchor="middle" fill="#fff">${esc(status)}</text>
   ${segs}

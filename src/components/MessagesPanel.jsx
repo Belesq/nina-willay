@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { buildRadioScript, buildSMS } from '../engine/index.js';
 import { appendLog } from '../lib/auditLog.js';
 import Badge from './Badge.jsx';
+import SourceBadge from './SourceBadge.jsx';
 
 const LANGS = [
   { id: 'en', label: 'English' },
@@ -28,7 +29,7 @@ export default function MessagesPanel({ summary }) {
 
   return (
     <section className="panel col-5" aria-labelledby="msg-h">
-      <h2 id="msg-h">Messages <Badge type="demo">Not sent</Badge></h2>
+      <h2 id="msg-h">Messages <SourceBadge summary={summary} /> <Badge type="demo">Not sent</Badge></h2>
       <p className="sub">Ready to read on community radio (~30 s) or send by SMS. Nothing is sent from this page.</p>
 
       <h3 style={{ fontSize: '.95rem', margin: '8px 0' }}>Radio script</h3>

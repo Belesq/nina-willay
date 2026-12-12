@@ -1,9 +1,17 @@
 const round1 = (n) => Math.round(n * 10) / 10;
 const localDate = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 
+/**
+ * Days since the last hour with ≥ 1 mm of rain, up to refTime.
+ * Returns { days, atLeast }. If no rain is found in the data, days = the lookback covered by the
+ * data (≈ PAST_DAYS) and atLeast = true: the real value is unknown but at least that many days.
+ */
 export function daysSinceRain(hours, refTime = Date.now()) {
-  const rain = hours.filter(h => (h.precip ?? 0) >= 1 && new Date(h.time).getTime() <= refTime);
-  return rain.length ? Math.floor((refTime - new Date(rain.at(-1).time).getTime()) / 86400000) : 15;
+  const past = hours.filter(h => new Date(h.time).getTime() <= refTime);
+  const rain = past.filter(h => (h.precip ?? 0) >= 1);
+  if (rain.length) return { days: Math.floor((refTime - new Date(rain.at(-1).time).getTime()) / 86400000), atLeast: false };
+  const first = past.length ? new Date(past[0].time).getTime() : refTime;
+  return { days: Math.floor((refTime - first) / 86400000), atLeast: true };
 }
 export function riskLevel(score) {
   if (score == null) return 'Unknown';
@@ -12,7 +20,8 @@ export function riskLevel(score) {
   if (score < 65) return 'High';
   return 'Very high';
 }
-export function hourlyRisk(hour, dryDays) {
+// dryAtLeast: dryDays is a lower bound (no rain found within the lookback window).
+export function hourlyRisk(hour, dryDays, dryAtLeast = false) {
   const missing = [];
   if (hour.wind == null) missing.push('wind');
   if (hour.rh == null) missing.push('relative humidity');
@@ -26,7 +35,7 @@ export function hourlyRisk(hour, dryDays) {
   const reasons = [];
   if (hour.wind != null && hour.wind >= 15) reasons.push(`Wind ${hour.wind} km/h (≥ 15 km/h)`);
   if (hour.rh != null && hour.rh < 35) reasons.push(`Low humidity ${hour.rh}%`);
-  if (dryDays != null && dryDays >= 7) reasons.push(`${dryDays} days without rain`);
+  if (dryDays != null && dryDays >= 7) reasons.push(dryAtLeast ? `≥ ${dryDays} days without rain (lookback limit)` : `${dryDays} days without rain`);
   return { time: hour.time, score, level: riskLevel(score), components, reasons, missing };
 }
 export function lowerRiskWindows(hoursToday, dryDays) {
@@ -55,10 +64,11 @@ function compareAfternoon(hours) {
 /** Keep every field consumed by the UI/mock contract; dayOffset 1 means tomorrow. */
 export function dailySummary(community, weather, dayOffset = 0) {
   const target = new Date(); target.setHours(0,0,0,0); target.setDate(target.getDate()+dayOffset);
-  const dryDays = daysSinceRain(weather.hours, dayOffset === 0 ? Date.now() : target.getTime());
+  const dry = daysSinceRain(weather.hours, dayOffset === 0 ? Date.now() : target.getTime());
+  const dryDays = dry.days;
   const day = target.toDateString();
   const today = weather.hours.filter(h=>new Date(h.time).toDateString()===day);
-  const hours = today.map(h=>({...h,risk:hourlyRisk(h,dryDays)}));
+  const hours = today.map(h=>({...h,risk:hourlyRisk(h,dryDays,dry.atLeast)}));
   const windows = lowerRiskWindows(today,dryDays), scored=hours.filter(h=>h.risk.score!=null);
   const peak=scored.reduce((a,b)=>b.risk.score>(a?.risk.score??-1)?b:a,null);
   const missing=hours.filter(h=>h.risk.missing.length).map(h=>`${String(new Date(h.time).getHours()).padStart(2,'0')}:00 — ${h.risk.missing.join(', ')}`);
@@ -66,7 +76,7 @@ export function dailySummary(community, weather, dayOffset = 0) {
   const daylight=hours.filter(h=>{const n=new Date(h.time).getHours();return n>=6&&n<17;});
   const maxWind=Math.max(...daylight.map(h=>h.wind??-Infinity)), rhs=daylight.map(h=>h.rh).filter(v=>v!=null);
   return { afternoon, daylight:{maxWind:Number.isFinite(maxWind)?maxWind:null,minRh:rhs.length?Math.min(...rhs):null},
-    community, date:localDate(target), dayOffset, isForecast:dayOffset>0, dryDays, hours, windows,
+    community, date:localDate(target), dayOffset, isForecast:dayOffset>0, dryDays, dryDaysAtLeast:dry.atLeast, hours, windows,
     postpone:windows.length===0,
     peak:peak&&{hour:new Date(peak.time).getHours(),score:peak.risk.score,level:peak.risk.level,wind:peak.wind,rh:peak.rh},
     missing, source:weather.source, fetchedAt:weather.fetchedAt, isDemo:false };

@@ -6,7 +6,7 @@ import Badge from './Badge.jsx';
 const STEP_DELAY = 700;
 const ICON = { ok: '✓', warn: '!', info: 'i' };
 
-export default function CycleRunner({ community, onDone }) {
+export default function CycleRunner({ community, onDone, verifierContext }) {
   const [steps, setSteps] = useState([]);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState(null);
@@ -19,7 +19,7 @@ export default function CycleRunner({ community, onDone }) {
     setSteps([]);
     appendLog({ type: 'cycle_started', community: community.name, text: `Cycle started for ${community.name}` });
     try {
-      const all = await runCycle(community);
+      const all = await runCycle(community, verifierContext);
       const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       for (const s of all) {
         if (id !== runId.current) return;
@@ -48,7 +48,11 @@ export default function CycleRunner({ community, onDone }) {
       <button className="btn" type="button" onClick={run} disabled={running}>
         {running ? 'Running…' : `Run today's cycle now — ${community.name}`}
       </button>
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && (
+        <p className="error" role="alert">
+          Cycle stopped: {error}. Nothing was guessed. Press the button to try again.
+        </p>
+      )}
       <ol className="steps" aria-live="polite">
         {steps.map((s, i) => (
           <li key={i} className={`step ${s.status}`}>

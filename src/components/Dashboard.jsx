@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { COMMUNITIES, fetchHourly, dailySummary } from '../engine/index.js';
+import * as engine from '../engine/index.js';
+import ObservationsPanel, { DEFAULT_QUESTIONS } from './ObservationsPanel.jsx';
+import SpreadPanel, { SpreadLayer } from './SpreadPanel.jsx';
+import { COMMUNITIES } from '../lib/communities.js';
+import { distanceKm } from '../lib/geo.js';
+import { appendLog } from '../lib/auditLog.js';
 import Badge from './Badge.jsx';
+import WhyStrip from './WhyStrip.jsx';
 import CommunitySelector from './CommunitySelector.jsx';
 import CommunityMap from './CommunityMap.jsx';
 import CycleRunner from './CycleRunner.jsx';
@@ -11,6 +17,27 @@ import AuditLog from './AuditLog.jsx';
 import PhoneSimulator from './PhoneSimulator.jsx';
 import WillaqPanel from './WillaqPanel.jsx';
 import PrintableCard from './PrintableCard.jsx';
+import DeclarationLayer, { MapClickCatcher } from './DeclarationLayer.jsx';
+import DeclareForm from './DeclareForm.jsx';
+import { useDeclarations } from '../lib/declarations.js';
+import { loadSatellite, loadExampleDeclarations } from '../lib/satellite.js';
+import HotspotLayer from './HotspotLayer.jsx';
+import SatellitePanel from './SatellitePanel.jsx';
+import BayesView from './BayesView.jsx';
+
+const SATELLITE = loadSatellite();
+const EXAMPLE_DECLARATIONS = loadExampleDeclarations(SATELLITE.kind);
+// Map framing only widens for hotspots near the pilot communities (a FIRMS file may cover a whole region).
+const FRAME_HOTSPOTS = SATELLITE.hotspots.filter((h) => COMMUNITIES.some((c) => distanceKm(h, c) <= 25));
+
+// Optional P2 engine functions: their panels render only if the engine exports them.
+const { fetchHourly, dailySummary, crossCheck } = engine;
+// Looked up by name so the build does not warn while the engine does not export them yet.
+const optional = (name) => engine[name];
+const applyCommunityObservations = optional('applyCommunityObservations');
+const simulateSpread = optional('simulateSpread');
+const engineQuestions = optional('COMMUNITY_QUESTIONS');
+const QUESTIONS = Array.isArray(engineQuestions) && engineQuestions.length ? engineQuestions : DEFAULT_QUESTIONS;
 
 const DAYS = [
   { offset: 0, label: 'Today' },
@@ -22,7 +49,16 @@ export default function Dashboard() {
   const community = COMMUNITIES.find((c) => c.id === selectedId);
   const [weather, setWeather] = useState(null);
   const [error, setError] = useState(null);
+  const [attempt, setAttempt] = useState(0);
   const [dayOffset, setDayOffset] = useState(0);
+  const [declaring, setDeclaring] = useState(false);
+  const [draft, setDraft] = useState(null);
+  const ownDeclarations = useDeclarations();
+  const declarations = useMemo(() => [...EXAMPLE_DECLARATIONS, ...ownDeclarations], [ownDeclarations]);
+  const checks = useMemo(() => crossCheck(SATELLITE.hotspots, declarations), [declarations]);
+  const [hotspotId, setHotspotId] = useState(null);
+  const [spread, setSpread] = useState(null);
+  useEffect(() => setSpread(null), [community, dayOffset]);
 
   useEffect(() => {
     let alive = true;
@@ -30,11 +66,15 @@ export default function Dashboard() {
     setError(null);
     fetchHourly(community.lat, community.lon)
       .then((w) => alive && setWeather(w))
-      .catch((e) => alive && setError(e.message || 'Weather request failed'));
+      .catch((e) => {
+        if (!alive) return;
+        setError(e.message || 'Weather request failed');
+        appendLog({ type: 'weather_failed', community: community.name, text: `Weather request failed: ${e.message || 'unknown error'}` });
+      });
     return () => {
       alive = false;
     };
-  }, [community]);
+  }, [community, attempt]);
 
   const summary = useMemo(() => {
     if (!weather) return null;
@@ -44,17 +84,42 @@ export default function Dashboard() {
 
   return (
     <div className="grid">
+      <WhyStrip />
       <section className="panel col-12" aria-labelledby="community-h">
         <h2 id="community-h">
           Community <Badge type="approx" /> <Badge type="demo">Demo communities</Badge>
         </h2>
-        <p className="sub">Five pilot communities in the Sacred Valley. Markers use approximate district-capital coordinates.</p>
+        <p className="sub">Five pilot communities in the Sacred Valley (approximate district-capital coordinates). Declare a planned burn by clicking on the map. Small dots are satellite hotspots; D = declared burn.</p>
         <CommunitySelector communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} />
-        <CommunityMap communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} />
-        {error && <p className="error" role="alert">Could not load weather: {error}</p>}
+        <CommunityMap communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} picking={declaring} extraPoints={FRAME_HOTSPOTS}>
+          <MapClickCatcher active={declaring} onPick={(p) => { setDraft(p); setDeclaring(false); }} />
+          <DeclarationLayer declarations={declarations} draft={draft} />
+          <HotspotLayer checks={checks} selectedId={hotspotId} onSelect={setHotspotId} />
+          {spread?.grid && <SpreadLayer result={spread} center={spread.center} />}
+        </CommunityMap>
+        <DeclareForm
+          communities={COMMUNITIES}
+          draft={draft}
+          declaring={declaring}
+          setDeclaring={setDeclaring}
+          declarations={declarations}
+          suggestedWindow={summary && summary.dayOffset === 0 ? summary.windows[0] : null}
+          onDone={() => { setDraft(null); setDeclaring(false); }}
+        />
+        {error && (
+          <div className="error-box" role="alert">
+            <p>
+              <strong>Could not load weather from Open-Meteo</strong> for {community.name}: {error}. No indicator, window or
+              message is shown, because Nina Willay does not guess weather.
+            </p>
+            <button type="button" className="btn" onClick={() => setAttempt((n) => n + 1)}>Try again</button>
+          </div>
+        )}
         {!weather && !error && <p className="meta" aria-live="polite">Loading weather…</p>}
       </section>
-      <CycleRunner key={community.id} community={community} />
+      <SatellitePanel satellite={SATELLITE} checks={checks} selectedId={hotspotId} onSelect={setHotspotId} community={community} />
+      <BayesView check={checks.find((c) => c.hotspot.id === hotspotId) ?? null} />
+      <CycleRunner key={community.id} community={community} verifierContext={{ checks, sourceLabel: SATELLITE.label }} />
       <div className="col-12 row" role="group" aria-label="Choose the day">
         <div className="tabs" style={{ margin: 0 }}>
           {DAYS.map((d) => (
@@ -65,12 +130,24 @@ export default function Dashboard() {
         </div>
         {summary?.isForecast && <span className="meta">Forecast: less certain than today.</span>}
       </div>
+      {error && (
+        <div className="col-12 error-box">
+          <p>Weather unavailable for {community.name}: the chart, card and messages will appear when the request succeeds.</p>
+          <button type="button" className="btn" onClick={() => setAttempt((n) => n + 1)}>Try again</button>
+        </div>
+      )}
       {weather && !summary && <p className="col-12 error" role="alert">No hourly data for this day in the weather response.</p>}
       {summary && <RiskChart summary={summary} />}
       {summary && <ExplanationCard summary={summary} />}
       {summary && <MessagesPanel summary={summary} />}
       {summary && <PhoneSimulator summary={summary} />}
       {summary && <WillaqPanel summary={summary} />}
+      {summary && typeof applyCommunityObservations === 'function' && (
+        <ObservationsPanel key={`${community.id}-${dayOffset}`} summary={summary} apply={applyCommunityObservations} questions={QUESTIONS} />
+      )}
+      {summary && typeof simulateSpread === 'function' && (
+        <SpreadPanel summary={summary} simulate={simulateSpread} result={spread} setResult={setSpread} />
+      )}
       {summary && <PrintableCard summary={summary} />}
       <AuditLog />
     </div>

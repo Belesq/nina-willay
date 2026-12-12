@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import Header from './components/Header.jsx';
 import Dashboard from './components/Dashboard.jsx';
 import CannotDoYet from './components/CannotDoYet.jsx';
+import ErrorBoundary from './components/ErrorBoundary.jsx';
+import Tour from './components/Tour.jsx';
+import { IS_MOCK } from './engine/index.js';
 
 function useRoute() {
   const get = () => (window.location.hash.startsWith('#/cannot-do-yet') ? 'cannot' : 'dashboard');
@@ -23,11 +26,18 @@ export default function App() {
     <>
       <Header route={route} />
       <main id="content" tabIndex={-1}>
-        {route === 'dashboard' && <Dashboard />}
+        {route === 'dashboard' && (
+          <ErrorBoundary name="dashboard">
+            <Dashboard />
+          </ErrorBoundary>
+        )}
+        {route === 'dashboard' && (
+          <Tour />
+        )}
         {route === 'cannot' && <CannotDoYet />}
       </main>
       <footer className="site-footer">
-        Nina Willay — Blind Spot Hackathon 2026 prototype. Weather: Open-Meteo (when the real engine is connected). Not an official warning system.
+        Nina Willay — Blind Spot Hackathon 2026 prototype. Weather: {IS_MOCK ? 'DEMO DATA (mock engine, not a forecast)' : 'Open-Meteo, live forecast'}. Not an official warning system.
       </footer>
     </>
   );

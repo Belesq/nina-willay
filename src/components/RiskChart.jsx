@@ -1,4 +1,5 @@
 import Badge from './Badge.jsx';
+import SourceBadge from './SourceBadge.jsx';
 
 const COLORS = { Low: 'var(--low)', Moderate: 'var(--moderate)', High: 'var(--high)', 'Very high': 'var(--veryhigh)', Unknown: 'var(--unknown)' };
 const pad = (h) => `${String(h).padStart(2, '0')}:00`;
@@ -13,7 +14,7 @@ export default function RiskChart({ summary }) {
     <section className="panel col-12" aria-labelledby="chart-h">
       <h2 id="chart-h">
         24-hour risk indicator — {summary.community.name} <Badge type="experimental" />
-        {summary.isDemo ? <Badge type="demo" /> : <Badge type="real" />}
+        <SourceBadge summary={summary} />
       </h2>
       <p className="sub">
         Experimental environmental risk indicator (0–100), not a fire probability. Green band = lower relative risk hours
