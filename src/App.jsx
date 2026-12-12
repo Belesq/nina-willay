@@ -1,3 +1,32 @@
+import { useEffect, useState } from 'react';
+import Header from './components/Header.jsx';
+import Dashboard from './components/Dashboard.jsx';
+
+function useRoute() {
+  const get = () => (window.location.hash.startsWith('#/cannot-do-yet') ? 'cannot' : 'dashboard');
+  const [route, setRoute] = useState(get);
+  useEffect(() => {
+    const on = () => {
+      setRoute(get());
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  return route;
+}
+
 export default function App() {
-  return <main><h1>Nina Willay</h1><p>Scaffold — dashboard coming next.</p></main>;
+  const route = useRoute();
+  return (
+    <>
+      <Header route={route} />
+      <main id="content" tabIndex={-1}>
+        {route === 'dashboard' && <Dashboard />}
+      </main>
+      <footer className="site-footer">
+        Nina Willay — Blind Spot Hackathon 2026 prototype. Weather: Open-Meteo (when the real engine is connected). Not an official warning system.
+      </footer>
+    </>
+  );
 }
