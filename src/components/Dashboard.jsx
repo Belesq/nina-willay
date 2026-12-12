@@ -10,6 +10,7 @@ import MessagesPanel from './MessagesPanel.jsx';
 import AuditLog from './AuditLog.jsx';
 import PhoneSimulator from './PhoneSimulator.jsx';
 import WillaqPanel from './WillaqPanel.jsx';
+import PrintableCard from './PrintableCard.jsx';
 
 const DAYS = [
   { offset: 0, label: 'Today' },
@@ -70,6 +71,7 @@ export default function Dashboard() {
       {summary && <MessagesPanel summary={summary} />}
       {summary && <PhoneSimulator summary={summary} />}
       {summary && <WillaqPanel summary={summary} />}
+      {summary && <PrintableCard summary={summary} />}
       <AuditLog />
     </div>
   );
