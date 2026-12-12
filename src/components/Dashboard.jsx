@@ -9,6 +9,7 @@ import ExplanationCard from './ExplanationCard.jsx';
 import MessagesPanel from './MessagesPanel.jsx';
 import AuditLog from './AuditLog.jsx';
 import PhoneSimulator from './PhoneSimulator.jsx';
+import WillaqPanel from './WillaqPanel.jsx';
 
 const DAYS = [
   { offset: 0, label: 'Today' },
@@ -68,6 +69,7 @@ export default function Dashboard() {
       {summary && <ExplanationCard summary={summary} />}
       {summary && <MessagesPanel summary={summary} />}
       {summary && <PhoneSimulator summary={summary} />}
+      {summary && <WillaqPanel summary={summary} />}
       <AuditLog />
     </div>
   );

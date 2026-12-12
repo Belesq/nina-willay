@@ -154,6 +154,18 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .transcript .pending { color: var(--muted); font-style: italic; }
 @media (max-width: 520px) { .phone { width: 100%; max-width: 300px; margin: 0 auto; } }
 
+/* Willaq */
+.willaq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.willaq-card { display: flex; flex-direction: column; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--line); background: #fff; }
+.willaq-card.active { border-color: var(--accent); background: #fff7ef; }
+.willaq-status { font-weight: 700; padding: 8px 12px; border-radius: 8px; margin: 0 0 8px; }
+.willaq-status.muted { background: #f3ece3; color: var(--muted); }
+.willaq-status.wait { background: #fff1c2; color: #5c4500; }
+.willaq-status.ok { background: var(--window); color: #174d2c; }
+.willaq-status.bad { background: #fde3df; color: #7d1a12; }
+.willaq-timer { height: 6px; background: #f3ece3; border-radius: 3px; overflow: hidden; margin-bottom: 10px; }
+.willaq-timer span { display: block; height: 100%; background: var(--accent); transition: width .5s linear; }
+
 /* Audit log */
 .log { list-style: none; padding: 0; margin: 0; max-height: 260px; overflow: auto; font-size: .88rem; }
 .log li { padding: 6px 0; border-bottom: 1px dashed var(--line); }
