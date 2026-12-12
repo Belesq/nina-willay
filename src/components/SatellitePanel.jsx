@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { CONFIDENCE_LEVELS } from '../engine/index.js';
 import { levelOf } from './HotspotLayer.jsx';
 import Badge from './Badge.jsx';
 import { distanceKm } from '../lib/geo.js';
 
 const NEAR_KM = 15;
+const PAGE = 20;
 
 const PRIORITY = {
   check_first: 'Check first',
@@ -17,7 +19,13 @@ const fmt = (iso) => new Date(iso).toLocaleString([], { month: 'short', day: 'nu
 export default function SatellitePanel({ satellite, checks, selectedId, onSelect, community }) {
   const near = community ? checks.filter((c) => distanceKm(c.hotspot, community) <= NEAR_KM) : checks;
   const nearUndeclared = near.filter((c) => !c.declared).length;
-  const sorted = [...checks].sort((a, b) => ORDER[a.priority] - ORDER[b.priority]);
+  const [scope, setScope] = useState('near');
+  const [showAll, setShowAll] = useState(false);
+  const pool = scope === 'near' && community ? near : checks;
+  const sorted = [...pool].sort((a, b) => ORDER[a.priority] - ORDER[b.priority] || b.hotspot.time.localeCompare(a.hotspot.time));
+  let rows = showAll ? sorted : sorted.slice(0, PAGE);
+  const selected = checks.find((c) => c.hotspot.id === selectedId);
+  if (selected && !rows.includes(selected)) rows = [selected, ...rows];
   const declared = checks.filter((c) => c.declared).length;
   return (
     <section className="panel col-12" aria-labelledby="sat-h">
@@ -54,7 +62,7 @@ export default function SatellitePanel({ satellite, checks, selectedId, onSelect
             <tr><th>Detected</th><th>Status</th><th>Confidence</th><th>Priority</th><th>Satellite</th><th></th></tr>
           </thead>
           <tbody>
-            {sorted.map((c) => {
+            {rows.map((c) => {
               const lvl = levelOf(c.level);
               const sel = c.hotspot.id === selectedId;
               return (
@@ -71,6 +79,21 @@ export default function SatellitePanel({ satellite, checks, selectedId, onSelect
           </tbody>
         </table>
       </div>
+      )}
+      {checks.length > 0 && (
+        <div className="row table-controls">
+          <span className="meta">
+            Showing {Math.min(rows.length, pool.length)} of {pool.length} {scope === 'near' && community ? `near ${community.name}` : 'in the whole area'}, most urgent first.
+          </span>
+          {pool.length > PAGE && (
+            <button type="button" className="btn-ghost" onClick={() => setShowAll((s) => !s)}>{showAll ? 'Show fewer' : `Show all ${pool.length}`}</button>
+          )}
+          {community && (
+            <button type="button" className="btn-ghost" onClick={() => { setScope((s) => (s === 'near' ? 'all' : 'near')); setShowAll(false); }}>
+              {scope === 'near' ? `Whole area (${checks.length})` : `Only near ${community.name}`}
+            </button>
+          )}
+        </div>
       )}
       <p className="meta">
         Cross-check rule: a hotspot counts as planned if a declaration is within 2 km and the detection time falls inside the

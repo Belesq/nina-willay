@@ -20,15 +20,15 @@ import PrintableCard from './PrintableCard.jsx';
 import DeclarationLayer, { MapClickCatcher } from './DeclarationLayer.jsx';
 import DeclareForm from './DeclareForm.jsx';
 import { useDeclarations } from '../lib/declarations.js';
-import { loadSatellite, loadExampleDeclarations } from '../lib/satellite.js';
+import { loadSatellite, loadExampleDeclarations, SATELLITE_KIND } from '../lib/satellite.js';
 import HotspotLayer from './HotspotLayer.jsx';
 import SatellitePanel from './SatellitePanel.jsx';
 import BayesView from './BayesView.jsx';
 
-const SATELLITE = loadSatellite();
-const EXAMPLE_DECLARATIONS = loadExampleDeclarations(SATELLITE.kind);
+const EXAMPLE_DECLARATIONS = loadExampleDeclarations(SATELLITE_KIND);
+const NO_HOTSPOTS = [];
 // Map framing only widens for hotspots near the pilot communities (a FIRMS file may cover a whole region).
-const FRAME_HOTSPOTS = SATELLITE.hotspots.filter((h) => COMMUNITIES.some((c) => distanceKm(h, c) <= 25));
+const nearPilot = (hs) => hs.filter((h) => COMMUNITIES.some((c) => distanceKm(h, c) <= 25));
 
 // Optional P2 engine functions: their panels render only if the engine exports them.
 const { fetchHourly, dailySummary, crossCheck } = engine;
@@ -55,7 +55,21 @@ export default function Dashboard() {
   const [draft, setDraft] = useState(null);
   const ownDeclarations = useDeclarations();
   const declarations = useMemo(() => [...EXAMPLE_DECLARATIONS, ...ownDeclarations], [ownDeclarations]);
-  const checks = useMemo(() => crossCheck(SATELLITE.hotspots, declarations), [declarations]);
+  // Satellite data loads after the first render (lazy chunk).
+  const [satellite, setSatellite] = useState(null);
+  const [satError, setSatError] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    loadSatellite()
+      .then((s) => alive && setSatellite(s))
+      .catch((e) => alive && setSatError(e.message || 'Could not load satellite data'));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const hotspots = satellite?.hotspots ?? NO_HOTSPOTS;
+  const frameHotspots = useMemo(() => nearPilot(hotspots), [hotspots]);
+  const checks = useMemo(() => crossCheck(hotspots, declarations), [hotspots, declarations]);
   const [hotspotId, setHotspotId] = useState(null);
   const [spread, setSpread] = useState(null);
   useEffect(() => setSpread(null), [community, dayOffset]);
@@ -91,7 +105,7 @@ export default function Dashboard() {
         </h2>
         <p className="sub">Five pilot communities in the Sacred Valley (approximate district-capital coordinates). Declare a planned burn by clicking on the map. Small dots are satellite hotspots; D = declared burn.</p>
         <CommunitySelector communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} />
-        <CommunityMap communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} picking={declaring} extraPoints={FRAME_HOTSPOTS}>
+        <CommunityMap communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} picking={declaring} extraPoints={frameHotspots}>
           <MapClickCatcher active={declaring} onPick={(p) => { setDraft(p); setDeclaring(false); }} />
           <DeclarationLayer declarations={declarations} draft={draft} />
           <HotspotLayer checks={checks} selectedId={hotspotId} onSelect={setHotspotId} />
@@ -117,9 +131,16 @@ export default function Dashboard() {
         )}
         {!weather && !error && <p className="meta" aria-live="polite">Loading weather…</p>}
       </section>
-      <SatellitePanel satellite={SATELLITE} checks={checks} selectedId={hotspotId} onSelect={setHotspotId} community={community} />
+      {satellite ? (
+        <SatellitePanel satellite={satellite} checks={checks} selectedId={hotspotId} onSelect={setHotspotId} community={community} />
+      ) : (
+        <section className="panel col-12" aria-labelledby="sat-h">
+          <h2 id="sat-h">Satellite hotspots vs declared burns</h2>
+          {satError ? <p className="error" role="alert">Could not load satellite data: {satError}</p> : <p className="meta" aria-live="polite">Loading satellite data…</p>}
+        </section>
+      )}
       <BayesView check={checks.find((c) => c.hotspot.id === hotspotId) ?? null} />
-      <CycleRunner key={community.id} community={community} verifierContext={{ checks, sourceLabel: SATELLITE.label }} />
+      <CycleRunner key={community.id} community={community} verifierContext={satellite ? { checks, sourceLabel: satellite.label } : undefined} />
       <div className="col-12 row" role="group" aria-label="Choose the day">
         <div className="tabs" style={{ margin: 0 }}>
           {DAYS.map((d) => (

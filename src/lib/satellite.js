@@ -5,7 +5,12 @@ import { COMMUNITIES } from './communities.js';
 import { nearest } from './geo.js';
 
 // import.meta.glob returns {} when the file does not exist, so the build never breaks.
-const firmsFiles = import.meta.glob('../data/firms_replay.json', { eager: true, import: 'default' });
+// FIRMS replay is large: lazy glob = separate chunk, loaded after the first screen renders.
+const firmsFiles = import.meta.glob('../data/firms_replay.json', { import: 'default' });
+const firmsLoader = Object.values(firmsFiles)[0];
+
+// Known synchronously, so the right example declarations and labels are chosen before loading.
+export const SATELLITE_KIND = firmsLoader ? 'replay' : 'mock';
 const declFiles = import.meta.glob('../data/demo_declarations.json', { eager: true, import: 'default' });
 
 const rowsOf = (data) => (Array.isArray(data) ? data : data?.hotspots ?? data?.features?.map((f) => ({ ...f.properties, latitude: f.geometry?.coordinates?.[1], longitude: f.geometry?.coordinates?.[0] })) ?? []);
@@ -28,8 +33,9 @@ export function normalizeHotspot(r, i) {
   };
 }
 
-export function loadSatellite() {
-  const firms = Object.values(firmsFiles)[0];
+/** Resolves to { kind, label, range?, source, hotspots }. Rejects if the replay file cannot be loaded. */
+export async function loadSatellite() {
+  const firms = firmsLoader ? await firmsLoader() : null;
   if (firms) {
     const meta = Array.isArray(firms) ? {} : firms;
     const hotspots = rowsOf(firms)
@@ -41,7 +47,9 @@ export function loadSatellite() {
       kind: 'replay',
       label: `HISTORICAL REPLAY — NASA FIRMS (${range})`,
       range,
-      source: meta.source ?? 'NASA FIRMS (historical replay, src/data/firms_replay.json)',
+      source: meta.metadata?.products
+        ? `${meta.source ?? 'NASA FIRMS'} (${meta.metadata.products.join(', ')}), ${meta.metadata.note ?? 'historical replay'}`
+        : meta.source ?? 'NASA FIRMS (historical replay, src/data/firms_replay.json)',
       hotspots,
     };
   }
