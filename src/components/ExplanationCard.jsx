@@ -1,6 +1,7 @@
 import { buildCard } from '../engine/index.js';
 import Badge from './Badge.jsx';
 import SourceBadge from './SourceBadge.jsx';
+import LegalNote from './LegalNote.jsx';
 
 export default function ExplanationCard({ summary }) {
   const card = buildCard(summary);
@@ -13,6 +14,7 @@ export default function ExplanationCard({ summary }) {
       <p className={`status ${summary.postpone ? 'postpone' : 'window'}`} role="status">
         {card.status}
       </p>
+      <LegalNote />
       <dl className="kv">
         {card.variables.map((v) => (
           <div key={v.label}>

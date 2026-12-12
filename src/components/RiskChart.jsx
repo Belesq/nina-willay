@@ -1,4 +1,5 @@
 import Badge from './Badge.jsx';
+import LegalNote from './LegalNote.jsx';
 import SourceBadge from './SourceBadge.jsx';
 
 const COLORS = { Low: 'var(--low)', Moderate: 'var(--moderate)', High: 'var(--high)', 'Very high': 'var(--veryhigh)', Unknown: 'var(--unknown)' };
@@ -20,6 +21,7 @@ export default function RiskChart({ summary }) {
         Experimental environmental risk indicator (0–100), not a fire probability. Green band = lower relative risk hours
         (06:00–17:00, ≥ 2 h, indicator &lt; 45 and wind &lt; 15 km/h).
       </p>
+      <LegalNote />
       <div className="chart-wrap">
         <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="chart-title chart-desc">
           <title id="chart-title">Hourly risk indicator for {summary.community.name}, {summary.date}</title>

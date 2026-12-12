@@ -1,5 +1,6 @@
 import Badge from './Badge.jsx';
 import { IS_MOCK } from '../engine/index.js';
+import LegalNote from './LegalNote.jsx';
 
 export default function CannotDoYet() {
   return (
@@ -38,6 +39,8 @@ export default function CannotDoYet() {
         <li>No real SMS or calls are sent from this website.</li>
         <li>It has not been tested with any community yet. Message wording, timing and format need to be co-designed with them.</li>
       </ul>
+
+      <LegalNote />
 
       <h2>What it is not</h2>
       <ul>

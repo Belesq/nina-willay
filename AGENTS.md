@@ -50,7 +50,7 @@ Every dry season Peru's wildfires make headlines; then the rains come, the camer
 
 ### The gap (neglectedness hypothesis — must be presented as a researched hypothesis, not absolute truth)
 - **Fires are crowded; the burn decision isn't.** Detection and firefighting have many actors (NASA FIRMS, SERFOR satellite monitoring, INDECI, SENAMHI). These are our **data sources, not competitors**.
-- We did not find a Peruvian system that helps communities coordinate burns *before* ignition. Burning is restricted on paper (DS 016-2012-AG), so it happens without notice, timing or records.
+- We did not find a Peruvian system that helps communities coordinate burns *before* ignition. Burning agrarian waste is prohibited (DS 011-2026-MIDAGRI, Art. 28, which repealed DS 016-2012-AG in Oct 2026; see `docs/SOURCES.md` [S19]), so it happens without notice, timing or records.
 - Chile has burn notification (CONAF) but it requires registered land titles, offices and passwords — excluding Andean communal-land communities.
 - IGP notes satellites miss small burns and recommends combining satellite data with local reports.
 - SENAMHI had to redesign warnings with symbols and simple language for rural Tambos → comprehension is a real barrier.
