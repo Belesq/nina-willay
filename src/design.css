@@ -352,7 +352,7 @@ main { max-width: 1380px; padding: 28px 32px 56px; }
   .brand p { max-width: 22ch; font-size: .64rem; line-height: 1.25; }
   .header-actions { grid-column: 2; grid-row: 1; }
   .header-actions { gap: 5px; }
-  .lang-switch button { min-width: 34px; padding-inline: 7px; }
+  .lang-switch button { min-width: 40px; padding-inline: 7px; }
   .tour-start { min-height: 40px; padding-inline: 8px; font-size: .72rem; }
   .header-badges { grid-column: 1 / -1; grid-row: 2; justify-content: start; padding: 10px 0 2px; }
   .tabbar { grid-column: 1 / -1; grid-row: 3; margin: 10px -16px 0; }
@@ -390,3 +390,12 @@ main { max-width: 1380px; padding: 28px 32px 56px; }
   .disclaimer .inner > p { margin: 0; }
   main { padding-inline: 12px; }
 }
+
+/* QA 13 Dec: tap targets of at least 40 px, and enough contrast for source links. */
+.why a.src { color: #9c3a1f; }
+summary { min-height: 40px; box-sizing: border-box; padding-block: 8px; }
+.why > summary { min-height: 40px; }
+.field-outlook-link { display: inline-flex; align-items: center; min-height: 40px; }
+.leaflet-bar a, .leaflet-touch .leaflet-bar a { width: 40px; height: 40px; line-height: 40px; }
+label:has(> input[type='radio']), label:has(> input[type='checkbox']) { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; min-width: 40px; }
+input[type='radio'], input[type='checkbox'] { width: 20px; height: 20px; margin: 0; flex: none; }
