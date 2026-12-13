@@ -178,6 +178,18 @@ export default {
     jury: 'Judges and specialists',
     about: 'About',
   },
+  gloss: {
+    ffwi: { term: 'FFWI', def: 'Fosberg index: combines wind, humidity and temperature into one number; higher means fire spreads more easily.' },
+    angstrom: { term: 'Ångström', def: 'A Swedish fire-danger index from humidity and temperature; a low value means hot, dry air.' },
+    vpd: { term: 'VPD', def: 'Vapour pressure deficit: how much water the air is “missing”; higher means grass and wood dry faster.' },
+    emc: { term: 'EMC', def: 'Equilibrium moisture: how much water fine dead grass would hold in this hour’s air; the lower it is, the more easily it lights.' },
+    percentile: { term: 'percentile', def: 'Compares today with the last 30 days: the 90th percentile means today is drier or windier than 9 in 10 of those days.' },
+    auc: { term: 'AUC', def: 'How well the model separates days with and without detections: 0.5 is chance, 1 is perfect.' },
+    brier: { term: 'Brier', def: 'Average error of a probability: 0 is perfect; lower is better.' },
+    viirs: { term: 'VIIRS', def: 'A sensor on NASA and NOAA satellites that detects heat spots of about 375 m; it misses small burns or burns under cloud.' },
+    metar: { term: 'METAR', def: 'The weather report an airport publishes every half hour or hour; here, Cusco airport’s.' },
+    replay: { term: 'replay', def: 'Real past data shown as if it were today, to see how the system would have worked.' },
+  },
   jury: {
     title: 'For the judges',
     importance: { h: 'Importance', p: 'Almost all forest fires in Peru come from agricultural burns that escape (SERFOR, 98%). Seven people died in Cusco fires in 2026 up to 16 October; in 2024 INDECI counted 1,754 fires and 35 deaths. Those affected are hillside farming families who use fire because they have no cheap alternative.' },

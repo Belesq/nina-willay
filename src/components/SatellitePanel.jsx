@@ -1,3 +1,4 @@
+import Glossary from './Glossary.jsx';
 import { fmtShort } from '../engine/time.js';
 import { rich, useLang } from '../i18n/index.jsx';
 import { useState } from 'react';
@@ -30,6 +31,7 @@ export default function SatellitePanel({ satellite, checks, selectedId, onSelect
         {t('dash.satTitle')}{' '}
         {satellite.kind === 'replay' ? <Badge type="replay">{satellite.range ? t('sat.replayLabel', { range: lang === 'es' ? satellite.range.replace(' to ', ' al ') : satellite.range }) : satellite.label}</Badge> : <Badge type="demo">{t('sat.mock')}</Badge>}
       </h2>
+      <Glossary terms={['viirs', 'replay']} />
       <p className="sub">
         {rich(t('sat.sub', { n: checks.length, d: declared, u: checks.length - declared, source: satellite.source }))}
       </p>
