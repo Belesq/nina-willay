@@ -24,17 +24,28 @@ Public app: https://nina-willay-five.vercel.app
 
 Every dry season Peru's wildfires make headlines; then the rains come, the cameras leave, and nothing changes until next year. Prevention has to happen in exactly those quiet months after the headlines.
 
-### 4. Description (1986 characters, limit ~2,000)
+### Name note (paste where useful)
+
+Not related to ninawillay.earth (a historical fire-hotspot tracker made for NASA Space Apps 2026 in Moquegua). Same Quechua phrase by coincidence ('fire warning'); built from scratch during the Blind Spot Hackathon — see commit history from 12 Dec 2026, 13:00 Lima.
+
+ES: No tiene relación con ninawillay.earth (un registro histórico de puntos de calor hecho para NASA Space Apps 2026 en Moquegua). Mismo nombre quechua por coincidencia ('aviso de fuego'); construido desde cero durante el Blind Spot Hackathon — vea el historial de commits desde el 12 dic 2026, 13:00 Lima.
+
+### Field test summary
+
+**Field test (13 Dec 2026, informal, not a validation).** N volunteers + 1 community member (brief verbal meeting). Real log: 7 Telegram alerts sent (manually with force=1, not the 05:00 cron), 1 ✅ received (median 2 min), 0 📢 relayed, 0 escalated.
+Feedback: main idea understood (avoid fire at critical hours); the message was too long and technical. Same day we shortened it to plain words, moved technical details behind a 📊 button, and prepared Quechua audio. Details: [`docs/FIELD_TEST.md`](docs/FIELD_TEST.md).
+
+### 4. Description (1958 characters, limit ~2,000)
 
 Nina Willay is a free prototype for community-level fire prevention before ignition in the Sacred Valley, Cusco. SERFOR told Congress that 98% of Peru's forest fires come from uncontrolled agricultural burns.
 
 Burning agrarian waste is prohibited (DS 011-2026-MIDAGRI, Art. 28), yet field research in Cusco (Luna-Celino et al., 2025) documents that fire use continues because smallholders lack affordable alternatives. Nina Willay does not promote or authorize burning: it warns when NOT to use fire and, where fire is used anyway, shares the conditions that reduce the chance a burn becomes a wildfire.
 
-Each day it turns real Open-Meteo weather into an experimental 0–100 indicator, shown beside four published fire-weather indices (Fosberg, Ångström, vapour pressure deficit, gusts). It leads with the hours to avoid any fire use and the afternoon vs early-morning contrast; lowest-spread hours come only as information, not authorization. A "real fire season" mode replays 6 Oct 2026, the day with the most NASA FIRMS hotspots near Calca. Rule-based, no AI model.
+Each day it turns real Open-Meteo weather into an experimental 0–100 indicator, shown beside four published fire-weather indices (Fosberg, Ångström, vapour pressure deficit, gusts). Messages are short and plain: hours to avoid fire, why, what to do, "not a permit"; details sit behind a button. A "real fire season" mode replays 6 Oct 2026 in Calca. Rule-based; no generative AI in how the system runs.
 
-Communities already warn each other by radio, loudspeakers and assemblies; Nina Willay feeds those channels. A real Telegram bot sends the local messenger (Willaq) the alert at 05:00 and records when they confirm and relay it, with a reminder and a backup. A radio script and a printable A5 card cover homes without phones. FIRMS hotspots are cross-checked against community notices with confidence levels that blame no one. English/Spanish, works offline.
+Communities already warn each other by radio, loudspeakers and assemblies; Nina Willay feeds those channels. A real Telegram bot sends the local messenger (Willaq) the alert at 05:00 and records when they confirm (✅) and relay it (📢), with a reminder and a backup; calls and SMS run on a Twilio trial. A radio script and a printable A5 card cover homes without phones. FIRMS hotspots are cross-checked against community notices with confidence levels that blame no one. English/Spanish, works offline.
 
-Limits: we pre-registered thresholds, then checked 515 community-days (Sep–Dec 2026). Every index ranked hotspot days higher (AUC 0.67–0.81), but no borrowed threshold fits this valley: our indicator flagged all 48 hotspot days and 66% of the others, and most hotspots are the burns themselves. A field test with volunteers runs on Dec 13. SMS and calls are simulated; Quechua audio needs a native speaker. It does not replace SENAMHI, INDECI or firefighters.
+Limits: we pre-registered thresholds, then checked 515 community-days (Sep–Dec 2026). Every index ranked hotspot days higher (AUC 0.67–0.81), but no borrowed threshold fits this valley: our indicator flagged all 48 hotspot days and 66% of the others, and most hotspots are the burns themselves. An informal test on 13 Dec found the message too long; we shortened it that day. Not a validation. It does not replace SENAMHI, INDECI or firefighters.
 
 ### 5. Sources
 
@@ -105,7 +116,7 @@ These items are not in the description because they do not work on the deployed 
 
 ## Character count
 
-The description in field 4 has **1986** characters (counted with `node`, spaces and line breaks included). To recount after editing:
+The description in field 4 has **1958** characters (counted with `node`, spaces and line breaks included). To recount after editing:
 
 ```
 node -e "const t=require('fs').readFileSync('docs/SUBMISSION.md','utf8');const d=t.split('### 4.')[1].split('### 5.')[0].split('\n').slice(1).join('\n').trim();console.log([...d].length)"

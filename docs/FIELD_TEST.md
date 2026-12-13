@@ -1,6 +1,6 @@
 # Field test with volunteers (Telegram Willaq channel)
 
-**Status: planned for 13 Dec 2026. No results yet.** This file will be filled in by the team with what actually happened. Until then, nothing here is a result, and the app and README only claim that the channel was tested by the team.
+**Status: done on 13 Dec 2026. Informal first test with N people, not a validation.** N = number of volunteers, set by the team (same value as `FIELD_N` in `src/lib/fieldTest.js`).
 
 ## What we test
 
@@ -17,16 +17,31 @@ Whether a volunteer acting as Willaq receives the 05:00 alert on Telegram, under
 
 We do not record names, phone numbers or locations.
 
-## Results
-
-*To be completed by the team. Leave empty rather than estimate.*
+## Results (real numbers from the public log, /api/log, read 13 Dec 2026 16:19 UTC)
 
 | Item | Value |
 |---|---|
-| Date and time of the alert | |
-| Sent automatically or manually | |
-| Volunteers (number only) | |
-| Alerts sent / received (✅) / relayed (📢) / escalated | |
-| Median minutes to ✅ | |
-| Feedback (anonymous, short) | |
-| Problems found | |
+| Date of the alerts | 13 Dec 2026 |
+| Sent automatically or manually | **Manually** (`/api/daily` with `force=1`) for the test, not by the 05:00 cron |
+| Participants | N volunteers + 1 community member (brief meeting, verbal) |
+| Alerts sent / received (✅) / relayed (📢) / escalated | 7 / 1 / 0 / 0 (Calca 3, Urubamba 2, Ollantaytambo 2 sent) |
+| Median minutes to ✅ | 2 (one confirmation, Ollantaytambo) |
+| Voice / SMS in this test | 0 / 0 (Telegram only) |
+
+## What people told us (paraphrased, no names)
+
+- **(a)** The main idea was understood: avoid fire at the critical hours.
+- **(b)** The message was too long and repetitive. Drop technical words about satellites and indices; say directly the hour of strong wind and concrete actions for *chacras* and pastures.
+- **(c)** Link the risk to signs people already feel: the wind at midday, dry grass.
+- **(d)** Trust comes from local examples; validation by the community president and the *tenientes gobernadores*; clear Quechua by the Willaq on the community loudspeakers; radio at listening hours and assemblies; and seeing that following it prevents losses of livestock, crops and pasture.
+- **(e)** Community member: it works; asked for a training session on how to use it, and for WhatsApp.
+
+## What we changed the same day
+
+- Shortened, plain messages on Telegram, /calca, SMS and voice: hours to avoid, why (afternoon wind, dry grass, the wind you feel at midday), what to do, ✅, not a permit.
+- Technical details (probability, AUC, indices, sources, similar day, station) moved behind a 📊 Detalles button and /detalles: still available, not deleted.
+- Quechua audio: recordings by a native speaker being imported (see README for how many phrases are recorded).
+
+## Not done yet
+
+Training session, WhatsApp channel, validation with community authorities. This was an informal first test with N people, not a validation.

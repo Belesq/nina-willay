@@ -17,6 +17,7 @@ export default function JuryCards() {
   return (
     <section className="panel col-12 jury" aria-labelledby="jury-h">
       <h2 id="jury-h">{t('jury.title')}</h2>
+      <p className="meta">{t('jury.nameNote')}</p>
       <div className="jury-grid">
         {cards.map((c) => (
           <article key={c.k} className="jury-card">

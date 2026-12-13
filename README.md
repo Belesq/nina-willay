@@ -4,6 +4,13 @@
 
 Built for the Blind Spot Hackathon 2026 (24 hours, team of four).
 
+> **Name note.** Not related to ninawillay.earth (a historical fire-hotspot tracker made for NASA Space Apps 2026 in Moquegua). Same Quechua phrase by coincidence ('fire warning'); built from scratch during the Blind Spot Hackathon — see commit history from 12 Dec 2026, 13:00 Lima.
+>
+> *ES:* No tiene relación con ninawillay.earth (un registro histórico de puntos de calor hecho para NASA Space Apps 2026 en Moquegua). Mismo nombre quechua por coincidencia ('aviso de fuego'); construido desde cero durante el Blind Spot Hackathon — vea el historial de commits desde el 12 dic 2026, 13:00 Lima.
+
+**Field test (13 Dec 2026, informal, not a validation).** N volunteers + 1 community member (brief verbal meeting). Real log: 7 Telegram alerts sent (manually with force=1, not the 05:00 cron), 1 ✅ received (median 2 min), 0 📢 relayed, 0 escalated.
+Feedback: main idea understood (avoid fire at critical hours); the message was too long and technical. Same day we shortened it to plain words, moved technical details behind a 📊 button, and prepared Quechua audio. Details: [`docs/FIELD_TEST.md`](docs/FIELD_TEST.md).
+
 ## 1. One-line pitch
 
 Community-level fire **prevention before ignition** for rural Andean communities: it turns weather, satellite and community information into localized, explainable alerts that say first when to avoid any fire use, and it records when a Willaq confirms the warning — live via Telegram; field test with volunteers on Dec 13 (results in [`docs/FIELD_TEST.md`](docs/FIELD_TEST.md)).
