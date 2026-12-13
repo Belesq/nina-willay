@@ -610,3 +610,15 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .explain-top button, .explain-home { min-height: 40px; display: inline-flex; align-items: center; }
 .explain-home { font-weight: 800; color: inherit; }
 .explain-disclaimer { max-width: 760px; margin: 0 auto 8px; font-size: .95rem; background: #fff4d6; border-radius: 8px; padding: 8px 10px; }
+
+/* /estado */
+.status-h1 { max-width: 760px; margin: 4px auto; font-size: 1.6rem; }
+.status-caption, .status-page h2, .status-page > p, .status-list, .status-steps { max-width: 760px; margin-left: auto; margin-right: auto; }
+.status-list { list-style: none; padding: 0; display: grid; gap: 8px; }
+.status-list li { display: grid; grid-template-columns: 18px 1fr auto; gap: 2px 8px; align-items: center; padding: 10px; border-radius: 10px; background: #fff; border: 1px solid #e3d8c6; }
+.status-dot { width: 14px; height: 14px; border-radius: 50%; }
+.status-green .status-dot { background: #1e7b34; } .status-amber .status-dot { background: #b26a00; } .status-red .status-dot { background: #b3261e; }
+.status-name { font-weight: 700; } .status-state { font-weight: 700; }
+.status-last, .status-detail { grid-column: 2 / 4; }
+.status-steps li { margin-bottom: 8px; }
+.status-link { min-height: 40px; display: inline-flex; align-items: center; padding: 0 10px; color: #1e7b34; font-weight: 700; text-decoration: none; }

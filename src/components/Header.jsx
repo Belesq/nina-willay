@@ -68,6 +68,7 @@ export default function Header({ tab, setTab, status, simple = false, setSimple 
               </button>
             )}
             {!simple && <Tour setTab={setTab} />}
+            {!simple && <a className="btn-ghost status-link" href="/estado">{t('status.link')}</a>}
           </div>
           {!simple && <TabBar tab={tab} onChange={setTab} />}
         </div>

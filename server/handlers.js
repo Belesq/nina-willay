@@ -31,27 +31,56 @@ export async function telegramHandler(req, deps) {
 }
 
 /** GET /api/daily — once a day (Vercel cron). Sends today's alert to every subscribed chat. */
+/** Forbidden wording in any outgoing alert (the disclaimer "no garantiza seguridad" is required, not forbidden). */
+export const FORBIDDEN = /\bsegur[oa]s?\b|\bsafe\b/i;
+const DISCLAIMER_RE = /no garantiza seguridad|does not guarantee safety/i;
+
+/** Critic: blocks a message with forbidden wording; adds the disclaimer if it is missing. */
+export function critic(text, lang = 'es') {
+  if (FORBIDDEN.test(text)) return { ok: false, text: null, note: 'blocked: forbidden wording' };
+  if (!DISCLAIMER_RE.test(text)) return { ok: true, text: `${text}\n\n${lang === 'en' ? 'Experimental indicator. Does not guarantee safety. Follow local rules and authorities.' : 'Indicador experimental. No garantiza seguridad. Siga las normas y a las autoridades locales.'}`, note: 'disclaimer added' };
+  return { ok: true, text, note: 'passed' };
+}
+
 export async function dailyHandler(req, deps) {
   if (!bearerOk(req, deps.cronSecret)) return { status: 401, headers: NO_STORE, body: { ok: false } };
   const { store, tg } = deps;
+  const clock = deps.now ?? Date.now;
+  const iso = () => new Date(clock()).toISOString();
   const summaryFor = deps.summaryFor ?? ((cid) => todaySummary(cid));
   const force = req.query?.force === '1';
   const date = store.today();
+  const run = { date, startedAt: iso(), automatic: !force, steps: [] };
   let sent = 0;
   let skipped = 0;
   const failed = [];
+  const summaries = {};
+  // 1. Forecaster: today's weather and indicator for every community.
+  const t1 = iso();
   for (const cid of COMMUNITY_IDS) {
-    const chats = await store.subscribersOf(cid);
-    let summary;
     try {
-      summary = await summaryFor(cid);
+      summaries[cid] = await summaryFor(cid);
     } catch {
       failed.push(cid); // no weather -> no alert; never invented numbers
-      continue;
     }
-    // Keep the 05:00 forecast for tomorrow's "did we get yesterday right?" (no personal data).
-    try { await store.saveForecast(date, cid, dayFacts(summary)); } catch { /* never blocks the alert */ }
-    if (!chats.length) continue;
+  }
+  run.steps.push({ step: 'forecaster', at: t1, ok: Object.keys(summaries).length, failed: failed.length,
+    outcome: `${Object.keys(summaries).length}/${COMMUNITY_IDS.length} communities with weather${failed.length ? `; no weather: ${failed.join(', ')}` : ''}` });
+  // 2. Verifier: keep the 05:00 forecast for tomorrow's "did we get yesterday right?" and check the data is complete.
+  const t2 = iso();
+  let stored = 0;
+  let complete = 0;
+  for (const [cid, summary] of Object.entries(summaries)) {
+    const facts = dayFacts(summary);
+    if (facts) complete++;
+    try { await store.saveForecast(date, cid, facts); if (facts) stored++; } catch { /* never blocks the alert */ }
+  }
+  run.steps.push({ step: 'verifier', at: t2, ok: complete, outcome: `${complete} complete forecasts; ${stored} stored for tomorrow's check` });
+  // 3. Critic + 4. Communicator, per message.
+  const t3 = iso();
+  const crit = { passed: 0, added: 0, blocked: 0 };
+  for (const [cid, summary] of Object.entries(summaries)) {
+    const chats = await store.subscribersOf(cid);
     for (const chatId of chats) {
       if (!force && (await store.alreadySent(date, chatId))) {
         skipped++;
@@ -59,19 +88,21 @@ export async function dailyHandler(req, deps) {
       }
       const chat = await store.getChat(chatId);
       const lang = chat?.lang === 'en' ? 'en' : 'es';
+      const c = critic(`${TX[lang].dailyIntro}\n\n${formatReport(summary, lang)}`, lang);
+      if (!c.ok) { crit.blocked++; continue; }
+      if (c.note === 'disclaimer added') crit.added++; else crit.passed++;
       const alert = await store.createAlert({ chatId, cid, date, lang });
-      await tg('sendMessage', {
-        chat_id: Number(chatId),
-        text: `${TX[lang].dailyIntro}\n\n${formatReport(summary, lang)}`,
-        reply_markup: alertButtons(TX[lang], alert.id),
-      });
+      await tg('sendMessage', { chat_id: Number(chatId), text: c.text, reply_markup: alertButtons(TX[lang], alert.id) });
       await sendQuechuaAlert(tg, chatId, summary, deps.recordedAudio);
       if (deps.explainImage !== false) await sendExplain(tg, chatId, summary, lang);
       if (chat?.willaqOf === cid) await tg('sendMessage', { chat_id: Number(chatId), text: TX[lang].signsAsk, reply_markup: signButtons(TX[lang], cid) });
       sent++;
     }
   }
+  run.steps.push({ step: 'critic', at: t3, ok: crit.passed + crit.added, blocked: crit.blocked,
+    outcome: `${crit.passed} messages passed, ${crit.added} got the disclaimer added, ${crit.blocked} blocked for forbidden wording` });
   // Then the voice call to registered numbers (if Twilio is configured). Never blocks the Telegram alert.
+  const t4 = iso();
   let voice = null;
   if (deps.twilio?.configured) {
     try {
@@ -80,6 +111,12 @@ export async function dailyHandler(req, deps) {
       voice = { channel: 'voz', error: true };
     }
   }
+  run.steps.push({ step: 'communicator', at: t4, ok: sent,
+    outcome: `Telegram: ${sent} sent, ${skipped} already sent today; voice: ${voice ? (voice.error ? 'error' : `${voice.sent} calls, ${voice.failed} failed`) : 'not configured'}` });
+  run.finishedAt = iso();
+  run.channels = { telegram: { sent, skipped }, voz: voice && !voice.error ? { sent: voice.sent, failed: voice.failed } : null };
+  run.communities = Object.keys(summaries).length;
+  try { await store.saveRun(run); } catch { /* the log never blocks the alert */ }
   return { status: 200, headers: NO_STORE, body: { ok: true, date, sent, skipped, failed, voice } };
 }
 
