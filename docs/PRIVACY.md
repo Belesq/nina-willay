@@ -25,6 +25,8 @@ The Willaq channel is a real Telegram bot. Its data is stored in an **Upstash Re
 
   > Qué guardamos: el número de este chat de Telegram, la comunidad que elija y las horas en que se envían y confirman los avisos. Nada más: ni su nombre, ni su teléfono, ni su ubicación. Todo se borra solo a los 30 días sin uso, y /stop lo borra todo al instante. Si elige una comunidad, acepta recibir el aviso diario a las 05:00.
 
+- **Phone numbers (voice call and SMS, only with consent).** A phone number is stored only if its owner shares it with the 📞 button after /llamada (Telegram only accepts the sender's own number), or if a team member registers their own, consented number with `scripts/add_voice_number.mjs`. It is stored **only on the server** (Redis), with the chosen community and the consent time, **expires after 30 days**, and **/stop deletes it immediately**. It is never shown in the app, never returned by `/api/log`, never logged, and never sent anywhere except to Twilio to place the call or SMS. The delivery record used for "press 1 if you heard it" holds no number. Calls and SMS go through **Twilio** (United States), which processes the number to connect the call under its own privacy policy.
+- **What /api/log shows per channel:** counts only (Telegram / voz / sms: sent, ✅, failed). No numbers, chat ids or delivery ids.
 - **Telegram itself** sees your messages to the bot, as with any Telegram chat. We do not control Telegram's own data handling.
 - **Secrets** (bot token, webhook secret, cron secret, database keys) live only in Vercel environment variables and a local, git-ignored `.env.local`; they are not in the repository.
 
