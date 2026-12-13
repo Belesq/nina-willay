@@ -779,7 +779,7 @@ export default {
     language: {
       h: 'Idioma',
       items: [
-        "<b>Grabaciones en quechua de una hablante nativa (solo iniciales, consentimiento registrado) para 21 frases (saludo, las 5 comunidades, hoy/mañana, las horas de 06 a 17 y «hasta»); el resto sigue en español provisional.</b> Los fragmentos sin grabación llevan la etiqueta «Audio provisional en español (grabación en quechua en curso)».",
+        "<b>Grabaciones en quechua de una hablante nativa (solo iniciales, consentimiento registrado) para 21 frases: el saludo, los nombres de las 5 comunidades, los días (hoy, mañana), las horas de 06 a 17 y «hasta». Siguen en español provisional: alert_high, avoid_all, precautions, not_permit y press_one (por eso la llamada real aún es en español).</b> Los fragmentos sin grabación llevan la etiqueta «Audio provisional en español (grabación en quechua en curso)».",
         '<b>El nombre del proyecto</b> (“nina” = fuego, “willay” = avisar) todavía debe confirmarlo un hablante nativo.',
         '<b>La interfaz, el guion de radio, el SMS y la tarjeta A5 están en inglés y español.</b> El texto en español se escribió con ayuda de IA y todavía no se revisó con líderes comunales.',
       ],

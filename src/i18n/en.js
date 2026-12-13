@@ -780,7 +780,7 @@ export default {
     language: {
       h: 'Language',
       items: [
-        "<b>Quechua recordings by a native speaker (initials only, consent recorded) for 21 phrases (greeting, the 5 communities, today/tomorrow, the hours 06–17 and \"to\"); the rest still provisional Spanish.</b> Fragments without a recording are labelled \"Provisional Spanish audio (Quechua recording in progress)\".",
+        "<b>Quechua recordings by a native speaker (initials only, consent recorded) for 21 phrases: the greeting, the 5 community names, the days (today, tomorrow), the hours 06–17 and \"to\". Still provisional Spanish: alert_high, avoid_all, precautions, not_permit and press_one (so the real phone call is still in Spanish).</b> Fragments without a recording are labelled \"Provisional Spanish audio (Quechua recording in progress)\".",
         '<b>The project name</b> (“nina” for fire, “willay” for to tell or warn) is still to be confirmed by a native speaker.',
         '<b>The interface, radio script, SMS and A5 card are in English and Spanish.</b> The Spanish text was written with AI help and has not been reviewed with community leaders yet.',
       ],
