@@ -41,6 +41,10 @@
     {
       "source": "/explica",
       "destination": "/index.html"
+    },
+    {
+      "source": "/estado",
+      "destination": "/index.html"
     }
   ],
   "functions": {

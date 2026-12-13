@@ -243,6 +243,18 @@ export function createStore(r, now = () => Date.now()) {
     },
 
     /** The 05:00 forecast facts for a community and day (gust, min RH, avoid hours). No personal data. */
+    /** Public log of the last automatic 05:00 cycle (no chat ids, no numbers). */
+    async saveRun(run) {
+      await r.set(`${P}run:last`, run, { ex: TTL_S });
+    },
+    async lastRun() {
+      return (await r.get(`${P}run:last`)) ?? null;
+    },
+    async ping() {
+      await r.set(`${P}ping`, now(), { ex: 3600 });
+      return Number(await r.get(`${P}ping`)) > 0;
+    },
+
     async saveForecast(date, cid, facts) {
       if (facts) await r.set(K.fc(date, cid), facts, { ex: TTL_S });
     },

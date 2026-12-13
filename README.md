@@ -1,6 +1,6 @@
 # Nina Willay
 
-**Live demo:** https://nina-willay-five.vercel.app · **Repo:** https://github.com/Belesq/nina-willay · **Video:** *(add unlisted YouTube link)*
+**Live demo:** https://nina-willay-five.vercel.app · **System status:** https://nina-willay-five.vercel.app/estado · **Repo:** https://github.com/Belesq/nina-willay · **Video:** *(add unlisted YouTube link)*
 
 Built for the Blind Spot Hackathon 2026 (24 hours, team of four).
 
