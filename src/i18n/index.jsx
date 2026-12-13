@@ -23,7 +23,8 @@ function storedLang() {
 
 export function isSimplePath() {
   try {
-    return window.location.pathname.replace(/\/+$/, '') === '/simple' || window.location.hash === '#simple';
+    const p = window.location.pathname.replace(/\/+$/, '');
+    return p === '/simple' || p === '/explica' || window.location.hash === '#simple';
   } catch {
     return false;
   }

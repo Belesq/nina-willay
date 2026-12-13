@@ -37,6 +37,15 @@
     {
       "source": "/simple",
       "destination": "/index.html"
+    },
+    {
+      "source": "/explica",
+      "destination": "/index.html"
     }
-  ]
+  ],
+  "functions": {
+    "api/*.js": {
+      "includeFiles": "server/fonts/**"
+    }
+  }
 }

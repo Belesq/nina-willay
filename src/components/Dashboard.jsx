@@ -293,7 +293,7 @@ export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
   if (simple) {
     return (
       <SimpleView summary={dayOffset === 0 ? summary : null} communities={COMMUNITIES} selectedId={community.id} onSelect={(id) => { setDayOffset(0); setSelectedId(id); }} error={error && !weather}>
-        {summary && weather && <PhysicsExplainer summary={summary} weather={weather} simple />}
+        {summary && weather && <PhysicsExplainer summary={summary} simple />}
       </SimpleView>
     );
   }
@@ -320,7 +320,7 @@ export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
         </section>
         {todaySummary && <TodayHeadline summary={todaySummary} replayHotspots={season ? seasonDay?.hotspots : null} />}
         {!season && summary && weather && dayOffset === 0 && <TrustPanel summary={summary} weather={weather} />}
-        {!season && summary && weather && dayOffset === 0 && <PhysicsExplainer summary={summary} weather={weather} />}
+        {todaySummary && (season || dayOffset === 0) && <PhysicsExplainer key={season ? 'replay' : 'live'} summary={todaySummary} />}
         {!season && <ChapterIntro id="today-place-title" chapter="setting" lang={lang} />}
         {!season && communityBar('community-h', (
           <>
