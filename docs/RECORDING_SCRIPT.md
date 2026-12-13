@@ -2,6 +2,27 @@
 
 **Para la persona que habla quechua.** Gracias por ayudar. Diga cada frase en quechua, con sus propias palabras, con el mismo sentido que el español. No hace falta traducir palabra por palabra. Puede saltar o cambiar cualquier frase.
 
+## GRABAR PRIMERO (10)
+
+Si hay poco tiempo, grabe solo estas 10, en este orden. Con ellas ya funcionan la llamada y el aviso de Telegram en quechua.
+
+| # | Clave (nombre del archivo) | Significado en español |
+|---|---|---|
+| 1 | `consentimiento` | El texto de consentimiento de abajo |
+| 2 | `greeting` | Atención, comunidad. |
+| 3 | `community_calca` | Calca |
+| 4 | `alert_high` | Hoy hay condiciones de mucho peligro de fuego. Escuche al Willaq. |
+| 5 | `alert_low` | Hoy el peligro de fuego es menor, pero tenga cuidado. |
+| 6 | `avoid_all` | Hoy evite todo uso de fuego. |
+| 7 | `why_afternoon` | En la tarde el viento sube por la ladera y el pasto se seca; por eso el fuego se escapa más fácil. |
+| 8 | `precautions` | Haga cortafuego, tenga agua, nunca deje el fuego solo, avise al Willaq. |
+| 9 | `not_permit` | Esto no es un permiso para quemar. |
+| 10 | `press_one` | Marque 1 si escuchó este aviso. |
+
+Después, si hay tiempo: `reminder` (Todavía no confirmó el aviso de hoy), `thanks_confirmed` (Gracias, su confirmación quedó registrada), `relayed` (Gracias por avisar a su comunidad), `closing` y el resto de la tabla.
+
+**Pregunta para usted (grabe su respuesta como `name_check`):** ¿Cómo diría «aviso de fuego» en su comunidad? ¿«Nina Willay» suena natural?
+
 ## Consentimiento (leer en voz alta y grabar como primer archivo, `consentimiento`)
 
 > «Acepto que mi voz se use en el prototipo Nina Willay y en su video de presentación. Solo se mostrarán mis iniciales. Sé que puedo retirar mi permiso cuando quiera y entonces se borrarán mis grabaciones.»
@@ -51,5 +72,10 @@ Iniciales: ________  Fecha: ____________  ¿Acepta? Sí / No
 | 29 | `precautions` | Haga cortafuego, tenga agua, nunca deje el fuego solo, avise al Willaq. | ______________________________ |
 | 30 | `not_permit` | Esto no es un permiso para quemar. | ______________________________ |
 | 31 | `closing` | Gracias. Cuidemos nuestra comunidad. | ______________________________ |
+| 32 | `press_one` | Marque 1 si escuchó este aviso. | ______________________________ |
+| 33 | `reminder` | Todavía no confirmó el aviso de hoy. | ______________________________ |
+| 34 | `thanks_confirmed` | Gracias, su confirmación quedó registrada. | ______________________________ |
+| 35 | `relayed` | Gracias por avisar a su comunidad. | ______________________________ |
+| 36 | `name_check` | Pregunta para usted: ¿cómo diría «aviso de fuego» en su comunidad? ¿«Nina Willay» suena natural? Grabe su respuesta. | ______________________________ |
 
 Las horas (`hour_06` a `hour_18`) son solo la hora, por ejemplo «a las seis de la mañana», como se dice en su comunidad.

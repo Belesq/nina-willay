@@ -2,6 +2,7 @@ import { COMMUNITY_IDS, PUBLIC_URL, quechuaAlertAudio, todaySummary } from './re
 import { smsShort, voiceSpanish } from '../src/lib/prevention.js';
 import { ackTwiml, alertTwiml, validTwilioSignature } from './twilio.js';
 import { bearerOk } from './auth.js';
+import { RECORDED } from '../src/engine/messages.js';
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
 const DELIVERY_ID = /^[a-f0-9]{16}$/;
@@ -10,6 +11,11 @@ const DELIVERY_ID = /^[a-f0-9]{16}$/;
  * Sends today's alert by voice call ('voz') or SMS ('sms') to every registered number of the given
  * communities. Returns counts and Twilio error codes only: never a number or an id.
  */
+/** URL of a native recording if it exists (src/data/audio_manifest.json), else null. */
+export function recordingUrl(key, recorded = RECORDED) {
+  return (recorded ?? RECORDED).has(key) ? `${PUBLIC_URL}/audio/${key}.mp3` : null;
+}
+
 export async function deliver(channel, cids, deps) {
   const { store, twilio } = deps;
   const summaryFor = deps.summaryFor ?? ((cid) => todaySummary(cid));
@@ -34,6 +40,7 @@ export async function deliver(channel, cids, deps) {
             to: p.number,
             twiml: alertTwiml({
               audioUrl: quechuaAlertAudio(summary, recorded)?.url ?? null,
+              pressOneUrl: recordingUrl('press_one', recorded),
               spanish: voiceSpanish(summary),
               ackUrl: `${PUBLIC_URL}/api/voice-ack?d=${rec.id}`,
             }),
@@ -71,7 +78,7 @@ export const smsHandler = channelHandler('sms');
 
 /** POST /api/voice-ack — Twilio <Gather> callback. Valid X-Twilio-Signature required; "1" records ✅ (channel voz). */
 export async function voiceAckHandler(req, deps) {
-  const xml = (heard, status = 200) => ({ status, headers: { ...NO_STORE, 'Content-Type': 'text/xml' }, raw: ackTwiml(heard) });
+  const xml = (heard, status = 200) => ({ status, headers: { ...NO_STORE, 'Content-Type': 'text/xml' }, raw: ackTwiml(heard, recordingUrl('thanks_confirmed', deps.recordedAudio)) });
   if (req.method !== 'POST') return { status: 405, headers: NO_STORE, body: { ok: false } };
   const sig = req.headers?.['x-twilio-signature'];
   const params = req.body && typeof req.body === 'object' ? req.body : {};

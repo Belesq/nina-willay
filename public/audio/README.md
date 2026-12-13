@@ -39,6 +39,11 @@ How a message is assembled: `greeting` → community → `day_today`/`day_tomorr
 | `precautions` | Haga cortafuego, tenga agua, nunca deje el fuego solo, avise al Willaq. | Make a firebreak, keep water, never leave the fire alone, tell the Willaq. |
 | `not_permit` | Esto no es un permiso para quemar. | This is not a permit to burn. |
 | `closing` | Gracias. Cuidemos nuestra comunidad. | Thank you. Let us look after our community. |
+| `press_one` | Marque 1 si escuchó este aviso. | Press 1 if you heard this alert. |
+| `reminder` | Todavía no confirmó el aviso de hoy. | You have not confirmed today’s alert yet. |
+| `thanks_confirmed` | Gracias, su confirmación quedó registrada. | Thank you, your confirmation was recorded. |
+| `relayed` | Gracias por avisar a su comunidad. | Thank you for telling your community. |
+| `name_check` | Pregunta para usted: ¿cómo diría «aviso de fuego» en su comunidad? ¿«Nina Willay» suena natural? Grabe su respuesta. | Question for you: how would you say “fire warning” in your community? Does “Nina Willay” sound natural? Record your answer. |
 
 ## Speaker consent
 

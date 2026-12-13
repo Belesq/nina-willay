@@ -48,13 +48,16 @@ const xml = (s) => String(s).replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&g
  * TwiML for the alert call: the Quechua recording if it exists, otherwise short Spanish speech;
  * then "press 1 if you heard it" posted to ackUrl.
  */
-export function alertTwiml({ audioUrl, spanish, ackUrl }) {
+/** Alert call: Quechua recording (or Spanish speech), then "press 1" — the native recording `press_one` when it exists. */
+export function alertTwiml({ audioUrl, spanish, ackUrl, pressOneUrl = null }) {
   const say = (t) => `<Say language="es-US" voice="Polly.Lupe">${xml(t)}</Say>`;
-  return `<?xml version="1.0" encoding="UTF-8"?><Response>${audioUrl ? `<Play>${xml(audioUrl)}</Play>` : say(spanish)}<Gather numDigits="1" timeout="8" method="POST" action="${xml(ackUrl)}">${say('Marque 1 si escuchó el aviso.')}</Gather>${say('No recibimos respuesta. Gracias.')}</Response>`;
+  const ask = pressOneUrl ? `<Play>${xml(pressOneUrl)}</Play>` : say('Marque 1 si escuchó este aviso.');
+  return `<?xml version="1.0" encoding="UTF-8"?><Response>${audioUrl ? `<Play>${xml(audioUrl)}</Play>` : say(spanish)}<Gather numDigits="1" timeout="8" method="POST" action="${xml(ackUrl)}">${ask}</Gather>${say('No recibimos respuesta. Gracias.')}</Response>`;
 }
 
-export const ackTwiml = (heard) =>
-  `<?xml version="1.0" encoding="UTF-8"?><Response><Say language="es-US" voice="Polly.Lupe">${heard ? 'Gracias, quedó registrado.' : 'Gracias.'}</Say></Response>`;
+/** After the key press: the native `thanks_confirmed` recording when it exists, otherwise Spanish speech. */
+export const ackTwiml = (heard, thanksUrl = null) =>
+  `<?xml version="1.0" encoding="UTF-8"?><Response>${heard && thanksUrl ? `<Play>${xml(thanksUrl)}</Play>` : `<Say language="es-US" voice="Polly.Lupe">${heard ? 'Gracias, su confirmación quedó registrada.' : 'Gracias.'}</Say>`}</Response>`;
 
 /** "+51 987 654 321" / "51987654321" -> "+51987654321", or null if it does not look like E.164. */
 export function normalizePhone(raw) {
