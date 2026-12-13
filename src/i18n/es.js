@@ -309,6 +309,9 @@ export default {
   phone: {
     title: 'Simulador de teléfono',
     tempBadge: 'AUDIO TEMPORAL, falta grabación en quechua nativo',
+    tempShort: 'AUDIO TEMPORAL',
+    recordedBadge: 'Grabación en quechua nativo (con consentimiento)',
+    recordedShort: 'Grabación nativa',
     simulator: 'Simulador',
     sub: 'Lo que recibiría una persona de la comunidad. Nuestra cuenta de prueba de Twilio solo llama a números verificados, así que el jurado no puede recibir llamadas reales: por eso esto es un simulador. No se envía nada. Horas en {tz}.',
     phone: 'Teléfono simulado',
