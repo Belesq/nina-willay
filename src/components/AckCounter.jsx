@@ -14,8 +14,9 @@ export default function AckCounter() {
   const day = rows.some((r) => r.date === limaToday()) ? limaToday() : latest;
   const sum = (k) => rows.filter((r) => r.date === day).reduce((n, r) => n + (r[k] ?? 0), 0);
   return (
-    <section className="panel col-12 ack-counter" aria-labelledby="ack-h">
+    <section className={`panel col-12 ack-counter${data && day && sum('received') > 0 ? ' ack-pulse' : ''}`} aria-labelledby="ack-h">
       <h2 id="ack-h">
+        <span className={`live-dot${error ? ' live-dot--amber' : ''}`} aria-hidden="true" />{' '}
         {es ? 'Confirmaciones del Willaq' : 'Willaq confirmations'} <Badge type="real">{es ? 'EN VIVO · Telegram' : 'LIVE · Telegram'}</Badge>
       </h2>
       {loading && <p className="meta" role="status">{es ? 'Cargando el registro público…' : 'Loading the public log…'}</p>}
