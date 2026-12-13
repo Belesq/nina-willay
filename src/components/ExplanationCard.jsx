@@ -1,3 +1,4 @@
+import { fmtDateTime, TIME_LABEL } from '../engine/time.js';
 import { buildCard } from '../engine/index.js';
 import Badge from './Badge.jsx';
 import SourceBadge from './SourceBadge.jsx';
@@ -38,7 +39,7 @@ export default function ExplanationCard({ summary }) {
         </ol>
       </div>
       <p className="meta" style={{ marginTop: 12 }}>
-        Source: {card.source} · {new Date(card.fetchedAt).toLocaleString()}
+        Source: {card.source} · {fmtDateTime(card.fetchedAt)} · all hours in {TIME_LABEL}
         <br />
         <strong>{card.disclaimer}</strong>
       </p>

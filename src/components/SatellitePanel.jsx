@@ -1,3 +1,4 @@
+import { fmtShort, TIME_LABEL } from '../engine/time.js';
 import { useState } from 'react';
 import { CONFIDENCE_LEVELS } from '../engine/index.js';
 import { levelOf } from './HotspotLayer.jsx';
@@ -14,7 +15,7 @@ const PRIORITY = {
   follow_official: 'Follow the official response',
 };
 const ORDER = { check_first: 0, follow_official: 1, check: 2, monitor: 3 };
-const fmt = (iso) => new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+const fmt = fmtShort;
 
 export default function SatellitePanel({ satellite, checks, selectedId, onSelect, community }) {
   const near = community ? checks.filter((c) => distanceKm(c.hotspot, community) <= NEAR_KM) : checks;
@@ -59,7 +60,7 @@ export default function SatellitePanel({ satellite, checks, selectedId, onSelect
       <div className="chart-wrap">
         <table className="hotspots">
           <thead>
-            <tr><th>Detected</th><th>Status</th><th>Confidence</th><th>Priority</th><th>Satellite</th><th><span className="visually-hidden">Action</span></th></tr>
+            <tr><th>Detected ({TIME_LABEL})</th><th>Status</th><th>Confidence</th><th>Priority</th><th>Satellite</th><th><span className="visually-hidden">Action</span></th></tr>
           </thead>
           <tbody>
             {rows.map((c) => {

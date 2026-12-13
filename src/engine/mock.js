@@ -3,6 +3,7 @@
 // switch index.js to `export * from './mock.js'`. All other logic is the real engine's.
 import { dailySummary as realDailySummary } from './risk.js';
 import { createRunCycle } from './agents.js';
+import { addDays, limaDay, limaTime } from './time.js';
 
 export { daysSinceRain, riskLevel, hourlyRisk, lowerRiskWindows } from './risk.js';
 export { buildCard, buildRadioScript, buildSMS, quechuaFragments, dryDaysText } from './messages.js';
@@ -31,16 +32,13 @@ export async function fetchHourly(lat, lon) {
   await new Promise((r) => setTimeout(r, 350));
   const rand = seeded(hashCoords(lat, lon));
   const windiness = 0.8 + rand() * 0.5;
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const today = limaDay(0); // Lima calendar day, whatever the viewer's timezone
   const hours = [];
   // Like Open-Meteo with past_days=7: 7 past days + today + forecast until now + 48 h, hourly.
   const end = Date.now() + 48 * 3600000;
   for (let d = -7; d <= 2; d++) {
     for (let h = 0; h < 24; h++) {
-      const t = new Date(today);
-      t.setDate(t.getDate() + d);
-      t.setHours(h);
+      const t = new Date(limaTime(addDays(today, d), h));
       if (t.getTime() > end) break;
       const day = Math.sin(((h - 9) / 24) * 2 * Math.PI); // peaks ~15:00
       // Demo variety: the forecast for the coming days is windier.

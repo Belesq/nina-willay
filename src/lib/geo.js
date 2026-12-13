@@ -1,3 +1,4 @@
+import { limaDateStr } from '../engine/time.js';
 export function distanceKm(a, b) {
   const R = 6371;
   const toRad = (d) => (d * Math.PI) / 180;
@@ -16,5 +17,5 @@ export function nearest(point, items) {
   return best;
 }
 
-export const localDateStr = (d = new Date()) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+// Lima calendar date (declarations are Lima wall time, whatever the viewer's timezone).
+export const localDateStr = (d = new Date()) => limaDateStr(d);

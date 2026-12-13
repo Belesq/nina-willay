@@ -1,3 +1,4 @@
+import { limaHour } from '../engine/time.js';
 // Builds a printable A5 (148 × 210 mm) SVG card from a daily summary. Icon-first, minimal text.
 // Units in the viewBox are millimetres.
 
@@ -35,7 +36,7 @@ function dropLevel(minRh) {
 export function a5Classification(summary) {
   const inWindow = (hr) => summary.windows.some((w) => hr >= w.start && hr < w.end);
   const hours = Array.from({ length: 24 }, (_, hr) => {
-    const h = summary.hours.find((x) => new Date(x.time).getHours() === hr);
+    const h = summary.hours.find((x) => limaHour(x.time) === hr);
     if (inWindow(hr)) return 'lower';
     if (h?.risk.score != null && h.risk.score >= 45) return 'higher';
     return 'other';
@@ -113,6 +114,7 @@ export function buildA5Svg(summary) {
   <rect width="148" height="210" fill="#ffffff"/>
   <text x="10" y="14" font-size="6" font-weight="700" fill="${INK}">NINA WILLAY</text>
   <text x="138" y="14" font-size="5" text-anchor="end" fill="${INK}">${summary.date}</text>
+  <text x="138" y="19" font-size="3" text-anchor="end" fill="${INK}">Hours: Cusco time (UTC−5)</text>
   <text x="10" y="27" font-size="10" font-weight="700" fill="${INK}">${name}</text>
   <text x="138" y="27" font-size="3.2" text-anchor="end" fill="#5c4500">EXPERIMENTAL${summary.isDemo ? ' · DEMO DATA' : ' · REAL DATA, OPEN-METEO'}</text>
   <rect x="10" y="33" width="128" height="13" rx="3" fill="${summary.postpone ? RED : GREEN}"/>

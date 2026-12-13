@@ -1,10 +1,10 @@
 import { CONFIDENCE } from './confidence.js';
 import { km } from './geo.js';
+import { limaTime } from './time.js';
 
-// Declaration window → [start, end] in ms. Dates/hours are local (Lima) wall time.
+// Declaration window → [start, end] in ms. Dates/hours are Lima wall time, whatever the viewer's timezone.
 function windowOf(d) {
-  const [y, m, day] = d.date.split('-').map(Number);
-  return [new Date(y, m - 1, day, d.start).getTime(), new Date(y, m - 1, day, d.end).getTime()];
+  return [limaTime(d.date, d.start), limaTime(d.date, d.end)];
 }
 
 const pad = (h) => String(h).padStart(2, '0');

@@ -1,4 +1,5 @@
 import { hourlyRisk, lowerRiskWindows } from './risk.js';
+import { limaHour } from './time.js';
 
 export const COMMUNITY_ADJUSTMENT_LABEL = 'community-adjusted, experimental';
 
@@ -23,7 +24,7 @@ function copySummary(summary) {
 }
 
 const average = values => values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
-const hourOf = record => new Date(record.time).getHours();
+const hourOf = record => limaHour(record.time);
 
 function recalculateAfternoon(hours) {
   const between = (start, end, field) => hours

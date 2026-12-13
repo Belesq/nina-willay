@@ -1,3 +1,4 @@
+import { TIME_LABEL } from '../engine/time.js';
 import { useState } from 'react';
 import Badge from './Badge.jsx';
 import { appendLog } from '../lib/auditLog.js';
@@ -62,7 +63,7 @@ export default function ObservationsPanel({ summary, apply, label = 'community-a
       </h2>
       <p className="sub">
         People on the ground see things a weather grid cannot. Three quick answers; the original values stay visible next to
-        the adjusted ones, and every change is explained.
+        the adjusted ones, and every change is explained. Hours are {TIME_LABEL}.
       </p>
       <form onSubmit={run} className="obs-form">
         <label className="obs-q">

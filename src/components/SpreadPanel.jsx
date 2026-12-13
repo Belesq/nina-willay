@@ -1,3 +1,4 @@
+import { fmtTime, limaHour, TIME_LABEL } from '../engine/time.js';
 import { useEffect, useMemo, useState } from 'react';
 import { CircleMarker, ImageOverlay, Pane, Rectangle, Tooltip, useMap } from 'react-leaflet';
 import Badge from './Badge.jsx';
@@ -104,7 +105,7 @@ export default function SpreadPanel({ summary, weather, declarations, simulate, 
     [declarations, community],
   );
   const [windFrom, setWindFrom] = useState('now');
-  const peakHour = summary.peak ? summary.hours.find((h) => new Date(h.time).getHours() === summary.peak.hour && h.wind != null) : null;
+  const peakHour = summary.peak ? summary.hours.find((h) => limaHour(h.time) === summary.peak.hour && h.wind != null) : null;
   const hour = windFrom === 'peak' && peakHour ? peakHour : currentHour(weather);
   const center = nearDecl.find((d) => d.id === centerId) ?? community;
   const [error, setError] = useState(null);
@@ -166,7 +167,7 @@ export default function SpreadPanel({ summary, weather, declarations, simulate, 
       {hour && (
         <p className="meta">
           Wind used: {hour.wind} km/h{hour.windDir != null ? ` from the ${compass(hour.windDir)} (${hour.windDir}°)` : ', direction unknown'} at{' '}
-          {new Date(hour.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} (Open-Meteo). Humidity {hour.rh ?? 'n/a'}%. Days without rain:{' '}
+          {fmtTime(hour.time)} {TIME_LABEL} (Open-Meteo). Humidity {hour.rh ?? 'n/a'}%. Days without rain:{' '}
           {communityDryDays != null ? `${communityDryDays} (community-reported, experimental)` : `${summary.dryDays}${summary.dryDaysAtLeast ? '+' : ''} (forecast data)`}.
         </p>
       )}

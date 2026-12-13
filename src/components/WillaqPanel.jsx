@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { TIME_LABEL } from '../engine/time.js';
 import { appendLog } from '../lib/auditLog.js';
 import Badge from './Badge.jsx';
 
@@ -101,7 +102,7 @@ export default function WillaqPanel({ summary }) {
       </h2>
       <p className="sub">
         A Willaq (“the one who tells”) is a community messenger who passes the day's message on by voice. If they don't
-        confirm in time, it escalates to a backup. Demo timer: {DEMO_TIMEOUT_S} s (a real deployment would use hours).
+        confirm in time, it escalates to a backup. Demo timer: {DEMO_TIMEOUT_S} s (a real deployment would use hours). Message hours are {TIME_LABEL}.
       </p>
       <div className="willaq-grid">
         {[

@@ -1,5 +1,7 @@
+import { limaDateStr, limaDay, limaHour, limaTime } from './time.js';
+
 const round1 = (n) => Math.round(n * 10) / 10;
-const localDate = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+// Hours and days are Cusco/Lima time (UTC−5), never the viewer's timezone: see time.js.
 
 /**
  * Days since the last hour with ≥ 1 mm of rain, up to refTime.
@@ -45,7 +47,7 @@ export function hourlyRisk(hour, dryDays, dryAtLeast = false) {
 export function lowerRiskWindows(hoursToday, dryDays) {
   const windows = []; let current = null;
   for (const h of hoursToday) {
-    const hr = new Date(h.time).getHours(), r = hourlyRisk(h, dryDays);
+    const hr = limaHour(h.time), r = hourlyRisk(h, dryDays);
     const ok = hr >= 6 && hr < 17 && r.score != null && r.score < 45 && h.wind < 15;
     if (ok) {
       if (current && hr !== current.end) {
@@ -61,7 +63,7 @@ export function lowerRiskWindows(hoursToday, dryDays) {
 }
 function compareAfternoon(hours) {
   const avg = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : null;
-  const pick = (from,to,f) => hours.filter(h => { const n=new Date(h.time).getHours(); return n>=from&&n<to; }).map(f).filter(v=>v!=null);
+  const pick = (from,to,f) => hours.filter(h => { const n=limaHour(h.time); return n>=from&&n<to; }).map(f).filter(v=>v!=null);
   const morning=avg(pick(6,12,h=>h.risk.score)), afternoon=avg(pick(12,18,h=>h.risk.score));
   const windM=avg(pick(6,12,h=>h.wind)), windA=avg(pick(12,18,h=>h.wind));
   const rhM=avg(pick(6,12,h=>h.rh)), rhA=avg(pick(12,18,h=>h.rh));
@@ -69,23 +71,25 @@ function compareAfternoon(hours) {
     rises: morning!=null&&afternoon!=null&&afternoon>=morning+5,
     windUp: windM!=null&&windA!=null&&windA>=windM+2, rhDown: rhM!=null&&rhA!=null&&rhA<=rhM-5 };
 }
-/** Keep every field consumed by the UI/mock contract; dayOffset 1 means tomorrow. */
-export function dailySummary(community, weather, dayOffset = 0) {
-  const target = new Date(); target.setHours(0,0,0,0); target.setDate(target.getDate()+dayOffset);
-  const dry = daysSinceRain(weather.hours, dayOffset === 0 ? Date.now() : target.getTime());
+/**
+ * Keep every field consumed by the UI/mock contract; dayOffset 1 means tomorrow.
+ * "Today" and "tomorrow" are Lima calendar days; `now` is injectable for tests.
+ */
+export function dailySummary(community, weather, dayOffset = 0, now = Date.now()) {
+  const date = limaDay(dayOffset, now);
+  const dry = daysSinceRain(weather.hours, dayOffset === 0 ? now : limaTime(date, 0));
   const dryDays = dry.days;
-  const day = target.toDateString();
-  const today = weather.hours.filter(h=>new Date(h.time).toDateString()===day);
+  const today = weather.hours.filter(h=>limaDateStr(h.time)===date);
   const hours = today.map(h=>({...h,risk:hourlyRisk(h,dryDays,dry.atLeast)}));
   const windows = lowerRiskWindows(today,dryDays), scored=hours.filter(h=>h.risk.score!=null);
   const peak=scored.reduce((a,b)=>b.risk.score>(a?.risk.score??-1)?b:a,null);
-  const missing=hours.filter(h=>h.risk.missing.length).map(h=>`${String(new Date(h.time).getHours()).padStart(2,'0')}:00 — ${h.risk.missing.join(', ')}`);
+  const missing=hours.filter(h=>h.risk.missing.length).map(h=>`${String(limaHour(h.time)).padStart(2,'0')}:00 — ${h.risk.missing.join(', ')}`);
   const afternoon=compareAfternoon(hours);
-  const daylight=hours.filter(h=>{const n=new Date(h.time).getHours();return n>=6&&n<17;});
+  const daylight=hours.filter(h=>{const n=limaHour(h.time);return n>=6&&n<17;});
   const maxWind=Math.max(...daylight.map(h=>h.wind??-Infinity)), rhs=daylight.map(h=>h.rh).filter(v=>v!=null);
   return { afternoon, daylight:{maxWind:Number.isFinite(maxWind)?maxWind:null,minRh:rhs.length?Math.min(...rhs):null},
-    community, date:localDate(target), dayOffset, isForecast:dayOffset>0, dryDays, dryDaysAtLeast:dry.atLeast, hours, windows,
+    community, date, dayOffset, isForecast:dayOffset>0, dryDays, dryDaysAtLeast:dry.atLeast, hours, windows,
     postpone:windows.length===0,
-    peak:peak&&{hour:new Date(peak.time).getHours(),score:peak.risk.score,level:peak.risk.level,wind:peak.wind,rh:peak.rh},
+    peak:peak&&{hour:limaHour(peak.time),score:peak.risk.score,level:peak.risk.level,wind:peak.wind,rh:peak.rh},
     missing, source:weather.source, fetchedAt:weather.fetchedAt, isDemo:false };
 }

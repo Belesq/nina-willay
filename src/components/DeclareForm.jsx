@@ -1,3 +1,4 @@
+import { TIME_LABEL } from '../engine/time.js';
 import { useEffect, useState } from 'react';
 import { addDeclaration, removeDeclaration, BURN_TYPES } from '../lib/declarations.js';
 import { appendLog } from '../lib/auditLog.js';
@@ -101,6 +102,7 @@ export default function DeclareForm({ communities, draft, suggestedWindow, onDon
             <button className="btn" type="submit" disabled={!valid}>Save declaration</button>
             <button className="btn-ghost" type="button" onClick={onDone}>Cancel</button>
           </div>
+          <p className="meta">Date and hours are {TIME_LABEL}.</p>
         </form>
       )}
 

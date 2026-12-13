@@ -1,3 +1,4 @@
+import { fmtDateTime, limaHour, TIME_LABEL } from '../engine/time.js';
 import Badge from './Badge.jsx';
 import LegalNote from './LegalNote.jsx';
 import SourceBadge from './SourceBadge.jsx';
@@ -18,7 +19,7 @@ export default function RiskChart({ summary }) {
         <SourceBadge summary={summary} />
       </h2>
       <p className="sub">
-        Experimental environmental risk indicator (0–100), not a fire probability. Green band = lower relative risk hours
+        Experimental environmental risk indicator (0–100), not a fire probability. Hours in {TIME_LABEL}. Green band = lower relative risk hours
         (06:00–17:00, ≥ 2 h, indicator &lt; 45 and wind &lt; 15 km/h).
       </p>
       <LegalNote />
@@ -44,7 +45,7 @@ export default function RiskChart({ summary }) {
           ))}
           {/* bars */}
           {summary.hours.map((h) => {
-            const hr = new Date(h.time).getHours();
+            const hr = limaHour(h.time);
             const s = h.risk.score;
             const x = L + hr * cw + 2;
             return (
@@ -85,7 +86,7 @@ export default function RiskChart({ summary }) {
             <tbody>
               {summary.hours.map((h) => (
                 <tr key={h.time}>
-                  <td>{pad(new Date(h.time).getHours())}</td>
+                  <td>{pad(limaHour(h.time))}</td>
                   <td>{h.risk.score ?? '—'}</td>
                   <td>{h.risk.level}</td>
                   <td>{h.wind ?? '—'}</td>
@@ -102,7 +103,7 @@ export default function RiskChart({ summary }) {
       </details>
       <p className="meta">
         Formula: 0.45·wind (30 km/h = 100) + 0.35·(100 − RH) + 0.20·dry days (15 = 100). Weights are unvalidated assumptions.
-        Source: {summary.source} · fetched {new Date(summary.fetchedAt).toLocaleString()}
+        Source: {summary.source} · fetched {fmtDateTime(summary.fetchedAt)} ({TIME_LABEL})
       </p>
     </section>
   );

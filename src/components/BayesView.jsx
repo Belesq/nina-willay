@@ -1,3 +1,4 @@
+import { fmtDateTime, TIME_LABEL } from '../engine/time.js';
 import { useState } from 'react';
 import { posterior } from '../engine/index.js';
 import { levelOf } from './HotspotLayer.jsx';
@@ -32,7 +33,7 @@ function Reasoning({ check }) {
   return (
     <>
       <p>
-        Selected hotspot: <strong>{new Date(check.hotspot.time).toLocaleString()}</strong> ·{' '}
+        Selected hotspot: <strong>{fmtDateTime(check.hotspot.time)}</strong> ({TIME_LABEL}) ·{' '}
         {check.declared ? 'planned (declared)' : 'undeclared'} · <i className="swatch" style={{ background: lvl.color }} /> {lvl.label}
       </p>
       <ul className="meta">{check.reasons.map((r) => <li key={r}>{r}</li>)}</ul>

@@ -1,3 +1,4 @@
+import { TIME_LABEL } from '../engine/time.js';
 import { useRef, useState } from 'react';
 import { runCycle } from '../engine/index.js';
 import { appendLog } from '../lib/auditLog.js';
@@ -43,7 +44,7 @@ export default function CycleRunner({ community, onDone, verifierContext }) {
         Today's cycle <Badge type="experimental">Rule-based agents</Badge>
       </h2>
       <p className="sub">
-        Forecaster → Verifier → Critic → Communicator. Each step is a fixed rule, not an AI model.
+        Forecaster → Verifier → Critic → Communicator. Each step is a fixed rule, not an AI model. Hours are {TIME_LABEL}.
       </p>
       <button className="btn" type="button" onClick={run} disabled={running}>
         {running ? 'Running…' : `Run today's cycle now — ${community.name}`}

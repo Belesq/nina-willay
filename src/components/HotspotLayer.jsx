@@ -1,8 +1,9 @@
+import { fmtShort, TIME_LABEL } from '../engine/time.js';
 import { CircleMarker, Tooltip } from 'react-leaflet';
 import { CONFIDENCE_LEVELS } from '../engine/index.js';
 
 export const levelOf = (id) => CONFIDENCE_LEVELS.find((l) => l.id === id) ?? CONFIDENCE_LEVELS[0];
-const fmt = (iso) => new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+const fmt = (iso) => `${fmtShort(iso)} ${TIME_LABEL}`;
 
 export default function HotspotLayer({ checks, selectedId, onSelect }) {
   return checks.map((c) => {

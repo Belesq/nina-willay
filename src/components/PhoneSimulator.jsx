@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { TIME_LABEL } from '../engine/time.js';
 import { buildSMS, quechuaFragments } from '../engine/index.js';
 import { appendLog } from '../lib/auditLog.js';
 import Badge from './Badge.jsx';
@@ -104,7 +105,7 @@ export default function PhoneSimulator({ summary }) {
       </h2>
       <p className="sub">
         What a community member would receive. Judges can't receive real calls from our Twilio trial account (it only calls
-        verified numbers), so this is a simulator. Nothing is sent.
+        verified numbers), so this is a simulator. Nothing is sent. Hours are {TIME_LABEL}.
       </p>
       <div className="phone-layout">
         <div className="phone" aria-label="Simulated phone">

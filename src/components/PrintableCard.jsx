@@ -1,3 +1,4 @@
+import { TIME_LABEL } from '../engine/time.js';
 import { useMemo } from 'react';
 import { buildA5Svg, downloadA5Svg } from '../lib/a5card.js';
 import { appendLog } from '../lib/auditLog.js';
@@ -16,7 +17,7 @@ export default function PrintableCard({ summary }) {
     <section className="panel col-12" aria-labelledby="a5-h">
       <h2 id="a5-h">Printable card (A5) <Badge type="experimental" /> <SourceBadge summary={summary} /></h2>
       <p className="sub">
-        For the community notice board or the Willaq's pocket. Icon-first: 24-hour clock (green = lower relative risk, red =
+        For the community notice board or the Willaq's pocket. Icon-first: 24-hour clock in {TIME_LABEL} (green = lower relative risk, red =
         higher), wind strokes (1–3 by intensity), humidity drop (full / half / empty) and a 3-step checklist.
       </p>
       <div className="a5-layout">

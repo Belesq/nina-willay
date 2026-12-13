@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { limaTime } from '../time.js';
 import { applyCommunityObservations, COMMUNITY_ADJUSTMENT_LABEL } from '../sensor.js';
 
 function summary() {
@@ -13,8 +14,8 @@ function summary() {
     daylight: { maxWind: 5, minRh: 75 },
     missing: [],
     hours: [
-      { time: new Date(2026, 11, 12, 6).toISOString(), wind: 5, rh: 75, risk: { score: 19, level: 'Low', components: {}, reasons: [], missing: [] } },
-      { time: new Date(2026, 11, 12, 7).toISOString(), wind: 5, rh: 75, risk: { score: 19, level: 'Low', components: {}, reasons: [], missing: [] } },
+      { time: new Date(limaTime("2026-12-12", 6)).toISOString(), wind: 5, rh: 75, risk: { score: 19, level: 'Low', components: {}, reasons: [], missing: [] } },
+      { time: new Date(limaTime("2026-12-12", 7)).toISOString(), wind: 5, rh: 75, risk: { score: 19, level: 'Low', components: {}, reasons: [], missing: [] } },
     ],
   };
 }

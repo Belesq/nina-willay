@@ -1,3 +1,4 @@
+import { fmtDateTime, TIME_LABEL } from '../engine/time.js';
 import { useEffect, useState } from 'react';
 import { readLog, clearLog } from '../lib/auditLog.js';
 import Badge from './Badge.jsx';
@@ -20,7 +21,7 @@ export default function AuditLog() {
       <h2 id="log-h">Audit log <Badge type="demo">Demo · this browser only</Badge></h2>
       <p className="sub">
         Every cycle and message action is recorded with a timestamp so decisions can be reviewed later. Stored only in this
-        browser's localStorage; nothing is sent to a server.
+        browser's localStorage; nothing is sent to a server. Times in {TIME_LABEL}.
       </p>
       {log.length === 0 ? (
         <p className="empty">No entries yet. Press “Run today's cycle now”.</p>
@@ -28,7 +29,7 @@ export default function AuditLog() {
         <ol className="log">
           {log.map((e, i) => (
             <li key={`${e.at}-${i}`}>
-              <time dateTime={e.at}>{new Date(e.at).toLocaleString()}</time>
+              <time dateTime={e.at}>{fmtDateTime(e.at)}</time>
               <strong>{e.community}</strong> — {e.text}
             </li>
           ))}

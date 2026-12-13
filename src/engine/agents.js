@@ -1,3 +1,4 @@
+import { fmtDateTime, TIME_LABEL } from './time.js';
 // Rule-based "agents" pipeline: Forecaster, Verifier, Critic, Communicator. No LLM.
 import { fetchHourly } from './weather.js';
 import { dailySummary } from './risk.js';
@@ -38,7 +39,7 @@ export function createRunCycle(getWeather = fetchHourly) {
     const weather = await getWeather(community.lat, community.lon);
     const summary = dailySummary(community, weather);
     return [
-      { agent: 'Forecaster', status: 'info', text: `Fetched ${weather.hours.length} hourly records for ${community.name} (${weather.source}, ${new Date(weather.fetchedAt).toLocaleString()}).` },
+      { agent: 'Forecaster', status: 'info', text: `Fetched ${weather.hours.length} hourly records for ${community.name} (${weather.source}, fetched ${fmtDateTime(weather.fetchedAt)} ${TIME_LABEL}).` },
       { agent: 'Forecaster', status: 'info', text: `${dryDaysText(summary)} days since last rain ≥ 1 mm. Peak indicator ${summary.peak?.score ?? 'n/a'}/100 at ${summary.peak ? pad(summary.peak.hour) : 'n/a'}.` },
       ...verifierSteps(community, ctx),
       summary.missing.length

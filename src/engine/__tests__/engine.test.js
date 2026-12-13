@@ -5,14 +5,12 @@ import { crossCheck } from '../verify.js';
 import { posterior } from '../bayes.js';
 import { createRunCycle } from '../agents.js';
 import { buildCard } from '../messages.js';
+import { limaDay, limaTime } from '../time.js';
 
 const community = { id: 'calca', name: 'Calca', lat: -13.3226, lon: -71.9567, approx: true };
+// Lima wall-clock hour on today (+ dayOffset), so tests pass in any timezone (including CI in UTC).
 function localHour(dayOffset, hour, values = {}) {
-  const date = new Date();
-  date.setHours(0, 0, 0, 0);
-  date.setDate(date.getDate() + dayOffset);
-  date.setHours(hour);
-  return { time: date.toISOString(), temp: 12, rh: 80, wind: 5, gust: 8, precip: 0, ...values };
+  return { time: new Date(limaTime(limaDay(dayOffset), hour)).toISOString(), temp: 12, rh: 80, wind: 5, gust: 8, precip: 0, ...values };
 }
 afterEach(() => vi.restoreAllMocks());
 
@@ -122,7 +120,7 @@ describe('honest dry-day count', () => {
 
 describe('cross-check and Bayes', () => {
   const decl = { id: 'd', lat: -13.32, lon: -71.95, date: '2026-12-11', start: 10, end: 12, type: 'Pasture renewal', communityName: 'Calca' };
-  const at = (h, lat = -13.321, lon = -71.951) => ({ id: `h${h}${lat}`, lat, lon, time: new Date(2026, 11, 11, h, 30).toISOString() });
+  const at = (h, lat = -13.321, lon = -71.951) => ({ id: `h${h}${lat}`, lat, lon, time: new Date(limaTime("2026-12-11", h, 30)).toISOString() });
   it('declared only when near and inside the declared window', () => {
     const [inside, outside, far] = crossCheck([at(10), at(15), at(10, -13.5, -71.95)], [decl]);
     expect(inside).toMatchObject({ declared: true, level: 'community_report_received', priority: 'monitor' });

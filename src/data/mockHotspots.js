@@ -1,3 +1,4 @@
+import { limaDay, limaTime } from '../engine/time.js';
 // MOCK HOTSPOTS — invented satellite detections used only until Person 3 adds
 // src/data/firms_replay.json (real NASA FIRMS historical replay). Placed near the 5 demo
 // communities, dated "yesterday" so they always fall inside a recent window.
@@ -12,20 +13,12 @@ const BASE = {
   chinchero: [-13.3925, -72.0486],
 };
 
-const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+// Yesterday as a Lima calendar day ('YYYY-MM-DD'), whatever the viewer's timezone.
+const yesterday = () => limaDay(-1);
 
-function yesterday() {
-  const d = new Date();
-  d.setDate(d.getDate() - 1);
-  d.setHours(0, 0, 0, 0);
-  return d;
-}
-
-// local hour:minute yesterday → FIRMS-style UTC acq_date / acq_time ("HHMM")
+// Lima hour:minute yesterday → FIRMS-style UTC acq_date / acq_time ("HHMM")
 function acq(h, m) {
-  const d = yesterday();
-  d.setHours(h, m, 0, 0);
-  const iso = d.toISOString();
+  const iso = new Date(limaTime(yesterday(), h, m)).toISOString();
   return { acq_date: iso.slice(0, 10), acq_time: iso.slice(11, 13) + iso.slice(14, 16) };
 }
 
@@ -44,7 +37,7 @@ export function mockHotspotRows() {
 }
 
 export function mockExampleDeclarations() {
-  const date = ymd(yesterday());
+  const date = yesterday();
   return [
     { id: 'example-calca', seed: true, demo: true, lat: BASE.calca[0] + 0.006, lon: BASE.calca[1] + 0.004, communityId: 'calca', communityName: 'Calca', date, start: 10, end: 12, type: 'Pasture renewal' },
     { id: 'example-chinchero', seed: true, demo: true, lat: BASE.chinchero[0] + 0.005, lon: BASE.chinchero[1] + 0.004, communityId: 'chinchero', communityName: 'Chinchero', date, start: 8, end: 10, type: 'Crop residue' },
