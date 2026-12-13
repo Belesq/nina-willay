@@ -93,12 +93,29 @@ export function createRunCycle(getWeather = fetchHourly) {
       },
       {
         agent: 'Communicator', status: 'ok',
-        text: summary.postpone
-          ? es ? 'Mensaje: posponer la quema hoy. Guion de radio y SMS listos.' : 'Message: postpone burning today. Radio script and SMS ready.'
-          : es ? `Mensaje: menor riesgo relativo ${windows}. Guion de radio y SMS listos.` : `Message: lower relative risk ${windows}. Radio script and SMS ready.`,
+        // Hours to avoid any fire use first; lowest-spread hours only as information, never as authorization.
+        text: summary.postpone || !summary.windows.length
+          ? es ? 'Mensaje: evitar todo uso de fuego hoy. Guion de radio y SMS listos.' : 'Message: avoid any fire use today. Radio script and SMS ready.'
+          : es
+            ? `Mensaje: evitar todo uso de fuego ${avoidText(summary)}; menor propagación ${windows} (información, no autorización). Guion de radio y SMS listos.`
+            : `Message: avoid any fire use ${avoidText(summary)}; lowest spread ${windows} (information, not authorization). Radio script and SMS ready.`,
       },
     ];
   };
+}
+
+// Daytime hours (06:00–18:00) outside every lowest-spread window, e.g. "10:00–18:00".
+function avoidText(summary) {
+  const pad = (h) => `${String(h).padStart(2, '0')}:00`;
+  const inWindow = (hr) => summary.windows.some((w) => hr >= w.start && hr < w.end);
+  const out = [];
+  for (let hr = 6; hr < 18; hr++) {
+    if (inWindow(hr)) continue;
+    const last = out[out.length - 1];
+    if (last && last.end === hr) last.end = hr + 1;
+    else out.push({ start: hr, end: hr + 1 });
+  }
+  return out.map((r) => `${pad(r.start)}–${pad(r.end)}`).join(', ');
 }
 
 export const runCycle = createRunCycle(fetchHourly);
