@@ -5,13 +5,14 @@ const STEP_MS = 6500;
 // Where each stop points; the title and text come from the dictionary (tour.stops, same order).
 const STOPS = [
   { tab: 'about', sel: '.why' },
-  { tab: 'today', sel: 'section:has(#cycle-h)' },
-  { tab: 'today', sel: 'section:has(#chart-h)' },
-  { tab: 'today', sel: 'section:has(#card-h)' },
+  { tab: 'today', sel: '.mode-switch' },
+  { tab: 'today', sel: '.today-headline, section:has(#chart-h)' },
+  { tab: 'today', sel: '.prob-panel, section:has(#ind-h)' },
   { tab: 'communicate', sel: 'section:has(#msg-h), section:has(#phone-h)' },
+  { tab: 'communicate', sel: 'section:has(#tglive-h)' },
   { tab: 'communicate', sel: 'section:has(#willaq-h)' },
-  { tab: 'map', sel: 'section:has(#map-h), section:has(#sat-h)' },
-  { tab: 'map', sel: 'section:has(#bayes-h)' },
+  { tab: 'map', sel: 'section:has(#map-h), .firms-live' },
+  { tab: 'map', sel: '.point-hint, .point-panel' },
   { tab: 'about', sel: 'article:has(#cdy-h), section:has(#check-h)' },
 ];
 
