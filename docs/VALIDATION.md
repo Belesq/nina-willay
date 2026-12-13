@@ -127,7 +127,7 @@ AUC: the chance that a random hotspot day has a more fire-prone value than a ran
 
 ## v0.3 pre-registered method (calibrated probability of a satellite detection)
 
-**Written on 13 December 2026 at 01:20 Lima time (06:20 UTC), before downloading any training data, fitting anything, or looking at any 2016–2025 numbers.** This section is committed alone, before the scripts that build the data and fit the model. v0.1 stays frozen and shown; v0.2 indices stay as they are.
+**Written on 13 December 2026 at 01:20 Lima time (06:20 UTC), before downloading any training data, fitting anything, or looking at any 2023–2026 numbers.** This section is committed alone, before the scripts that build the data and fit the model. v0.1 stays frozen and shown; v0.2 indices stay as they are.
 
 ### Target
 
