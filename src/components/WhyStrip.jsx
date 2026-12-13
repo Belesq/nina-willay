@@ -6,6 +6,8 @@ const S = {
   serfor: 'https://www.congreso.gob.pe/Docs/comisiones2023/PueblosAndinos/files/sesiones/extraordinarias/01_se/expo_serfor_1ra_se_cpaaae_01_09_2023.pdf',
   minedu: 'https://minedu.gob.pe/educacion-ambiental/pdf/2024/cartilla-forestal-docente.pdf',
   igp: 'https://repositorio.igp.gob.pe/bitstreams/75b5fa5f-ae0c-4aff-9e46-c9293ddd1e91/download',
+  minam: 'https://andina.pe/agencia/noticia-minam-98-incendios-forestales-es-causado-por-accion-humana-946688.aspx',
+  luna: 'https://research-portal.uea.ac.uk/en/publications/burning-perceptions-that-integrate-wellbeing-and-ecosystem-servic/',
   buho: 'https://elbuho.pe/?p=388941',
   andina: 'https://andina.pe/agencia/noticia-cusco-ancash-puno-ucayali-y-pasco-las-regiones-mas-afectadas-incendios-forestales-1043376.aspx',
   peruano: 'https://elperuano.pe/noticia/306588-gobierno-central-articula-acciones-para-reforzar-la-respuesta-ante-incendios-forestales-en-cusco',
@@ -36,6 +38,14 @@ export default function WhyStrip() {
         <div>
           <h3>{t('why.headlinesH')}</h3>
           <p>{rich(t('why.headlines'), LINKS)}</p>
+        </div>
+        <div>
+          <h3>{t('why.harmH')}</h3>
+          <p>{rich(t('why.harm'), LINKS)}</p>
+        </div>
+        <div>
+          <h3>{t('why.existingH')}</h3>
+          <p>{rich(t('why.existing'), LINKS)}</p>
         </div>
         <div>
           <h3>{t('why.differentH')}</h3>
