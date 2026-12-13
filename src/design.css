@@ -680,3 +680,25 @@ h2, h3 { line-height: 1.15; }
 .status.window, .window-chip { color: var(--window-ink); background: var(--window-bg); }
 @media (prefers-reduced-motion: reduce) { .phys-scene .phys-gust { animation: none !important; } }
 .live-dot.live-dot--amber { background: #b26a00; animation: none; }
+
+/* Stage 2: "After the headlines" — bars grow in on scroll */
+.weeks-kicker { font: 700 clamp(1.5rem, 4.6vw, 2.4rem)/1.08 var(--font-display); letter-spacing: -.03em; color: var(--ink); margin: 4px 0 8px; max-width: 22ch; }
+.weeks-chart rect { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform .7s var(--spring); transition-delay: calc(var(--i, 0) * 45ms); }
+.weeks-chart.wk-in rect { transform: scaleY(1); }
+@media (prefers-reduced-motion: reduce) { .weeks-chart rect { transform: none !important; transition: none !important; } }
+
+/* Stage 3: /estado as a dark telemetry console */
+.status-page { --surface: #15171B; }
+body:has(.status-page) { background: #0B0C0E; color: #E8E9EC; }
+.status-page { background-color: #0B0C0E; background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 24px 24px; color: #E8E9EC; min-height: 100vh; }
+.status-page h1, .status-page h2, .status-page .status-caption, .status-page .explain-home { color: #F4F3EE; }
+.status-page .meta, .status-page .status-last { color: #B5B8BF; }
+.status-page .explain-disclaimer { color: #121316; }
+.status-page .status-list > li { background: #15171B; border-color: rgba(255,255,255,.12); color: #E8E9EC; }
+.status-page .status-list > li .status-state { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .06em; font-size: .82rem; }
+.status-page .status-green .status-dot { background: var(--live); box-shadow: 0 0 10px rgba(0,200,83,.7); }
+.status-page .status-amber .status-dot { background: #FFB020; box-shadow: 0 0 10px rgba(255,176,32,.6); }
+.status-page .status-red .status-dot { background: #FF3B1D; box-shadow: 0 0 10px rgba(255,59,29,.6); }
+.status-page .btn-ghost { background: transparent; color: #F4F3EE; border-color: rgba(255,255,255,.3); }
+.status-page a { color: #9FD8FF; }
+.status-page table, .status-page .status-steps { color: #E8E9EC; }

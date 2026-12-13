@@ -87,6 +87,7 @@ export default {
     src: { ffwi: 'Fosberg 1978', angstrom: 'Ångström 1949', vpd: 'Clarke et al. 2022', gust: 'WMO Beaufort' },
   },
   weeks: {
+    kicker: 'Fires come back every year; the news does not.',
     title: 'After the headlines: hotspots per week, Sep–Dec 2026',
     sub: 'NASA FIRMS VIIRS detections in the replay area, per week (Lima time), with weekly rain at Calca below. <b>One season only.</b>',
     desc: 'Bar chart. Detections peak at {peak} in the week of {week}, during the driest weeks, and fall sharply after the rains return from the week of {rains}.',

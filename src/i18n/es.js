@@ -86,6 +86,7 @@ export default {
     src: { ffwi: 'Fosberg 1978', angstrom: 'Ångström 1949', vpd: 'Clarke et al. 2022', gust: 'Beaufort (OMM)' },
   },
   weeks: {
+    kicker: 'Los incendios vuelven cada año; la noticia no.',
     title: 'Después de los titulares: puntos de calor por semana, sep–dic 2026',
     sub: 'Detecciones VIIRS de NASA FIRMS en el área del replay, por semana (hora de Lima), con la lluvia semanal en Calca debajo. <b>Una sola temporada.</b>',
     desc: 'Gráfico de barras. Las detecciones llegan a {peak} en la semana del {week}, en las semanas más secas, y caen mucho cuando vuelven las lluvias desde la semana del {rains}.',

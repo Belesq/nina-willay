@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import data from '../data/season_weeks.json';
 import { rich, useLang } from '../i18n/index.jsx';
 import Badge from './Badge.jsx';
@@ -29,17 +29,28 @@ export default function SeasonWeeksChart() {
   const monthTicks = [{ i: 0, label: data.period.start }];
   weeks.forEach((w, i) => { if (i > 0 && w.week.slice(5, 7) !== weeks[i - 1].week.slice(5, 7) && i - monthTicks[monthTicks.length - 1].i >= 2) monthTicks.push({ i, label: w.week }); });
   const bar = (i, y, base, cls, label) => (
-    <rect key={`${cls}-${i}`} className={cls} x={x(i)} y={Math.min(y, base - 1)} width={bw} height={Math.max(1, base - y)} rx="2"
+    <rect key={`${cls}-${i}`} className={cls} style={{ '--i': i }} x={x(i)} y={Math.min(y, base - 1)} width={bw} height={Math.max(1, base - y)} rx="2"
       onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)} tabIndex={-1}>
       <title>{label}</title>
     </rect>
   );
+  // Scrollytelling: the bars grow in, week by week, when the chart enters the viewport (CSS; off with reduced motion).
+  const chartRef = useRef(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = chartRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') { setSeen(true); return undefined; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const tip = (w) => t('weeks.tip', { week: fmt(w.week), n: w.hotspots, mm: w.rainCalcaMm });
   return (
     <section className="panel col-12" aria-labelledby="weeks-h">
       <h2 id="weeks-h">{t('weeks.title')} <Badge type="replay" /></h2>
+      <p className="weeks-kicker">{t('weeks.kicker')}</p>
       <p className="sub">{rich(t('weeks.sub'))}</p>
-      <div className="weeks-chart">
+      <div ref={chartRef} className={`weeks-chart${seen ? ' wk-in' : ''}`}>
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="weeks-h weeks-desc">
           <desc id="weeks-desc">{t('weeks.desc', { peak: weeks[peak].hotspots, week: fmt(weeks[peak].week), rains: fmt(RAINS_FROM) })}</desc>
           <text className="wk-axis-title" x={L} y={16}>{t('weeks.hotspots')}</text>
