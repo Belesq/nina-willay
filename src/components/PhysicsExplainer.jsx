@@ -57,11 +57,11 @@ export default function PhysicsExplainer({ summary, simple = false, initialHour 
   const startHour = initialHour != null && available.includes(initialHour) ? initialHour : available.includes(14) ? 14 : available.at(-1);
   const [hour, setHour] = useState(startHour);
   const [step, setStep] = useState(1);
-  const [auto, setAuto] = useState(false);
+  const [auto, setAuto] = useState(() => !reduce); // auto-play once on open (never under reduced motion)
   const [tick, setTick] = useState(null);
   const [bubble, setBubble] = useState(null);
-  const [compare, setCompare] = useState(false);
-  useEffect(() => { setHour(startHour); setStep(1); setCompare(false); }, [summary.community.id, date]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [compare, setCompare] = useState(() => Boolean(reduce)); // reduced motion: show the comparison straight away
+  useEffect(() => { setHour(startHour); setStep(1); setCompare(Boolean(reduce)); setAuto(!reduce); }, [summary.community.id, date]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [slope, setSlope] = useState({ status: 'loading' });
   useEffect(() => {
@@ -82,8 +82,8 @@ export default function PhysicsExplainer({ summary, simple = false, initialHour 
   useEffect(() => {
     clearTimeout(timer.current);
     if (!auto || reduce) return undefined;
-    if (step < STEPS) timer.current = setTimeout(() => setStep((s) => s + 1), 2600);
-    else setAuto(false);
+    if (step < STEPS) timer.current = setTimeout(() => setStep((s) => s + 1), 3200);
+    else timer.current = setTimeout(() => { setAuto(false); setCompare(true); }, 4000); // end: 06:00 vs 14:00
     return () => clearTimeout(timer.current);
   }, [auto, step, reduce]);
   useEffect(() => {
@@ -113,6 +113,7 @@ export default function PhysicsExplainer({ summary, simple = false, initialHour 
         <input type="range" min="6" max="18" step="1" value={hour} onChange={(e) => { const v = Number(e.target.value); if (available.includes(v)) setHour(v); }} aria-valuetext={hh(hour)} />
       </label>
 
+      <p className="phys-big" aria-live="polite">{t(`phys.big${step}`)}</p>
       <div
         className="phys-scene"
         role="img"
@@ -140,6 +141,7 @@ export default function PhysicsExplainer({ summary, simple = false, initialHour 
       {cmp && (
         <div className="phys-compare">
           <div role="img" aria-label={t('phys.compareAlt', { a: cmp.a.burned, b: cmp.b.burned, total: cmp.total })} dangerouslySetInnerHTML={{ __html: compareSvg(cmp, { lang, community: summary.community.name, date }) }} />
+          <p className="phys-big">{t('phys.bigCompare')}</p>
           <p><strong>{countsLine(cmp, lang)}</strong></p>
           <p className="meta">{t('phys.compareText')}</p>
         </div>
