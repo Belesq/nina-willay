@@ -75,7 +75,7 @@ describe('report formatting', () => {
     const webP = probabilityFor(COMMUNITIES.find((c) => c.id === 'calca'), { ...w, history: w.hours }, s.date);
     expect(s.probability.p).toBeCloseTo(webP.p, 12);
     expect(formatReport(s, 'es')).toContain(`fuego a ≤10 km hoy: ${pct(webP.p)} %`);
-    expect(formatReport(s, 'en')).toContain('not whether a fire escapes');
+    expect(formatReport(s, 'en')).toContain('mostly burning activity, not escaped fires');
     for (const lang of ['es', 'en']) {
       const text = formatReport(s, lang);
       expect(text).toContain(`VPD: ${web.vpd.value} kPa`);
