@@ -178,6 +178,14 @@ export default {
     jury: 'Jurado y técnicos',
     about: 'Acerca de',
   },
+  demo: {
+    label: 'Recorrido para el video',
+    next: 'Siguiente ▶',
+    end: 'Terminar',
+    exit: 'Salir del recorrido',
+    seasonNote: 'Día real de temporada de fuego ({date}): datos de archivo, no de hoy.',
+    s: { headlines: 'Los titulares cada temporada', explain: 'Por qué la tarde es peligrosa (temporada real)', today: 'El aviso de hoy', willaq: 'Willaq EN VIVO', yesterday: '¿Acertamos ayer?', map: 'Mapa: satélite en vivo y toque un campo' },
+  },
   gloss: {
     ffwi: { term: 'FFWI', def: 'Índice de Fosberg: junta viento, humedad y temperatura en un número; más alto, más fácil que el fuego se propague.' },
     angstrom: { term: 'Ångström', def: 'Índice sueco de peligro de fuego que usa humedad y temperatura; un valor bajo indica aire seco y caliente.' },

@@ -179,6 +179,14 @@ export default {
     jury: 'Judges and specialists',
     about: 'About',
   },
+  demo: {
+    label: 'Video walkthrough',
+    next: 'Next ▶',
+    end: 'Finish',
+    exit: 'Leave the walkthrough',
+    seasonNote: 'A real fire-season day ({date}): archive data, not today.',
+    s: { headlines: 'The headlines every season', explain: 'Why the afternoon is dangerous (real season)', today: 'Today’s alert', willaq: 'Willaq LIVE', yesterday: 'Did we get yesterday right?', map: 'Map: live satellite and tap a field' },
+  },
   gloss: {
     ffwi: { term: 'FFWI', def: 'Fosberg index: combines wind, humidity and temperature into one number; higher means fire spreads more easily.' },
     angstrom: { term: 'Ångström', def: 'A Swedish fire-danger index from humidity and temperature; a low value means hot, dry air.' },

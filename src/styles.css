@@ -646,3 +646,10 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .glossary-btn span { font-weight: 800; color: #9c3a1f; }
 .glossary-def { background: #fffbe8; border-left: 4px solid #d9b84a; padding: 6px 10px; margin: 6px 0 0; }
 .phys-download { min-height: 44px; margin: 8px 0; }
+
+/* /demo walkthrough */
+.demo-bar { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 3000; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: #1d1712; color: #fff; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.3); }
+.demo-step { font-weight: 700; }
+.demo-actions { display: flex; gap: 8px; }
+.demo-bar .btn-ghost { color: #fff; border-color: #fff; min-height: 44px; }
+.demo-next { min-height: 48px; font-size: 1.15rem; padding: 0 22px; }
