@@ -26,6 +26,7 @@ export default function StatusPage() {
       </header>
       <h1 className="status-h1">{t('status.title')}</h1>
       <p className="status-caption"><strong>{t('status.caption')}</strong></p>
+      <p className="explain-disclaimer">{t('simple.disclaimer')}</p>
       {s.status === 'loading' && <p role="status">{t('status.loading')}</p>}
       {s.status === 'error' && <p className="error" role="alert">{t('status.error')}</p>}
       {s.status === 'ok' && (
