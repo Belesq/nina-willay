@@ -30,7 +30,7 @@ This file mirrors the in-app "What Nina Willay cannot do yet" page (`src/compone
 
 - **Quechua audio is not recorded yet.** The phone simulator plays a Spanish synthetic voice or silence instead (labelled TEMP AUDIO). Only recordings by native speakers will count. Machine translation is not presented as reliable.
 - **The project name** ("nina" for fire, "willay" for to tell or warn) is still to be confirmed by a native speaker.
-- Radio scripts are in Spanish and English.
+- **The interface, radio script, SMS and A5 card are in English and Spanish.** The Spanish text was written with AI help and has not been reviewed with community leaders yet.
 
 ## Simulations and extras
 
@@ -49,4 +49,5 @@ This file mirrors the in-app "What Nina Willay cannot do yet" page (`src/compone
 ## Privacy
 
 - **No real names of people who declare burns and no phone numbers** are shown or stored.
+- **"Use my location" is optional** and never asked on load. The position is rounded to ~1 km, sent only to Open-Meteo for the weather, and never saved; the log only says inside or outside the pilot area.
 - **SMS or calls would need prior consent**, and reports can be corrected or removed. More in `docs/PRIVACY.md`.

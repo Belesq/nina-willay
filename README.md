@@ -31,24 +31,33 @@ Full audit with search terms, what we found and what would prove us wrong: [`doc
 
 ## 5. Why 24 hours was enough (what works)
 
-Only what was built in the 24 hours is judged, so here is what the app does. *Team: tick what works at the 09:00 freeze and delete the rest.*
+Only what was built in the 24 hours is judged, so here is what the app does. ✅ means we checked it on the public URL on 12 Dec 2026; anything not listed here is not claimed.
 
 | Feature | Works on the public URL |
 |---|---|
-| Hourly weather from Open-Meteo with source and time | ☐ |
-| Experimental hourly risk indicator with reasons and missing-data list | ☐ |
-| "Lower relative risk" hours, or "Postpone burning today" | ☐ |
-| "Run today's cycle" button showing the pipeline live (Forecaster, Verifier, Critic, Communicator) | ☐ |
-| Explanation card (status, variables, why, source and time, uncertainty, advice) | ☐ |
-| Radio script (ES/EN) and SMS text | ☐ |
-| Audit log (localStorage, labelled demo) | ☐ |
-| Burn declaration on the map | ☐ |
-| NASA FIRMS historical replay cross-checked against declarations | ☐ |
-| Bayesian view with editable assumptions | ☐ |
-| Willaq messenger (assign, confirm, escalate) | ☐ |
-| Phone simulator (SMS and voice call with transcript) | ☐ |
-| Printable A5 card | ☐ |
-| "What Nina Willay cannot do yet" page, privacy note, REAL/DEMO badges | ☐ |
+| Four tabs: Today, Communicate, Map & verify, About | ✅ |
+| Full English / Spanish interface switch (Spanish written with AI help, not yet reviewed by community leaders) | ✅ |
+| Hourly weather from Open-Meteo with source and time | ✅ |
+| Experimental hourly risk indicator with reasons and missing-data list | ✅ |
+| "Lower relative risk" hours, or "Postpone burning today" | ✅ |
+| "Run today's cycle" button showing the pipeline live (Forecaster, Verifier, Critic, Communicator) | ✅ |
+| The cycle runs by itself once per Cusco day when the app is opened (not a scheduled server job) | ✅ |
+| Explanation card (status, variables, why, source and time, uncertainty, advice) | ✅ |
+| Radio script (EN/ES) and SMS text | ✅ |
+| Phone simulator (SMS and voice call with transcript; TEMP audio, real calls not sent) | ✅ |
+| Willaq messenger (assign, confirm, escalate), demo people | ✅ |
+| Printable A5 card (SVG download) | ✅ |
+| Audit log (localStorage, labelled demo) | ✅ |
+| Burn declaration on the map | ✅ |
+| NASA FIRMS historical replay cross-checked against declarations, with confidence levels | ✅ |
+| Bayesian view with editable assumptions | ✅ |
+| Community observations that adjust the indicator | ✅ |
+| Protected-area layer (Machupicchu Historic Sanctuary) with proximity warning | ✅ |
+| Illustrative fire-spread simulation | ✅ |
+| Optional "Use my location" (rounded to ~1 km, never stored) | ✅ |
+| Installable app; offline it shows the last saved alert, labelled as not live | ✅ |
+| "What Nina Willay cannot do yet" page, privacy note, REAL/DEMO badges | ✅ |
+| Exploratory backtest against the FIRMS replay (not a validation; see below) | ✅ |
 
 Rough but working beats polished but fake: every screen is labelled **REAL DATA**, **HISTORICAL REPLAY**, **DEMO PEOPLE / DEMO DATA**, **TEMP AUDIO**, **EXPERIMENTAL** or **ILLUSTRATIVE SIMULATION**.
 
@@ -128,11 +137,8 @@ Non-English sources are Spanish; the summaries are our own English paraphrases.
 
 ## 11. AI tools used
 
-- **Codex** (Person 1) for the forecasting and risk engine and its tests.
-- **Claude Code** (Person 2) for the interface and integration.
-- **Codex** (Person 3) for data preparation (FIRMS replay, communities, demo declarations).
-- **Claude (chat)** (Person 4) for research, documentation, the video script and review of the project as a judge would.
-- **An AI image generator** made the decorative Sacred Valley illustration on the About tab. It is labelled in the app as AI-generated and not a photo of a real place; it carries no data. *(Team: name the tool.)*
-- **StarChart** was used to explain physics and for training only. It is not integrated in the app, and the team gives feedback to StarChart separately.
-
-*(Team: confirm this list matches what each person actually used before submitting.)*
+- **Codex:** the forecasting and risk engine and its tests, the data scripts (FIRMS replay, communities, demo declarations) and the exploratory backtest.
+- **Claude Code:** the interface and its integration (tabs, English/Spanish interface, offline mode, deployment).
+- **Claude (chat):** research, documentation, the video script and review of the project as a judge would see it.
+- **ChatGPT image generation (DALL·E):** the decorative Sacred Valley illustration on the About tab. It is labelled in the app as AI-generated and not a photo of a real place; it carries no data.
+- **StarChart:** used to explain physics and for training only. It is not integrated in the app, and the team gives feedback to StarChart separately.

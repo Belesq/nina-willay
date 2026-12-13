@@ -1,6 +1,6 @@
 # Privacy note
 
-Nina Willay is a hackathon prototype. This note says what the app does with data today, and the rules we would keep in any real version. Items marked **[confirm]** should be checked against the deployed app before submitting.
+Nina Willay is a hackathon prototype. This note says what the app does with data today, and the rules we would keep in any real version.
 
 ## What the app stores today
 
@@ -15,7 +15,7 @@ Nina Willay is a hackathon prototype. This note says what the app does with data
 - **Weather requests go to Open-Meteo** with the coordinates of the selected demo community or, only if you chose "Use my location", your position rounded to about 1 km. As with any web request, Open-Meteo can see the visitor's IP address. Open-Meteo states that its API has no tracking or cookies.
 - **Fire hotspots** come from a file in our repository (a historical replay of NASA FIRMS data), not from a live request.
 - **Hosting:** the site is served by Vercel, which may keep standard request logs. We added no analytics or tracking scripts.
-- **SMS and voice are simulated.** The web app does not send messages or place calls. [confirm] Any real Twilio message in the video was sent once, from a local script, to the team's own phone, and no secrets are in the repository.
+- **SMS and voice are simulated.** The web app does not send messages or place calls. If the demo video shows a real Twilio message or call, it was sent once, from a local script, to the team's own phone, and no secrets are in the repository.
 
 ## Rules we keep
 
@@ -24,7 +24,7 @@ Nina Willay is a hackathon prototype. This note says what the app does with data
 3. **Consent first.** Any real SMS or voice contact needs the person's consent, and they can withdraw it.
 4. **Reports can be corrected.** A declaration or report can be edited or withdrawn by whoever made it.
 5. **Information confidence, not blame.** A hotspot or report is information with a confidence level. It is never used to accuse a person or a community.
-6. **Community audio** [confirm] (if any is used) is included only with the speaker's informed consent, and can be removed on request.
+6. **Community audio:** none is in the app yet (the team is still arranging recordings). If added, it will be included only with the speaker's informed consent, and can be removed on request.
 7. **Collective land.** Communal territories belong to their communities. Any real deployment should be agreed with community authorities, not imposed.
 
 ## A legal risk we want to be upfront about
