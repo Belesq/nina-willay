@@ -23,6 +23,12 @@ describe('live FIRMS proxy: the key never leaves the server', () => {
     expect(out.headers['Cache-Control']).toContain(`s-maxage=${CACHE_S}`);
   });
 
+  it('trims whitespace around the key before using it', async () => {
+    const urls = [];
+    await firmsHandler({ method: 'GET' }, { key: `  ${KEY}\n`, fetchImpl: async (u) => { urls.push(u); return ok()(); }, now: () => 0 });
+    expect(urls.every((u) => u.includes(`/${KEY}/`))).toBe(true);
+  });
+
   it('does not echo the key when NASA rejects it or the network fails', async () => {
     const rejected = async () => ({ ok: false, status: 401, text: async () => `Invalid MAP_KEY ${KEY}` });
     const echoed = async () => ({ ok: true, status: 200, text: async () => `Invalid MAP_KEY: ${KEY}` });
