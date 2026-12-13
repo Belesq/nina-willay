@@ -10,3 +10,6 @@ dist
 
 .vercel
 .env*
+
+# Raw API downloads for the v0.3 training set (re-creatable with scripts/build_training_set.mjs)
+data/raw/

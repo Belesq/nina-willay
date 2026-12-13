@@ -1,0 +1,97 @@
+{
+  "version": "v0.3",
+  "note": "Pre-registered in docs/VALIDATION.md. Target: at least one VIIRS detection within 10 km of the community point on that Lima day (mostly burning activity, not escaped fires). Experimental.",
+  "features": [
+    "ffwi_pm",
+    "rh_min",
+    "gust_max",
+    "dry_days",
+    "vpd_pm"
+  ],
+  "lambda": 1,
+  "mean": [
+    14.4141,
+    34.0682,
+    36.4451,
+    8.3995,
+    1.644
+  ],
+  "sd": [
+    5.3954,
+    11.0371,
+    7.4375,
+    14.4237,
+    0.4632
+  ],
+  "intercept": -2.9536,
+  "coef": [
+    0.2586,
+    -1.1261,
+    0.0722,
+    -0.2083,
+    -0.5022
+  ],
+  "iterations": 7,
+  "trainPeriod": "1 Aug – 12 Dec, 2023–2025",
+  "testPeriod": "1 Sep – 12 Dec 2026",
+  "trainBaseRate": 0.0697,
+  "trainBaseRateByCommunity": {
+    "calca": 0.0274,
+    "pisac": 0.0224,
+    "urubamba": 0.0995,
+    "ollantaytambo": 0.0423,
+    "chinchero": 0.1567
+  },
+  "test": {
+    "trainCommunityDays": 2010,
+    "testCommunityDays": 515,
+    "excludedMissingFeature": 0,
+    "trainBaseRate": 0.0697,
+    "testBaseRate": 0.0932,
+    "auc": 0.7968,
+    "aucCI": [
+      0.7348,
+      0.8497
+    ],
+    "brier": 0.077,
+    "brierCI": [
+      0.0547,
+      0.1007
+    ],
+    "brierClimatology": 0.0851,
+    "brierSkill": 0.0947,
+    "brierSkillCI": [
+      0.0373,
+      0.143
+    ],
+    "reliability": [
+      {
+        "n": 103,
+        "meanPredicted": 0.0198,
+        "observed": 0
+      },
+      {
+        "n": 103,
+        "meanPredicted": 0.0357,
+        "observed": 0.0485
+      },
+      {
+        "n": 103,
+        "meanPredicted": 0.0541,
+        "observed": 0.0291
+      },
+      {
+        "n": 103,
+        "meanPredicted": 0.0875,
+        "observed": 0.1262
+      },
+      {
+        "n": 103,
+        "meanPredicted": 0.2086,
+        "observed": 0.2621
+      }
+    ],
+    "meanPredictedTest": 0.0812
+  },
+  "showInApp": true
+}
