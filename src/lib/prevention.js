@@ -170,9 +170,16 @@ export const voiceFragments = (summary) => quechuaFragments(summary);
 export function whyFacts(summary) {
   const p = summary?.peak;
   if (!p || !Number.isFinite(p.hour)) return null;
-  const h = (summary.hours ?? []).find((x) => limaHour(x.time) === p.hour);
-  const gust = Number.isFinite(h?.gust) ? h.gust : p.wind;
-  return { hour: p.hour, gust: Number.isFinite(gust) ? Math.round(gust) : null, rh: Number.isFinite(p.rh) ? Math.round(p.rh) : null };
+  // The reason must explain the hours we ask people to avoid: take the most dangerous of those hours
+  // (highest indicator score); if every hour is to be avoided, or none is listed, the day's peak.
+  const avoid = new Set(avoidAllDay(summary) ? [] : avoidRanges(summary).flatMap((r) => Array.from({ length: r.end - r.start }, (_, i) => r.start + i)));
+  const inAvoid = (summary.hours ?? []).filter((x) => avoid.has(limaHour(x.time)) && Number.isFinite(x.risk?.score));
+  const best = inAvoid.reduce((m, x) => (!m || x.risk.score > m.risk.score ? x : m), null);
+  const hour = best ? limaHour(best.time) : p.hour;
+  const h = best ?? (summary.hours ?? []).find((x) => limaHour(x.time) === p.hour);
+  const gust = Number.isFinite(h?.gust) ? h.gust : h?.wind ?? p.wind;
+  const rh = Number.isFinite(h?.rh) ? h.rh : p.rh;
+  return { hour, gust: Number.isFinite(gust) ? Math.round(gust) : null, rh: Number.isFinite(rh) ? Math.round(rh) : null };
 }
 
 export function whyLine(summary, lang = 'es') {
@@ -183,8 +190,8 @@ export function whyLine(summary, lang = 'es') {
     : [f.gust != null && `gusts of ${f.gust} km/h`, f.rh != null && `air humidity of ${f.rh}%`];
   const what = parts.filter(Boolean).join(lang === 'es' ? ' y ' : ' and ');
   return lang === 'es'
-    ? `Por qué: el mayor peligro es a las ${pad(f.hour)}, con ${what}; el fuego se escapa más fácil.`
-    : `Why: the danger peaks at ${pad(f.hour)}, with ${what}; fire escapes more easily.`;
+    ? `Por qué: a las ${pad(f.hour)} habrá ${what}; con eso el fuego se escapa más fácil.`
+    : `Why: at ${pad(f.hour)} there will be ${what}; that makes fire escape more easily.`;
 }
 
 const hh = (h) => String(h).padStart(2, '0');
@@ -197,7 +204,7 @@ export function smsShort(summary) {
   const name = summary.community.name;
   const when = avoidWords(summary);
   const head = when ? `Nina Willay ${name}: evite usar fuego de ${when} h.` : `Nina Willay ${name}: hoy evite todo uso de fuego.`;
-  const why = f ? ` Peligro mayor ${hh(f.hour)} h${f.gust != null ? `, rafagas ${f.gust} km/h` : ''}${f.rh != null ? `, humedad ${f.rh}%` : ''}.` : '';
+  const why = f ? ` A las ${hh(f.hour)} h${f.gust != null ? `, rafagas ${f.gust} km/h` : ''}${f.rh != null ? `, humedad ${f.rh}%` : ''}.` : '';
   let text = `${head}${why} No es permiso para quemar. Experimental.`;
   if (text.length > 160) text = `${head} No es permiso para quemar. Experimental.`;
   return text;

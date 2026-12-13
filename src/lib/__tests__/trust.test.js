@@ -65,3 +65,23 @@ describe('why line is in the radio script too', () => {
     expect(radioScript(s, 'es')).toContain(whyLine(s, 'es'));
   });
 });
+
+describe('the why line explains the hours to avoid', () => {
+  it('its hour is one of the avoid hours whenever there are any', async () => {
+    const { whyFacts, avoidRanges, avoidAllDay } = await import('../prevention.js');
+    const NOW = Date.parse('2026-12-13T10:00:00Z');
+    for (const windyAt of [10, 14, 17]) {
+      const hours = Array.from({ length: 24 * 16 }, (_, i) => {
+        const time = new Date(NOW - 14 * 86400000 + i * 3600000).toISOString();
+        const h = (new Date(time).getUTCHours() + 19) % 24;
+        return { time, temp: 18, rh: 45, wind: h === windyAt ? 30 : 5, gust: h === windyAt ? 50 : 8, precip: 0 };
+      });
+      const s = dailySummary(COMMUNITIES[0], { hours }, 0, NOW);
+      const f = whyFacts(s);
+      if (!avoidAllDay(s) && avoidRanges(s).length) {
+        const avoid = avoidRanges(s).flatMap((r) => Array.from({ length: r.end - r.start }, (_, i) => r.start + i));
+        expect(avoid).toContain(f.hour);
+      }
+    }
+  });
+});
