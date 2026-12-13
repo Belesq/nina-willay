@@ -76,6 +76,8 @@ Only what was built in the 24 hours is judged, so here is what the app does. ✅
 | "A similar day" from the 2023–2026 seasons (historical context) and "What the community sees" (anonymous Willaq signs from Telegram) | ✅ |
 | "Who uses what?" strip, **Simple mode** (/simple: big text, one action, audio button, pictograms) and an illustrative physics explainer with today's real data | ✅ |
 | "Why is the afternoon dangerous?" explainer (/explica?c=calca&h=14): valley cross-section in 5 steps with today's real hourly gust, humidity and Fosberg grass moisture, hour slider, tap-to-explain, and a seeded ILLUSTRATIVE fire automaton (McArthur slope rule) comparing 06:00 vs 14:00; also in the fire-season replay. Telegram gets the same comparison as a PNG (server-side SVG → PNG with bundled DejaVu fonts) with a "▶ Ver por qué" button; SMS and voice add the why | ✅ |
+| Gust range from five weather models ("ráfagas X–Y km/h" in web, Telegram, SMS and voice) and a precautionary rule (any model ≥ 39 km/h → not a lowest-spread hour); the v1 "did we get yesterday right?" rule re-run for best_match vs multi-model max, both reported [S34] | ✅ |
+| One real station: Cusco airport METAR (`/api/station`, 30 min cache) compared with yesterday's airport forecast, labelled "not the valley" [S33]; anonymous Willaq "strong wind" count next to the gust forecast | ✅ |
 
 Rough but working beats polished but fake: every screen is labelled **REAL DATA**, **HISTORICAL REPLAY**, **DEMO PEOPLE / DEMO DATA**, **TEMP AUDIO**, **EXPERIMENTAL** or **ILLUSTRATIVE SIMULATION**.
 

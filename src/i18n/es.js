@@ -178,6 +178,9 @@ export default {
     about: 'Acerca de',
   },
   trust: {
+    windSigns: 'Willaq que hoy respondieron «viento fuerte»: {n} (anónimo). No cambia el pronóstico; servirá para calibrarlo localmente.',
+    stationBadge: 'Estación real',
+    stationError: 'No se pudo leer la estación del aeropuerto de Cusco ahora.',
     title: '¿Por qué y qué tan confiable?',
     yesterday: '¿Acertamos ayer?',
     verified: 'Verificado',

@@ -167,6 +167,11 @@ export const voiceFragments = (summary) => quechuaFragments(summary);
  * The plain-words "why" behind today's message: the hour of peak danger, the gust and the humidity then.
  * Same numbers everywhere (web, Telegram, SMS, voice). Returns null if the peak is unknown.
  */
+/** "12–22" when the weather models disagree, otherwise the single best-estimate gust. */
+export function gustTxt(f, dash = '–') {
+  return f.gustLo != null && f.gustHi != null && f.gustHi > f.gustLo ? `${f.gustLo}${dash}${f.gustHi}` : String(f.gust);
+}
+
 export function whyFacts(summary) {
   const p = summary?.peak;
   if (!p || !Number.isFinite(p.hour)) return null;
@@ -179,15 +184,17 @@ export function whyFacts(summary) {
   const h = best ?? (summary.hours ?? []).find((x) => limaHour(x.time) === p.hour);
   const gust = Number.isFinite(h?.gust) ? h.gust : h?.wind ?? p.wind;
   const rh = Number.isFinite(h?.rh) ? h.rh : p.rh;
-  return { hour, gust: Number.isFinite(gust) ? Math.round(gust) : null, rh: Number.isFinite(rh) ? Math.round(rh) : null };
+  const lo = Number.isFinite(h?.gustMin) ? Math.round(h.gustMin) : null;
+  const hi = Number.isFinite(h?.gustMax) ? Math.round(h.gustMax) : null;
+  return { hour, gust: Number.isFinite(gust) ? Math.round(gust) : null, gustLo: lo, gustHi: hi, rh: Number.isFinite(rh) ? Math.round(rh) : null };
 }
 
 export function whyLine(summary, lang = 'es') {
   const f = whyFacts(summary);
   if (!f) return lang === 'es' ? 'Por qué: sin datos suficientes de clima.' : 'Why: not enough weather data.';
   const parts = lang === 'es'
-    ? [f.gust != null && `ráfagas de ${f.gust} km/h`, f.rh != null && `humedad del aire de ${f.rh} %`]
-    : [f.gust != null && `gusts of ${f.gust} km/h`, f.rh != null && `air humidity of ${f.rh}%`];
+    ? [f.gust != null && `ráfagas de ${gustTxt(f, '–')} km/h`, f.rh != null && `humedad del aire de ${f.rh} %`]
+    : [f.gust != null && `gusts of ${gustTxt(f, '–')} km/h`, f.rh != null && `air humidity of ${f.rh}%`];
   const what = parts.filter(Boolean).join(lang === 'es' ? ' y ' : ' and ');
   return lang === 'es'
     ? `Por qué: a las ${pad(f.hour)} habrá ${what}; con eso el fuego se escapa más fácil.`
@@ -206,7 +213,7 @@ export function smsShort(summary) {
   const name = summary.community.name;
   const when = avoidWords(summary);
   const head = when ? `Nina Willay ${name}: evite usar fuego de ${when} h.` : `Nina Willay ${name}: hoy evite todo uso de fuego.`;
-  const why = f ? ` A las ${hh(f.hour)} h${f.gust != null ? `, rafagas ${f.gust} km/h` : ''}${f.rh != null ? `, humedad ${f.rh}%` : ''}.` : '';
+  const why = f ? ` A las ${hh(f.hour)} h${f.gust != null ? `, rafagas ${gustTxt(f, '-')} km/h` : ''}${f.rh != null ? `, humedad ${f.rh}%` : ''}.` : '';
   const link = ` ${EXPLAIN_HOST}/explica?c=${summary.community.id}`;
   // One GSM-7 segment: drop the least important parts first, never the hours, the link or 'not a permit'.
   const short = head.replace(/^Nina Willay /, '');
@@ -226,7 +233,7 @@ export function voiceSpanish(summary) {
   return [
     `Aviso de Nina Willay para ${name}.`,
     when ? `Hoy evite usar fuego de ${when} horas.` : 'Hoy evite todo uso de fuego.',
-    f ? `Por qué: a las ${f.hour} horas${f.gust != null ? ` habrá ráfagas de ${f.gust} kilómetros por hora` : ''}${f.rh != null ? ` y humedad de ${f.rh} por ciento` : ''}.` : '',
+    f ? `Por qué: a las ${f.hour} horas${f.gust != null ? ` habrá ráfagas de ${f.gustLo != null && f.gustHi > f.gustLo ? `entre ${f.gustLo} y ${f.gustHi}` : f.gust} kilómetros por hora` : ''}${f.rh != null ? ` y humedad de ${f.rh} por ciento` : ''}.` : '',
     WHY_AFTERNOON_ES,
     'Esto no es un permiso para quemar. Es un indicador experimental.',
   ].filter(Boolean).join(' ');

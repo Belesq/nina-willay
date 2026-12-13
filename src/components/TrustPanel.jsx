@@ -1,3 +1,4 @@
+import { stationText } from '../lib/station.js';
 import { useEffect, useState } from 'react';
 import Badge from './Badge.jsx';
 import { useLang } from '../i18n/index.jsx';
@@ -8,6 +9,19 @@ import { similarDay, similarText } from '../lib/similar.js';
 import { useLiveLog } from '../lib/liveLog.js';
 
 const SIGNS = ['pasto', 'viento', 'humo'];
+
+function useStation() {
+  const [state, setState] = useState({ status: 'loading' });
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/station')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((data) => alive && setState({ status: data?.ok ? 'ok' : 'error', data }))
+      .catch(() => alive && setState({ status: 'error' }));
+    return () => { alive = false; };
+  }, []);
+  return state;
+}
 
 export function useYesterday(cid) {
   const [state, setState] = useState({ status: 'loading' });
@@ -48,10 +62,13 @@ export default function TrustPanel({ summary, weather }) {
   const today = log?.rows?.find((r) => r.community === cid && r.date === summary.date);
   const signs = today?.signs;
   const days = y.data?.days ?? [];
+  const station = useStation();
+  const windYes = signs?.viento?.yes ?? 0;
   return (
     <section className="panel col-12 trust-panel" aria-labelledby="trust-h">
       <h2 id="trust-h">{t('trust.title')} <Badge type="experimental" /></h2>
       <p className="trust-why">{whyLine(summary, lang)}</p>
+      <p className="meta trust-wind-signs">{t('trust.windSigns', { n: windYes })}</p>
 
       {known && (
         <div className="trust-block">
@@ -67,6 +84,10 @@ export default function TrustPanel({ summary, weather }) {
                 ))}
               </ol>
               <p className="meta">{t('trust.method')}</p>
+              {station.status === 'ok' && station.data.yesterday && (
+                <p className="trust-station"><Badge type="real">{t('trust.stationBadge')}</Badge> {stationText(station.data.yesterday, lang)}</p>
+              )}
+              {station.status === 'error' && <p className="error" role="alert">{t('trust.stationError')}</p>}
             </>
           )}
         </div>
