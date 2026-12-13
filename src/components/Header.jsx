@@ -42,7 +42,7 @@ function OfflineBanner({ status }) {
 }
 
 // Compact header, the same on every tab: name, data labels, language, tour button and the tab bar.
-export default function Header({ tab, setTab, status }) {
+export default function Header({ tab, setTab, status, simple = false, setSimple }) {
   const { t } = useLang();
   return (
     <>
@@ -62,9 +62,14 @@ export default function Header({ tab, setTab, status }) {
           </div>
           <div className="header-actions">
             <LangSwitch />
-            <Tour setTab={setTab} />
+            {setSimple && (
+              <button type="button" className="btn simple-toggle" aria-pressed={simple} onClick={() => setSimple(!simple)}>
+                {simple ? t('simple.full') : t('simple.toggle')}
+              </button>
+            )}
+            {!simple && <Tour setTab={setTab} />}
           </div>
-          <TabBar tab={tab} onChange={setTab} />
+          {!simple && <TabBar tab={tab} onChange={setTab} />}
         </div>
       </header>
       <OfflineBanner status={status} />

@@ -538,3 +538,57 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .trust-dots li.hit { background: #2e6b3f; }
 .trust-dots li.miss { background: #a3341c; }
 .trust-signs { margin: 4px 0; padding-left: 18px; }
+
+/* Who uses what? */
+.who-uses { max-width: 1180px; margin: 12px auto 0; padding: 10px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.who-uses h2 { font-size: 1rem; margin: 0 0 6px; }
+.who-uses ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.who-uses li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.who-uses strong { min-width: 11ch; }
+.who-items { display: flex; flex-wrap: wrap; gap: 6px; }
+.who-btn { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink, #2a1f17); font: inherit; font-size: .9rem; cursor: pointer; text-decoration: none; }
+.who-btn.who-primary { background: #2a1f17; color: #fffaf0; border-color: #2a1f17; font-weight: 700; }
+@media (max-width: 480px) { .who-arrow { display: none; } .who-uses strong { width: 100%; } }
+
+/* Simple mode */
+.simple-toggle { min-height: 40px; }
+.simple-view { max-width: 720px; margin: 16px auto; padding: 0 16px 24px; font-size: 20px; line-height: 1.45; color: #1d1712; }
+.simple-view h2 { font-size: 1.6rem; margin: 8px 0 12px; }
+.simple-view h3 { font-size: 1.15rem; margin: 0 0 4px; }
+.simple-communities { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.simple-communities button { min-height: 48px; padding: 0 16px; font: inherit; font-size: 20px; border: 2px solid #1d1712; border-radius: 10px; background: #fff; color: #1d1712; cursor: pointer; }
+.simple-communities button[aria-pressed='true'] { background: #1d1712; color: #fff; font-weight: 700; }
+.simple-status { display: flex; align-items: center; gap: 16px; background: #fff; border: 3px solid #b4271b; border-radius: 14px; padding: 14px; }
+.simple-icon { width: 96px; height: 96px; flex: none; }
+.simple-avoid { font-size: 1.5rem; font-weight: 800; margin: 0; }
+.simple-play { margin: 16px 0 4px; min-height: 56px; width: 100%; font: inherit; font-size: 22px; font-weight: 700; color: #fff; background: #1d1712; border: 0; border-radius: 12px; cursor: pointer; }
+.simple-play:disabled { opacity: .7; }
+.simple-note { font-size: 18px; }
+.simple-block { background: #fff; border-radius: 12px; padding: 12px 14px; margin: 12px 0; border: 1px solid #cdbfa9; }
+.simple-block p { margin: 0; }
+.simple-pictos { list-style: none; padding: 0; margin: 16px 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.simple-pictos li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; background: #fff; border: 1px solid #cdbfa9; border-radius: 12px; padding: 10px; font-weight: 700; }
+.simple-pictos svg { width: 56px; height: 56px; }
+.simple-permit { font-size: 1.3rem; font-weight: 800; color: #8f1f14; text-align: center; margin: 16px 0; }
+.simple-disclaimer { font-size: 18px; }
+.simple-error { color: #8f1f14; font-weight: 700; }
+.simple-big { font-size: 1.3rem; }
+
+/* Physics explainer */
+.physics h3 { font-size: 1rem; margin: 12px 0 4px; }
+.phys-slider { display: flex; flex-direction: column; gap: 4px; max-width: 420px; }
+.phys-slider input { width: 100%; min-height: 40px; }
+.phys-scene, .phys-slope { width: 100%; max-width: 560px; height: auto; display: block; border-radius: 8px; }
+.phys-bar { height: 22px; max-width: 420px; background: #eadfcd; border-radius: 11px; overflow: hidden; border: 1px solid #b9a888; }
+.phys-bar span { display: block; height: 100%; background: #c8892a; }
+.phys-gust { animation: phys-blow 1.6s ease-in-out infinite alternate; }
+.phys-flame { animation: phys-flicker .9s ease-in-out infinite alternate; transform-box: fill-box; }
+@keyframes phys-blow { from { transform: translate(30px, 40px); } to { transform: translate(38px, 40px); } }
+@keyframes phys-flicker { from { opacity: .75; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .phys-gust, .phys-flame { animation: none; } }
+.physics-simple { margin-top: 16px; font-size: 18px; }
+
+@media (max-width: 480px) {
+  .simple-toggle { font-size: .72rem; padding-inline: 8px; white-space: nowrap; }
+  .header-actions { flex-wrap: wrap; justify-content: flex-end; }
+}
