@@ -59,6 +59,19 @@ Rough but working beats polished but fake: every screen is labelled **REAL DATA*
 
 A judge's path: pick a community, press **Run today's cycle**, read the explanation card, open the radio script and phone simulator, declare a burn on the map, and check the satellite cross-check and Bayesian view.
 
+### Run it locally
+
+Requires Node.js 22 or newer.
+
+```bash
+npm install
+npm run dev          # app at http://localhost:5173
+npx vitest run       # engine and data tests
+npm run build        # production build in dist/
+```
+
+The web app needs no API keys. Only the scripts in `scripts/` (FIRMS download, Twilio demo) need credentials: copy `.env.example` to `.env` (gitignored) and fill in your own values. `node scripts/backtest.mjs` reproduces the exploratory check without keys. CI runs the tests and the build on every push ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)). License: [MIT](LICENSE).
+
 ## 7. How it works
 
 - **Architecture:** static web app, no backend. Vite + React + react-leaflet, deployed on Vercel from GitHub. Weather is fetched from Open-Meteo in the browser. FIRMS hotspots are a JSON file in the repo (historical replay). Declarations, logs and Willaq events live in localStorage.
