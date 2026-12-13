@@ -138,7 +138,7 @@ describe('phone registration and delivery', () => {
     expect(forged.status).toBe(403);
     const ok = await voiceAckHandler({ method: 'POST', url: path, query: { d }, headers: { 'x-twilio-signature': twilioSignature(TOKEN, ackUrl, body) }, body }, deps);
     expect(ok.status).toBe(200);
-    expect(ok.raw).toMatch(/quedó registrado/);
+    expect(ok.raw).toMatch(/su confirmación quedó registrada/);
     const log = await logHandler({ method: 'GET' }, deps);
     const row = log.body.rows.find((r) => r.community === 'calca');
     expect(row.channels.voz).toEqual({ sent: 1, received: 1, failed: 0 });
@@ -186,4 +186,14 @@ describe('local signs from the Willaq', () => {
     expect(redis.ttl.get(key)).toBe(30 * 24 * 3600);
   });
 
+});
+
+describe('native recordings in the call flow', async () => {
+  const { alertTwiml, ackTwiml } = await import('../twilio.js');
+  it('plays press_one and thanks_confirmed when recorded, otherwise Spanish speech', () => {
+    expect(alertTwiml({ spanish: 'x', ackUrl: 'https://a/b', pressOneUrl: 'https://a/audio/press_one.mp3' })).toContain('<Gather numDigits="1" timeout="8" method="POST" action="https://a/b"><Play>https://a/audio/press_one.mp3</Play></Gather>');
+    expect(alertTwiml({ spanish: 'x', ackUrl: 'https://a/b' })).toContain('Marque 1 si escuchó este aviso.');
+    expect(ackTwiml(true, 'https://a/audio/thanks_confirmed.mp3')).toContain('<Play>https://a/audio/thanks_confirmed.mp3</Play>');
+    expect(ackTwiml(true)).toContain('Gracias, su confirmación quedó registrada.');
+  });
 });

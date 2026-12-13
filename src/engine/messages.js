@@ -198,6 +198,11 @@ export const FRAGMENT_CATALOG = [
   { key: 'precautions', es: 'Haga cortafuego, tenga agua, nunca deje el fuego solo, avise al Willaq.', en: 'Make a firebreak, keep water, never leave the fire alone, tell the Willaq.' },
   { key: 'not_permit', es: 'Esto no es un permiso para quemar.', en: 'This is not a permit to burn.' },
   { key: 'closing', es: 'Gracias. Cuidemos nuestra comunidad.', en: 'Thank you. Let us look after our community.' },
+  { key: 'press_one', es: 'Marque 1 si escuchó este aviso.', en: 'Press 1 if you heard this alert.' },
+  { key: 'reminder', es: 'Todavía no confirmó el aviso de hoy.', en: 'You have not confirmed today’s alert yet.' },
+  { key: 'thanks_confirmed', es: 'Gracias, su confirmación quedó registrada.', en: 'Thank you, your confirmation was recorded.' },
+  { key: 'relayed', es: 'Gracias por avisar a su comunidad.', en: 'Thank you for telling your community.' },
+  { key: 'name_check', es: 'Pregunta para usted: ¿cómo diría «aviso de fuego» en su comunidad? ¿«Nina Willay» suena natural? Grabe su respuesta.', en: 'Question for you: how would you say “fire warning” in your community? Does “Nina Willay” sound natural? Record your answer.' },
 ];
 const CATALOG = new Map(FRAGMENT_CATALOG.map((f) => [f.key, f]));
 // Keys with a real native-speaker recording (written by scripts/import_audio.mjs). Others stay TEMP AUDIO.
