@@ -685,7 +685,7 @@ export default {
     satellite: {
       h: 'Satellite data',
       items: [
-        '<b>Hotspots are a historical replay, not live.</b> They are 671 real NASA FIRMS VIIRS detections for 1 September–12 December 2026 (first on 3 Sep, last on 12 Dec), loaded from a file in the repo. Older-satellite (Suomi NPP) data was only available through 2 November.',
+        '<b>The season replay is historical; the live layer covers only 48 h.</b> The replay is 671 real NASA FIRMS VIIRS detections for 1 September–12 December 2026 (first on 3 Sep, last on 12 Dec), loaded from a file in the repo. Older-satellite (Suomi NPP) data was only available through 2 November.',
         '<b>A hotspot is not a confirmed fire.</b> Satellites can miss small or short burns and can be blocked by cloud or smoke. NASA advises against tactical, local-scale use of these data.',
         '<b>The cross-check is a demonstration.</b> Matching a declaration to a hotspot gives a <em>confidence level for the information</em>, never blame on a person or community. It has not been tested in the field.',
       ],
@@ -697,7 +697,7 @@ export default {
         '<b>The Willaq is now a real Telegram channel, tested only by the team.</b> REAL now: the 05:00 Telegram alert, the ✅ confirmation and 📢 relayed buttons, the reminder at 2 h and escalation at 4 h, and the public anonymous log. Still SIMULATED: SMS, voice calls, the phone simulator and the Willaq panel with fictional people. A field test with volunteers is planned for Dec 13 (results in docs/FIELD_TEST.md); until then, only the team has used it.',
         '<b>The 05:00 alert depends on free schedulers.</b> On the Vercel Hobby plan the daily job runs once a day and may fire any time within that hour; the 30-minute escalation check runs on GitHub Actions, which can be delayed. In the web app itself the cycle runs when the app is opened.',
         "<b>SMS and voice calls are simulated</b> in the phone simulator. The web app cannot send any. If the demo video shows a real Twilio message or call, it was a one-time test to the team's own phone.",
-        '<b>We did not test delivery</b> with real phones, radios or networks, and offline mode only works after one visit with internet: it shows the last saved alert for a community, not new weather. We cannot show that a warning reached anyone in a community.',
+        '<b>Delivery is only proven on Telegram, for our own test chats.</b> Voice calls and SMS run on a Twilio trial (verified numbers only). We did not test delivery with community phones, radios or networks, and offline mode only works after one visit with internet: it shows the last saved alert for a community, not new weather. We cannot show that a warning reached anyone in a community.',
         '<b>No community user research yet.</b> We did not interview farmers or community leaders, and we have not tested the wording or the A5 card with them.',
       ],
     },

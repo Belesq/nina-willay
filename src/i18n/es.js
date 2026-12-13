@@ -684,7 +684,7 @@ export default {
     satellite: {
       h: 'Datos satelitales',
       items: [
-        '<b>Los puntos de calor son un replay histórico, no datos en vivo.</b> Son 671 detecciones reales de NASA FIRMS VIIRS del 1 de setiembre al 12 de diciembre de 2026 (la primera el 3 de setiembre, la última el 12 de diciembre), cargadas desde un archivo del repositorio. Los datos del satélite más antiguo (Suomi NPP) solo estaban disponibles hasta el 2 de noviembre.',
+        '<b>El replay de la temporada es histórico; la capa en vivo cubre solo 48 h.</b> El replay son 671 detecciones reales de NASA FIRMS VIIRS del 1 de setiembre al 12 de diciembre de 2026 (la primera el 3 de setiembre, la última el 12 de diciembre), cargadas desde un archivo del repositorio. Los datos del satélite más antiguo (Suomi NPP) solo estaban disponibles hasta el 2 de noviembre.',
         '<b>Un punto de calor no es un incendio confirmado.</b> Los satélites pueden no ver quemas pequeñas o cortas, y las nubes o el humo pueden taparlas. La NASA recomienda no usar estos datos para decisiones tácticas a escala local.',
         '<b>El cruce es una demostración.</b> Si una declaración coincide con un punto de calor, se da un <em>nivel de confianza sobre la información</em>, nunca una culpa a una persona o comunidad. No se ha probado en campo.',
       ],
@@ -696,7 +696,7 @@ export default {
         '<b>El Willaq ahora es un canal real de Telegram, probado solo por el equipo.</b> REAL ahora: el aviso por Telegram de las 05:00, los botones ✅ recibido y 📢 avisó a la comunidad, el recordatorio a las 2 h y el escalamiento a las 4 h, y el registro público anónimo. Todavía SIMULADO: los SMS, las llamadas, el simulador de teléfono y el panel Willaq con personas ficticias. Hay una prueba de campo con voluntarios prevista para el 13 de diciembre (resultados en docs/FIELD_TEST.md); hasta entonces, solo lo usó el equipo.',
         '<b>El aviso de las 05:00 depende de programadores gratuitos.</b> En el plan Hobby de Vercel la tarea diaria corre una vez al día y puede ejecutarse en cualquier momento de esa hora; la revisión de escalamiento cada 30 minutos corre en GitHub Actions, que puede atrasarse. En la app web el ciclo corre cuando se abre la app.',
         '<b>Los SMS y las llamadas son simulados</b> en el simulador de teléfono. La app web no puede enviarlos. Si el video muestra un SMS o una llamada real de Twilio, fue una prueba única al teléfono del propio equipo.',
-        '<b>No probamos la entrega</b> con teléfonos, radios ni redes reales, y el modo sin conexión solo funciona después de abrir la app una vez con internet: muestra la última alerta guardada de una comunidad, no clima nuevo. No podemos mostrar que un aviso llegó a alguien en una comunidad.',
+        '<b>La entrega solo está probada en Telegram, con nuestros chats de prueba.</b> Las llamadas y SMS usan una cuenta de prueba de Twilio (solo números verificados). No probamos la entrega con teléfonos, radios ni redes de la comunidad, y el modo sin conexión solo funciona después de abrir la app una vez con internet: muestra la última alerta guardada de una comunidad, no clima nuevo. No podemos mostrar que un aviso llegó a alguien en una comunidad.',
         '<b>Todavía no hay investigación con usuarios de la comunidad.</b> No entrevistamos a agricultores ni a líderes comunales, y no probamos el texto ni la tarjeta A5 con ellos.',
       ],
     },
