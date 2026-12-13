@@ -276,7 +276,7 @@ export default {
   burnType: { 'Pasture renewal': 'Renovación de pastos', 'Field clearing': 'Limpieza de chacra', 'Crop residue': 'Rastrojo de cultivo', Other: 'Otro' },
   decl: {
     tooltip: 'Quema declarada (DEMO)',
-    telegram: 'Aviso comunitario (Telegram) · anónimo, ubicado en el centro de la comunidad',
+    telegram: 'Aviso comunitario no verificado (Telegram) · anónimo, ubicado en el centro de la comunidad',
     example: ' · ejemplo',
     new: 'Nueva declaración',
     nearPA: 'Cerca de un área protegida: {where} {area} ({category}, SERNANP). Revise las normas del área y avise a los guardaparques antes de quemar.',

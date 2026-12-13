@@ -5,6 +5,7 @@ import { addDays } from '../src/engine/time.js';
 // Chat ids are only ever stored server-side and never returned by /api/log.
 export const TTL_S = 30 * 24 * 3600;
 export const RATE_LIMIT_PER_MIN = 20;
+export const NOTICES_PER_CHAT_PER_DAY = 3;
 const P = 'nw:';
 
 export const K = {
@@ -19,6 +20,7 @@ export const K = {
   ackMin: (date, cid) => `${P}ackmin:${date}:${cid}`,
   notices: (date) => `${P}notices:${date}`,
   rate: (id, minute) => `${P}rl:${id}:${minute}`,
+  noticeCount: (date, id) => `${P}nc:${date}:${id}`,
 };
 
 export function createStore(r, now = () => Date.now()) {
@@ -86,7 +88,8 @@ export function createStore(r, now = () => Date.now()) {
       }
       if (alerts.length) await r.srem(K.pending(), ...alerts);
       const today = this.today();
-      const sentKeys = Array.from({ length: 31 }, (_, i) => K.sent(addDays(today, -i), id));
+      const days = Array.from({ length: 31 }, (_, i) => addDays(today, -i));
+      const sentKeys = days.flatMap((d) => [K.sent(d, id), K.noticeCount(d, id)]);
       await r.del(K.chat(id), K.chatAlerts(id), ...alerts.map(K.alert), ...sentKeys);
     },
 
@@ -162,6 +165,17 @@ export function createStore(r, now = () => Date.now()) {
       await setObj(K.alert(alert.id), { ...alert, escalatedAt: now() });
       await bump(alert.date, alert.community, 'escalated');
       await r.srem(K.pending(), alert.id);
+    },
+
+    /**
+     * Counts this chat's /aviso notices today (server-side only, 30-day TTL) and returns the new count.
+     * The counter key holds the chat id; the notice itself never does.
+     */
+    async noticeHit(chatId, date) {
+      const key = K.noticeCount(date, chatId);
+      const n = await r.incr(key);
+      await exp(key);
+      return n;
     },
 
     /** Anonymous notice: community + date + time block only. No chat id, name or location. */

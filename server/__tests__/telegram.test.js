@@ -176,6 +176,25 @@ describe('bot flow with mocked Redis', () => {
     expect(JSON.stringify(log)).not.toContain(String(CHAT));
   });
 
+  it('caps anonymous notices at 3 per chat per day, server-side, without exposing chat ids', async () => {
+    const { deps, redis, sent, tick } = setup();
+    for (let i = 0; i < 3; i++) expect(await handleUpdate(tap('avb:calca:0'), deps)).toBe('notice');
+    expect(await handleUpdate(tap('avb:calca:1'), deps)).toBe('notice_limit');
+    expect(sent.at(-1).payload.text).toContain('máximo por día');
+    expect(await handleUpdate({ ...tap('avb:calca:1'), callback_query: { ...tap('avb:calca:1').callback_query, message: { chat: { id: 222 } } } }, deps)).toBe('notice'); // other chat unaffected
+    const counter = [...redis.data.keys()].find((k) => k.includes(':nc:') && k.endsWith(String(CHAT)));
+    expect(redis.ttl.get(counter)).toBe(TTL_S);
+    const log = (await logHandler({ method: 'GET', headers: {} }, deps)).body;
+    expect(log.notices).toHaveLength(4);
+    expect(JSON.stringify(log)).not.toContain(String(CHAT));
+    tick(24 * 3600000); // next day: allowed again
+    expect(await handleUpdate(tap('avb:calca:2'), deps)).toBe('notice');
+    await handleUpdate(msg('/stop'), deps);
+    expect([...redis.data.keys()].filter((k) => k.includes(':nc:') && k.endsWith(String(CHAT)))).toEqual([]);
+    const after = (await logHandler({ method: 'GET', headers: {} }, deps)).body;
+    expect(after.notices).toHaveLength(5); // anonymous notices stay: they carry no identifier
+  });
+
   it('rate-limits a chat to 20 messages per minute', async () => {
     const { deps } = setup();
     for (let i = 0; i < 20; i++) await handleUpdate(msg('/help'), deps);

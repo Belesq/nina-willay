@@ -1,6 +1,6 @@
 import { COMMUNITY_IDS, findCommunity, formatReport, todaySummary } from './report.js';
 import { BLOCKS, TX, langOf } from './texts.js';
-import { RATE_LIMIT_PER_MIN } from './store.js';
+import { NOTICES_PER_CHAT_PER_DAY, RATE_LIMIT_PER_MIN } from './store.js';
 
 const COMMANDS = new Set(['start', 'hoy', 'willaq', 'aviso', 'stop', 'help', ...COMMUNITY_IDS]);
 const ALERT_ID = /^[a-f0-9]{12}$/;
@@ -129,7 +129,13 @@ export async function handleUpdate(update, deps) {
   }
   if (c.action === 'avb') {
     const b = BLOCKS[c.arg2];
-    await store.addNotice({ cid: c.arg, date: store.today(), start: b.start, end: b.end });
+    const date = store.today();
+    if ((await store.noticeHit(chatId, date)) > NOTICES_PER_CHAT_PER_DAY) {
+      await answer();
+      await say(t.avisoLimit(NOTICES_PER_CHAT_PER_DAY));
+      return 'notice_limit';
+    }
+    await store.addNotice({ cid: c.arg, date, start: b.start, end: b.end });
     await answer();
     await say(t.avisoThanks(name, t.blocks[c.arg2]));
     return 'notice';

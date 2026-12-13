@@ -277,7 +277,7 @@ export default {
   burnType: { 'Pasture renewal': 'Pasture renewal', 'Field clearing': 'Field clearing', 'Crop residue': 'Crop residue', Other: 'Other' },
   decl: {
     tooltip: 'Declared burn (DEMO)',
-    telegram: 'Community notice (Telegram) · anonymous, placed at the community centre',
+    telegram: 'Unverified community notice (Telegram) · anonymous, placed at the community centre',
     example: ' · example',
     new: 'New declaration',
     nearPA: 'Near protected area: {where} {area} ({category}, SERNANP). Check the area\'s rules and tell the park rangers before burning.',
