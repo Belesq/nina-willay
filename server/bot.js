@@ -1,8 +1,9 @@
 import { COMMUNITY_IDS, findCommunity, formatReport, sendQuechuaAlert, todaySummary } from './report.js';
 import { BLOCKS, TX, langOf } from './texts.js';
 import { NOTICES_PER_CHAT_PER_DAY, RATE_LIMIT_PER_MIN } from './store.js';
+import { normalizePhone } from './twilio.js';
 
-const COMMANDS = new Set(['start', 'hoy', 'willaq', 'aviso', 'stop', 'help', ...COMMUNITY_IDS]);
+const COMMANDS = new Set(['start', 'hoy', 'willaq', 'aviso', 'llamada', 'stop', 'help', ...COMMUNITY_IDS]);
 const ALERT_ID = /^[a-f0-9]{12}$/;
 
 /** "/Calca@NinaWillayBot extra" -> "calca". Returns null for anything that is not a known command. */
@@ -64,6 +65,23 @@ export async function handleUpdate(update, deps) {
     }
   }
 
+  if (msg?.contact) {
+    // Shared with the 📞 button: only the sender's own number, stored server-side for the voice call.
+    const chat = await store.getChat(chatId);
+    const number = normalizePhone(msg.contact.phone_number);
+    if (!chat?.community) {
+      await say(t.chooseFirst, { reply_markup: { remove_keyboard: true } });
+      return 'choose_first';
+    }
+    if (msg.contact.user_id !== msg.from?.id || !number) {
+      await say(t.callOwnOnly, { reply_markup: { remove_keyboard: true } });
+      return 'contact_rejected';
+    }
+    await store.addPhone(`tg:${chatId}`, { number, cid: chat.community, lang });
+    await say(t.callSaved(findCommunity(chat.community).name), { reply_markup: { remove_keyboard: true } });
+    return 'phone_saved';
+  }
+
   if (msg) {
     const cmd = parseCommand(msg.text);
     if (!cmd) {
@@ -90,6 +108,17 @@ export async function handleUpdate(update, deps) {
     if (cmd === 'aviso') {
       await say(t.avisoChoose, { reply_markup: communityButtons('av') });
       return 'aviso_choose';
+    }
+    if (cmd === 'llamada') {
+      const chat = await store.getChat(chatId);
+      if (!chat?.community) {
+        await say(t.chooseFirst);
+        return 'choose_first';
+      }
+      await say(t.callConsent(findCommunity(chat.community).name), {
+        reply_markup: { keyboard: [[{ text: t.btnShareNumber, request_contact: true }]], one_time_keyboard: true, resize_keyboard: true },
+      });
+      return 'call_consent';
     }
     if (cmd === 'hoy') {
       const chat = await store.getChat(chatId);

@@ -21,7 +21,13 @@ export const K = {
   notices: (date) => `${P}notices:${date}`,
   rate: (id, minute) => `${P}rl:${id}:${minute}`,
   noticeCount: (date, id) => `${P}nc:${date}:${id}`,
+  // Phone numbers for voice/SMS (server-side only, never returned): one record per registration.
+  phone: (pid) => `${P}phone:${pid}`,
+  phones: (cid) => `${P}phones:${cid}`,
+  call: (callId) => `${P}call:${callId}`,
 };
+
+export const CHANNELS = ['telegram', 'voz', 'sms'];
 
 export function createStore(r, now = () => Date.now()) {
   const exp = (key, s = TTL_S) => r.expire(key, s);
@@ -91,6 +97,7 @@ export function createStore(r, now = () => Date.now()) {
       const days = Array.from({ length: 31 }, (_, i) => addDays(today, -i));
       const sentKeys = days.flatMap((d) => [K.sent(d, id), K.noticeCount(d, id)]);
       await r.del(K.chat(id), K.chatAlerts(id), ...alerts.map(K.alert), ...sentKeys);
+      await this.deletePhone(`tg:${id}`, communityIds);
     },
 
     today() {
@@ -183,6 +190,57 @@ export function createStore(r, now = () => Date.now()) {
       await r.rpush(K.notices(date), { community: cid, date, start, end, source: 'telegram' });
       await exp(K.notices(date));
       await bump(date, cid, 'notices');
+    },
+
+    /** Stores a phone number for voice/SMS alerts. pid: 'tg:<chatId>' (Telegram contact) or 'cli:<hash>'. */
+    async addPhone(pid, { number, cid, lang = 'es' }) {
+      await setObj(K.phone(pid), { number, community: cid, lang, consentAt: now() });
+      await r.sadd(K.phones(cid), pid);
+      await exp(K.phones(cid));
+    },
+
+    async deletePhone(pid, communityIds) {
+      for (const cid of communityIds) await r.srem(K.phones(cid), pid);
+      await r.del(K.phone(pid));
+    },
+
+    /** [{ pid, number, lang }] for a community; expired records are dropped from the set. */
+    async phonesOf(cid) {
+      const out = [];
+      for (const pid of (await r.smembers(K.phones(cid))) ?? []) {
+        const rec = await r.get(K.phone(pid));
+        if (rec?.number && rec.community === cid) out.push({ pid, number: rec.number, lang: rec.lang ?? 'es' });
+        else await r.srem(K.phones(cid), pid);
+      }
+      return out;
+    },
+
+    /** One voice call or SMS: a record with no number, used for the ✅ (press 1). Counted by countSent on success. */
+    async createDelivery({ cid, date, channel }) {
+      const rec = { id: randomBytes(8).toString('hex'), community: cid, date, channel, sentAt: now() };
+      await setObj(K.call(rec.id), rec);
+      return rec;
+    },
+
+    async countSent(date, cid, channel) {
+      await bump(date, cid, `sent_${channel}`);
+    },
+
+    async getDelivery(id) {
+      return (await r.get(K.call(id))) ?? null;
+    },
+
+    /** Records "heard" (press 1) once. Returns false if already recorded or unknown. */
+    async ackDelivery(id) {
+      const rec = await this.getDelivery(id);
+      if (!rec || rec.receivedAt) return false;
+      await setObj(K.call(id), { ...rec, receivedAt: now() });
+      await bump(rec.date, rec.community, `received_${rec.channel}`);
+      return true;
+    },
+
+    async countFailed(date, cid, channel) {
+      await bump(date, cid, `failed_${channel}`);
     },
 
     /** Raw data for /api/log: aggregate hashes, ack-minute lists and notices for the given days. */

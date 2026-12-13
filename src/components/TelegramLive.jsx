@@ -24,6 +24,16 @@ function BotQr({ url, label }) {
 }
 
 /** Real Telegram channel: live counts from /api/log, shown next to the Willaq demo. */
+// "Telegram 3/2 · Voz 1/1 · SMS 1": sent / ✅ per channel (counts only, never numbers).
+function channelText(ch, t) {
+  if (!ch) return '—';
+  const parts = [];
+  if (ch.telegram?.sent) parts.push(`${t('live.ch.telegram')} ${ch.telegram.sent}/${ch.telegram.received}`);
+  if (ch.voz?.sent || ch.voz?.failed) parts.push(`${t('live.ch.voz')} ${ch.voz.sent}/${ch.voz.received}${ch.voz.failed ? ` (${t('live.ch.failed', { n: ch.voz.failed })})` : ''}`);
+  if (ch.sms?.sent || ch.sms?.failed) parts.push(`${t('live.ch.sms')} ${ch.sms.sent}${ch.sms.failed ? ` (${t('live.ch.failed', { n: ch.sms.failed })})` : ''}`);
+  return parts.join(' · ') || '—';
+}
+
 export default function TelegramLive() {
   const { t } = useLang();
   const { data, error, loading, refresh } = useLiveLog();
@@ -50,7 +60,7 @@ export default function TelegramLive() {
             <caption className="meta">{t('live.caption', { days: data.days })}</caption>
             <thead>
               <tr>
-                {['date', 'community', 'sent', 'received', 'relayed', 'escalated', 'median', 'notices'].map((k) => (
+                {['date', 'community', 'sent', 'received', 'relayed', 'escalated', 'median', 'notices', 'channels'].map((k) => (
                   <th key={k} scope="col">{t(`live.cols.${k}`)}</th>
                 ))}
               </tr>
@@ -66,6 +76,7 @@ export default function TelegramLive() {
                   <td data-label={t('live.cols.escalated')}>{r.escalated}</td>
                   <td data-label={t('live.cols.median')}>{r.medianMinutesToAck == null ? '—' : t('live.minutes', { n: r.medianMinutesToAck })}</td>
                   <td data-label={t('live.cols.notices')}>{r.notices}</td>
+                  <td data-label={t('live.cols.channels')}>{channelText(r.channels, t)}</td>
                 </tr>
               ))}
             </tbody>

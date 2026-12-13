@@ -1,4 +1,5 @@
 import { buildCard, quechuaFragments } from '../engine/messages.js';
+import { limaHour } from '../engine/time.js';
 
 // Prevention framing for every message (card, radio, SMS, voice fragments, bot, A5 card).
 // Order is always: hours to AVOID any fire use first; the lowest-spread hours only as secondary
@@ -160,3 +161,56 @@ export function smsText(summary, lang = 'en') {
 
 /** Voice-call fragments: the engine's fixed recording set (src/engine/messages.js FRAGMENT_CATALOG). */
 export const voiceFragments = (summary) => quechuaFragments(summary);
+
+/**
+ * The plain-words "why" behind today's message: the hour of peak danger, the gust and the humidity then.
+ * Same numbers everywhere (web, Telegram, SMS, voice). Returns null if the peak is unknown.
+ */
+export function whyFacts(summary) {
+  const p = summary?.peak;
+  if (!p || !Number.isFinite(p.hour)) return null;
+  const h = (summary.hours ?? []).find((x) => limaHour(x.time) === p.hour);
+  const gust = Number.isFinite(h?.gust) ? h.gust : p.wind;
+  return { hour: p.hour, gust: Number.isFinite(gust) ? Math.round(gust) : null, rh: Number.isFinite(p.rh) ? Math.round(p.rh) : null };
+}
+
+export function whyLine(summary, lang = 'es') {
+  const f = whyFacts(summary);
+  if (!f) return lang === 'es' ? 'Por qué: sin datos suficientes de clima.' : 'Why: not enough weather data.';
+  const parts = lang === 'es'
+    ? [f.gust != null && `ráfagas de ${f.gust} km/h`, f.rh != null && `humedad del aire de ${f.rh} %`]
+    : [f.gust != null && `gusts of ${f.gust} km/h`, f.rh != null && `air humidity of ${f.rh}%`];
+  const what = parts.filter(Boolean).join(lang === 'es' ? ' y ' : ' and ');
+  return lang === 'es'
+    ? `Por qué: el mayor peligro es a las ${pad(f.hour)}, con ${what}; el fuego se escapa más fácil.`
+    : `Why: the danger peaks at ${pad(f.hour)}, with ${what}; fire escapes more easily.`;
+}
+
+const hh = (h) => String(h).padStart(2, '0');
+const avoidWords = (summary) =>
+  avoidAllDay(summary) ? null : avoidRanges(summary).map((r) => `${hh(r.start)} a ${hh(r.end)}`).join(' y ');
+
+/** Spanish SMS in the GSM-7 alphabet (no á í ó ú, so one 160-character segment). */
+export function smsShort(summary) {
+  const f = whyFacts(summary);
+  const name = summary.community.name;
+  const when = avoidWords(summary);
+  const head = when ? `Nina Willay ${name}: evite usar fuego de ${when} h.` : `Nina Willay ${name}: hoy evite todo uso de fuego.`;
+  const why = f ? ` Peligro mayor ${hh(f.hour)} h${f.gust != null ? `, rafagas ${f.gust} km/h` : ''}${f.rh != null ? `, humedad ${f.rh}%` : ''}.` : '';
+  let text = `${head}${why} No es permiso para quemar. Experimental.`;
+  if (text.length > 160) text = `${head} No es permiso para quemar. Experimental.`;
+  return text;
+}
+
+/** Spanish text for a voice call without a Quechua recording: hours to avoid, why, not a permit. */
+export function voiceSpanish(summary) {
+  const f = whyFacts(summary);
+  const when = avoidWords(summary);
+  const name = summary.community.name;
+  return [
+    `Aviso de Nina Willay para ${name}.`,
+    when ? `Hoy evite usar fuego de ${when} horas.` : 'Hoy evite todo uso de fuego.',
+    f ? `Por qué: a las ${f.hour} horas${f.gust != null ? ` habrá ráfagas de ${f.gust} kilómetros por hora` : ''}${f.rh != null ? ` y humedad de ${f.rh} por ciento` : ''}.` : '',
+    'Esto no es un permiso para quemar. Es un indicador experimental.',
+  ].filter(Boolean).join(' ');
+}

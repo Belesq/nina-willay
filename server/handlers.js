@@ -1,4 +1,3 @@
-import { timingSafeEqual } from 'node:crypto';
 import { addDays } from '../src/engine/time.js';
 import { alertButtons, handleUpdate } from './bot.js';
 import { COMMUNITY_IDS, findCommunity, formatReport, sendQuechuaAlert, todaySummary } from './report.js';
@@ -7,19 +6,9 @@ import { TX } from './texts.js';
 // Framework-free handlers: ({ method, headers, query, body }, deps) -> { status, headers?, body }.
 // The files in /api adapt them to Vercel. Tests call them directly with a fake store and fake Telegram.
 
-export function safeEqual(a, b) {
-  if (typeof a !== 'string' || typeof b !== 'string' || !a || !b) return false;
-  const x = Buffer.from(a);
-  const y = Buffer.from(b);
-  return x.length === y.length && timingSafeEqual(x, y);
-}
-
-const header = (req, name) => {
-  const v = req.headers?.[name] ?? req.headers?.[name.toLowerCase()];
-  return Array.isArray(v) ? v[0] : v;
-};
-
-export const bearerOk = (req, secret) => safeEqual(String(header(req, 'authorization') ?? '').replace(/^Bearer\s+/i, ''), secret ?? '');
+export { safeEqual, bearerOk } from './auth.js';
+import { bearerOk, header, safeEqual } from './auth.js';
+import { deliver } from './voice.js';
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
@@ -76,7 +65,16 @@ export async function dailyHandler(req, deps) {
       sent++;
     }
   }
-  return { status: 200, headers: NO_STORE, body: { ok: true, date, sent, skipped, failed } };
+  // Then the voice call to registered numbers (if Twilio is configured). Never blocks the Telegram alert.
+  let voice = null;
+  if (deps.twilio?.configured) {
+    try {
+      voice = await deliver('voz', COMMUNITY_IDS, deps);
+    } catch {
+      voice = { channel: 'voz', error: true };
+    }
+  }
+  return { status: 200, headers: NO_STORE, body: { ok: true, date, sent, skipped, failed, voice } };
 }
 
 export const REMIND_AFTER_MS = 2 * 3600 * 1000;
@@ -138,6 +136,11 @@ export function buildLog(raw, dates, communityIds, generatedAt = Date.now()) {
         escalated: n(a?.escalated),
         medianMinutesToAck: median(raw.ackMin[`${date}|${cid}`] ?? []),
         notices: n(a?.notices) || notices,
+        channels: {
+          telegram: { sent: n(a?.sent), received: n(a?.received), relayed: n(a?.relayed) },
+          voz: { sent: n(a?.sent_voz), received: n(a?.received_voz), failed: n(a?.failed_voz) },
+          sms: { sent: n(a?.sent_sms), failed: n(a?.failed_sms) },
+        },
         lastSentAt: ts(a?.lastSentAt),
         lastAckAt: ts(a?.lastAckAt),
       });
