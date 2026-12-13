@@ -19,7 +19,7 @@ We checked https://nina-willay-five.vercel.app against the original idea (AGENTS
 - **Importance.** README §2 cites deaths, fire counts and SERFOR's 98 % agricultural-burn share. Gap: the app itself never says who is affected → **"For the judges" cards (item 3)**.
 - **Neglectedness.** docs/NEGLECT.md lists what we searched. Gap: not visible in the app → item 3.
 - **Build: does it work?** All P0 and most P1/P2 work on the public URL. Real channels: web, Telegram (real), voice/SMS (Twilio trial). Gap: a judge cannot see whether the server parts are alive → **/estado (item 1)**.
-- **Honesty.** Pre-registered checks (v0.2 failed to beat chance in this valley; v0.3 AUC 0.80 on 2026; gusts are the weakest variable; "¿Acertamos ayer?" shows misses). Gaps fixed below.
+- **Honesty.** Pre-registered checks (v0.2: published thresholds do not fit this valley, untuned; v0.3 AUC 0.80 on 2026; gusts are the weakest variable; "¿Acertamos ayer?" shows misses). Gaps fixed below.
 - **Tiebreak: would this exist without us?** Quechua voice, Willaq proof of delivery and hourly prevention for the Sacred Valley; nobody else we found does these → item 3.
 
 ## C. Confusing screens and jargon

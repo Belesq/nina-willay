@@ -177,6 +177,15 @@ export default {
     jury: 'Jurado y técnicos',
     about: 'Acerca de',
   },
+  jury: {
+    title: 'Para el jurado',
+    importance: { h: 'Importancia', p: 'Casi todos los incendios forestales del Perú vienen de quemas agrícolas que se escapan (SERFOR, 98 %). En Cusco murieron 7 personas por incendios en 2026 hasta el 16 de octubre; en 2024 INDECI contó 1 754 incendios y 35 muertes. Los afectados son familias campesinas de ladera que usan el fuego porque no tienen otra opción barata.' },
+    neglect: { h: 'Quién más trabaja en esto', p: 'SENAMHI (pronóstico y avisos), SERFOR (monitoreo), NASA FIRMS (satélite), IGP (investigación en Cusco), INDECI (emergencias), CONAF Chile (aviso de quemas, pero con título de tierra y oficina) y las radios comunitarias. Lo que falta: un aviso por hora, por comunidad, antes de prender el fuego, que llegue a quien no tiene smartphone y que confirme que llegó.' },
+    build: { h: 'Funciona: pruébelo', p: 'Todo esto funciona en la URL pública: Modo simple, la explicación de por qué la tarde es peligrosa, el estado en vivo de cada componente y el bot real de Telegram.' },
+    honesty: { h: 'Honestidad', p: 'Registramos las pruebas antes de calcular. v0.2: los umbrales publicados no sirven en este valle (FFWI nunca llegó a 50); no los ajustamos. v0.3: AUC 0,80 en 2026 (predice detecciones del satélite, no incendios). Las ráfagas son lo más débil; «¿Acertamos ayer?» muestra los fallos. La prueba de campo y lo que aún no podemos hacer están escritos.' },
+    tiebreak: { h: '¿Existiría sin nosotros?', p: 'No encontramos a nadie que haga esto para el Valle Sagrado: aviso por hora para prevenir (no para apagar), voz en quechua de un hablante nativo, un Willaq de confianza que confirma la entrega y un registro público de que el aviso llegó.' },
+    l: { why: 'por qué importa', sources: 'fuentes', neglect: 'quién más (NEGLECT)', search: 'cómo buscamos', validation: 'VALIDATION', cannot: 'lo que no puede', field: 'prueba de campo', audit: 'auditoría', neglect7: '¿existiría sin nosotros?', recording: 'guion de voz en quechua' },
+  },
   how: {
     title: 'Cómo funciona',
     data: '1. Datos reales: Open-Meteo, NASA FIRMS y la estación del aeropuerto',
