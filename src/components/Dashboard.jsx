@@ -19,6 +19,7 @@ import ExplanationCard from './ExplanationCard.jsx';
 import TodayHeadline from './TodayHeadline.jsx';
 import IndicatorPanel from './IndicatorPanel.jsx';
 import ProbabilityPanel from './ProbabilityPanel.jsx';
+import { LiveFiresLayer, LiveFiresStatus, useLiveFires } from './LiveFires.jsx';
 import SeasonWeeksChart from './SeasonWeeksChart.jsx';
 import { fetchArchiveHourly } from '../engine/weather.js';
 import { limaTime } from '../engine/time.js';
@@ -159,6 +160,7 @@ export default function Dashboard({ tab = 'today', onStatus }) {
     };
   }, []);
   const hotspots = satellite?.hotspots ?? NO_HOTSPOTS;
+  const liveFires = useLiveFires(tab === 'map');
   const frameHotspots = useMemo(() => nearPilot(hotspots), [hotspots]);
   const checks = useMemo(() => crossCheck(hotspots, declarations), [hotspots, declarations]);
   const [hotspotId, setHotspotId] = useState(null);
@@ -375,9 +377,11 @@ export default function Dashboard({ tab = 'today', onStatus }) {
             <MapClickCatcher active={declaring} onPick={(p) => { setDraft(p); setDeclaring(false); }} />
             <DeclarationLayer declarations={declarations} draft={draft} />
             <HotspotLayer checks={checks} selectedId={hotspotId} onSelect={setHotspotId} />
+            {liveFires.status === 'ready' && <LiveFiresLayer detections={liveFires.data.detections} />}
             {spread?.grid && <SpreadLayer result={spread} />}
             {showProtected && <ProtectedAreaLayer areas={protectedAreas} communities={COMMUNITIES} />}
           </CommunityMap>
+          <LiveFiresStatus state={liveFires} />
           <DeclareForm
             communities={COMMUNITIES}
             draft={draft}

@@ -105,6 +105,16 @@ export default {
     test: 'Tested once on the 2026 season, never used for fitting: AUC {auc}, Brier score {brier}, Brier skill {skill} vs the season average (docs/VALIDATION.md).',
     caveat: 'Detections mostly reflect burning activity, not whether a fire escapes. Experimental; not a permit and not a fire-escape probability.',
   },
+  firmsLive: {
+    badge: 'LIVE (NASA FIRMS, last 48 h)',
+    loading: 'Loading live satellite detections…',
+    count: '{n} live detections in the valley in the last 48 h (fetched {at}, Cusco time).',
+    none: 'No live detections in the valley in the last 48 h (fetched {at}, Cusco time).',
+    error: 'Live satellite detections are not available right now ({error}). The historical replay still works.',
+    note: 'Yellow dots. A hotspot is not a confirmed fire. Satellites pass a few times a day and miss small burns. The other dots are the historical replay.',
+    tooltip: 'LIVE · heat spot, not confirmed · {time} · {conf} confidence',
+    conf: { low: 'low', nominal: 'nominal', high: 'high' },
+  },
   mode: {
     label: 'What to show',
     live: 'Live (today, Dec)',

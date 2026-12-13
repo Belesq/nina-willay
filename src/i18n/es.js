@@ -104,6 +104,16 @@ export default {
     test: 'Probado una sola vez en la temporada 2026, nunca usada para ajustar: AUC {auc}, Brier {brier}, mejora de Brier {skill} frente al promedio de temporada (docs/VALIDATION.md).',
     caveat: 'Las detecciones reflejan sobre todo actividad de quema, no si el fuego se escapa; experimental. No es un permiso ni una probabilidad de que el fuego se escape.',
   },
+  firmsLive: {
+    badge: 'EN VIVO (NASA FIRMS, últimas 48 h)',
+    loading: 'Cargando detecciones satelitales en vivo…',
+    count: '{n} detecciones en vivo en el valle en las últimas 48 h (consultado {at}, hora de Cusco).',
+    none: 'No hay detecciones en vivo en el valle en las últimas 48 h (consultado {at}, hora de Cusco).',
+    error: 'Las detecciones satelitales en vivo no están disponibles ahora ({error}). El replay histórico sigue funcionando.',
+    note: 'Puntos amarillos. Un punto de calor no es un incendio confirmado. Los satélites pasan pocas veces al día y no ven quemas pequeñas. Los otros puntos son el replay histórico.',
+    tooltip: 'EN VIVO · punto de calor, no confirmado · {time} · confianza {conf}',
+    conf: { low: 'baja', nominal: 'nominal', high: 'alta' },
+  },
   mode: {
     label: 'Qué mostrar',
     live: 'En vivo (hoy, dic)',
