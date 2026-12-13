@@ -3,6 +3,35 @@ import Badge from './Badge.jsx';
 const REPO = 'https://github.com/Belesq/nina-willay';
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
 
+// Cover for the About tab. The illustration is AI-generated (declared in the README) and is not a photo of a real place.
+// WebP versions (1600/800 px, plus a 720 px crop of the village for phones) of the 2.7 MB PNG from the codex/valley-print branch.
+// loading="lazy": it is only downloaded when the About tab is opened.
+export function ValleyCover() {
+  return (
+    <figure className="valley-cover col-12">
+      <div className="valley-copy">
+        <p className="valley-place">Sacred Valley · Cusco, Peru</p>
+        <h2 className="valley-title">Before the <em>first spark.</em></h2>
+        <p>Lower relative risk hours, warnings that reach people offline, and a check on what satellites see, before anyone lights a fire.</p>
+      </div>
+      <picture>
+        <source media="(max-width: 600px)" srcSet="/valley-phone-720.webp" width="720" height="434" />
+        <img
+          src="/valley-1600.webp"
+          srcSet="/valley-800.webp 800w, /valley-1600.webp 1600w"
+          sizes="(max-width: 1240px) 100vw, 1200px"
+          width="1600"
+          height="533"
+          loading="lazy"
+          decoding="async"
+          alt="Illustration of an Andean valley at sunrise: a river between farming terraces, a small village with tiled roofs and agave plants in the foreground."
+        />
+      </picture>
+      <figcaption>Illustration generated with AI for this prototype; not a photo of a real place.</figcaption>
+    </figure>
+  );
+}
+
 // Numbers from docs/VALIDATION.md (exploratory backtest, 12 Dec 2026). Not a validation.
 export function ExploratoryCheck() {
   return (

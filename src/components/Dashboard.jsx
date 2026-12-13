@@ -27,7 +27,7 @@ import HotspotLayer from './HotspotLayer.jsx';
 import SatellitePanel from './SatellitePanel.jsx';
 import BayesView from './BayesView.jsx';
 import CannotDoYet from './CannotDoYet.jsx';
-import { ExploratoryCheck, Credits } from './AboutPanels.jsx';
+import { ExploratoryCheck, Credits, ValleyCover } from './AboutPanels.jsx';
 import { TabPanel } from './TabBar.jsx';
 
 const EXAMPLE_DECLARATIONS = loadExampleDeclarations(SATELLITE_KIND);
@@ -257,6 +257,7 @@ export default function Dashboard({ tab = 'today', onStatus }) {
       </TabPanel>
 
       <TabPanel id="about" active={tab === 'about'}>
+        <ValleyCover />
         <WhyStrip />
         <CannotDoYet />
         <ExploratoryCheck />

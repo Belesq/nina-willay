@@ -131,6 +131,7 @@ Non-English sources are Spanish; the summaries are our own English paraphrases.
 - **Claude Code** (Person 2) for the interface and integration.
 - **Codex** (Person 3) for data preparation (FIRMS replay, communities, demo declarations).
 - **Claude (chat)** (Person 4) for research, documentation, the video script and review of the project as a judge would.
+- **An AI image generator** made the decorative Sacred Valley illustration on the About tab. It is labelled in the app as AI-generated and not a photo of a real place; it carries no data. *(Team: name the tool.)*
 - **StarChart** was used to explain physics and for training only. It is not integrated in the app, and the team gives feedback to StarChart separately.
 
 *(Team: confirm this list matches what each person actually used before submitting.)*
