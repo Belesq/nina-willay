@@ -177,6 +177,18 @@ export default {
     jury: 'Jurado y técnicos',
     about: 'Acerca de',
   },
+  how: {
+    title: 'Cómo funciona',
+    data: '1. Datos reales: Open-Meteo, NASA FIRMS y la estación del aeropuerto',
+    rules: '2. Reglas legibles y un modelo probado en la temporada 2026',
+    willaq: '3. El Willaq recibe el aviso: Telegram, llamada o SMS',
+    community: '4. La comunidad lo escucha: altavoz, radio, quechua',
+    ack: '5. ✅ Confirmación pública de que llegó',
+    evStatus: 'estado en vivo', evMap: 'mapa', evValidation: 'validación', evExplain: 'por qué la tarde',
+    evLive: 'Telegram en vivo', evPhone: 'llamada y SMS', evRadio: 'guion de radio', evCard: 'tarjeta A5',
+    evLog: 'registro público', evYesterday: '¿acertamos ayer?',
+    line: 'Sin chatbot ni IA generativa: cada número tiene fuente.',
+  },
   status: {
     link: '● Estado',
     title: 'Estado del sistema',

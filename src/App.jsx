@@ -6,6 +6,7 @@ import { IS_MOCK } from './engine/index.js';
 import { DEFAULT_TAB, tabFromHash } from './lib/tabs.js';
 import { isSimplePath, useLang } from './i18n/index.jsx';
 import WhoUses from './components/WhoUses.jsx';
+import HowItWorks from './components/HowItWorks.jsx';
 
 // One URL; the hash picks the tab (#today, #communicate, #map, #about). No router.
 function useTab() {
@@ -47,6 +48,7 @@ export default function App() {
     <>
       <Header tab={tab} setTab={setTab} status={status} simple={simple} setSimple={setSimple} />
       <main id="content" tabIndex={-1}>
+        {!simple && tab === 'today' && <HowItWorks setTab={setTab} />}
         {!simple && tab === 'today' && <WhoUses setTab={setTab} openSimple={() => setSimple(true)} />}
         {!simple && tab === 'today' && (
           <section className="field-masthead" aria-labelledby="field-title">

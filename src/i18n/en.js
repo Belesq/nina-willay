@@ -178,6 +178,18 @@ export default {
     jury: 'Judges and specialists',
     about: 'About',
   },
+  how: {
+    title: 'How it works',
+    data: '1. Real data: Open-Meteo, NASA FIRMS and the airport station',
+    rules: '2. Readable rules and a model tested on the 2026 season',
+    willaq: '3. The Willaq gets the alert: Telegram, call or SMS',
+    community: '4. The community hears it: loudspeaker, radio, Quechua',
+    ack: '5. ✅ Public confirmation that it arrived',
+    evStatus: 'live status', evMap: 'map', evValidation: 'validation', evExplain: 'why the afternoon',
+    evLive: 'Telegram live', evPhone: 'call and SMS', evRadio: 'radio script', evCard: 'A5 card',
+    evLog: 'public log', evYesterday: 'did we get yesterday right?',
+    line: 'No chatbot, no generative AI: every number has a source.',
+  },
   status: {
     link: '● Status',
     title: 'System status',
