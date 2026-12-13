@@ -2,7 +2,7 @@ import { fetchHourly } from '../src/engine/weather.js';
 import { dailySummary } from '../src/engine/risk.js';
 import { buildCard } from '../src/engine/messages.js';
 import { COMMUNITIES } from '../src/data/communities.js';
-import { avoidRanges, gustCaveat, whyLine } from '../src/lib/prevention.js';
+import { avoidRanges, gustCaveat, whyLine, plainAlert } from '../src/lib/prevention.js';
 import { yesterdayText } from '../src/lib/yesterday.js';
 import { stationText } from '../src/lib/station.js';
 import { similarDay, similarText } from '../src/lib/similar.js';
@@ -81,7 +81,14 @@ const T = {
 };
 
 /** Plain-text report. Hours to avoid always come first. */
+/** Short plain alert + the experimental/legal label. Technical details: formatDetails (📊 Detalles, /detalles). */
 export function formatReport(summary, lang = 'es') {
+  const s = T[lang === 'en' ? 'en' : 'es'];
+  return `${plainAlert(summary, lang === 'en' ? 'en' : 'es')}\n\n${s.label}`;
+}
+
+/** Everything technical (values, probability, AUC/Brier, indices, station, similar day, sources). Never deleted. */
+export function formatDetails(summary, lang = 'es') {
   const s = T[lang === 'en' ? 'en' : 'es'];
   const card = buildCard(summary, lang === 'en' ? 'en' : 'es');
   const avoid = avoidRanges(summary);

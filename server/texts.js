@@ -45,6 +45,7 @@ export const TX = {
     signThanks: 'Gracias, quedó registrado (anónimo).',
     btnReceived: '✅ Recibido',
     btnRelayed: '📢 Ya avisé a mi comunidad',
+    btnDetails: '📊 Detalles',
     blocks: ['06:00–09:00', '09:00–12:00', '12:00–15:00', '15:00–18:00'],
   },
   en: {
@@ -89,6 +90,7 @@ export const TX = {
     signThanks: 'Thanks, recorded (anonymous).',
     btnReceived: '✅ Received',
     btnRelayed: '📢 I told my community',
+    btnDetails: '📊 Details',
     blocks: ['06:00–09:00', '09:00–12:00', '12:00–15:00', '15:00–18:00'],
   },
 };

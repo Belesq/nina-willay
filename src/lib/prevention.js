@@ -213,17 +213,52 @@ const avoidWords = (summary) =>
 
 export const EXPLAIN_HOST = 'nina-willay-five.vercel.app';
 
+/** Highest gust (km/h) during the hours to avoid: upper model value when there is a range. */
+export function maxGust(summary) {
+  const f = whyFacts(summary);
+  if (!f) return null;
+  return f.gustHi != null && f.gustHi > (f.gust ?? 0) ? f.gustHi : f.gust;
+}
+
+/**
+ * The short, plain alert (field-test feedback: "too long, repetitive, technical words").
+ * Same text for Telegram, /calca and the base of SMS and voice. Technical details live behind "📊 Detalles".
+ */
+export function plainAlert(summary, lang = 'es') {
+  const es = lang !== 'en';
+  const name = summary.community.name;
+  const all = avoidAllDay(summary);
+  const ranges = all ? [] : avoidRanges(summary).map((r) => (es ? `${hh(r.start)} a ${hh(r.end)} h` : `${hh(r.start)} to ${hh(r.end)}`));
+  const when = all ? (es ? 'todo el día' : 'all day') : (es ? `de ${ranges.join(' y ')}` : `from ${ranges.join(' and ')}`);
+  const g = maxGust(summary);
+  const wind = g != null ? (es ? ` (hasta ${g} km/h)` : ` (up to ${g} km/h)`) : '';
+  return es
+    ? [
+        `🔴 ${name}, hoy: EVITE EL FUEGO ${when}.`,
+        `Por qué: en la tarde sube el viento${wind} y el pasto está seco — es el viento que ya siente al mediodía.`,
+        'Qué hacer: no prenda fuego · tenga agua y cortafuego · avise a sus vecinos.',
+        '¿Recibió? Toque ✅ · Esto no es un permiso para quemar.',
+      ].join('\n')
+    : [
+        `🔴 ${name}, today: AVOID FIRE ${when}.`,
+        `Why: in the afternoon the wind rises${wind} and the grass is dry — it is the wind you already feel at midday.`,
+        'What to do: do not light fire · keep water and a firebreak · tell your neighbours.',
+        'Received it? Tap ✅ · This is not a permit to burn.',
+      ].join('\n');
+}
+
 /** Spanish SMS in the GSM-7 alphabet (no á í ó ú, so one 160-character segment). */
 export function smsShort(summary) {
   const f = whyFacts(summary);
   const name = summary.community.name;
   const when = avoidWords(summary);
-  const head = when ? `Nina Willay ${name}: evite usar fuego de ${when} h.` : `Nina Willay ${name}: hoy evite todo uso de fuego.`;
-  const why = f ? ` A las ${hh(f.hour)} h${f.gust != null ? `, rafagas ${gustTxt(f, '-')} km/h` : ''}${f.rh != null ? `, humedad ${f.rh}%` : ''}.` : '';
+  const head = when ? `${name} hoy: EVITE EL FUEGO de ${when} h.` : `${name} hoy: EVITE EL FUEGO todo el dia.`;
+  const g = f ? maxGust(summary) : null;
+  const why = f ? ` Tarde: viento${g != null ? ` hasta ${g} km/h` : ''}, pasto seco.` : '';
+  void gustTxt;
   const link = ` ${EXPLAIN_HOST}/explica?c=${summary.community.id}`;
   // One GSM-7 segment: drop the least important parts first, never the hours, the link or 'not a permit'.
-  const short = head.replace(/^Nina Willay /, '');
-  for (const text of [`${head}${why} No es permiso para quemar.${link}`, `${short}${why} No es permiso para quemar.${link}`, `${head} No es permiso para quemar.${link}`]) {
+  for (const text of [`${head}${why} Tenga agua, avise a vecinos. No es permiso para quemar.${link}`, `${head}${why} No es permiso para quemar.${link}`, `${head} No es permiso para quemar.${link}`]) {
     if (text.length <= 160) return text;
   }
   return `${head} No es permiso.${link}`.slice(0, 160);
@@ -238,9 +273,9 @@ export function voiceSpanish(summary) {
   const name = summary.community.name;
   return [
     `Aviso de Nina Willay para ${name}.`,
-    when ? `Hoy evite usar fuego de ${when} horas.` : 'Hoy evite todo uso de fuego.',
-    f ? `Por qué: a las ${f.hour} horas${f.gust != null ? ` habrá ráfagas de ${f.gustLo != null && f.gustHi > f.gustLo ? `entre ${f.gustLo} y ${f.gustHi}` : f.gust} kilómetros por hora` : ''}${f.rh != null ? ` y humedad de ${f.rh} por ciento` : ''}.` : '',
-    WHY_AFTERNOON_ES,
+    when ? `Hoy evite el fuego de ${when} horas.` : 'Hoy evite el fuego todo el día.',
+    f ? `Por qué: en la tarde sube el viento${maxGust(summary) != null ? `, hasta ${maxGust(summary)} kilómetros por hora,` : ''} y el pasto está seco. Es el viento que ya siente al mediodía.` : '',
+    'Qué hacer: no prenda fuego, tenga agua y cortafuego, y avise a sus vecinos.',
     'Esto no es un permiso para quemar. Es un indicador experimental.',
   ].filter(Boolean).join(' ');
 }

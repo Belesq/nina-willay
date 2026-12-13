@@ -78,11 +78,12 @@ describe('SMS and voice', () => {
     const t = smsShort(s);
     expect(t.length).toBeLessThanOrEqual(160);
     expect(t).toMatch(/explica\?c=calca$/);
-    expect(t).toMatch(/rafagas \d+ km\/h/);
+    expect(t).toMatch(/hasta \d+ km\/h/);
     expect(t).toMatch(/No es permiso para quemar/);
   });
   it('the voice text explains the afternoon', () => {
-    expect(voiceSpanish(s)).toContain(WHY_AFTERNOON_ES);
+    expect(voiceSpanish(s)).toMatch(/en la tarde sube el viento/);
+    void WHY_AFTERNOON_ES;
   });
 });
 

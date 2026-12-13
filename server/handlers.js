@@ -92,7 +92,7 @@ export async function dailyHandler(req, deps) {
       if (!c.ok) { crit.blocked++; continue; }
       if (c.note === 'disclaimer added') crit.added++; else crit.passed++;
       const alert = await store.createAlert({ chatId, cid, date, lang });
-      await tg('sendMessage', { chat_id: Number(chatId), text: c.text, reply_markup: alertButtons(TX[lang], alert.id) });
+      await tg('sendMessage', { chat_id: Number(chatId), text: c.text, reply_markup: alertButtons(TX[lang], alert.id, cid) });
       await sendQuechuaAlert(tg, chatId, summary, deps.recordedAudio);
       if (deps.explainImage !== false) await sendExplain(tg, chatId, summary, lang);
       if (chat?.willaqOf === cid) await tg('sendMessage', { chat_id: Number(chatId), text: TX[lang].signsAsk, reply_markup: signButtons(TX[lang], cid) });
