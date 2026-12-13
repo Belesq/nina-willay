@@ -23,7 +23,7 @@ export default {
   },
   offline: {
     banner: 'Offline — showing the last saved alert from {time}, {tz}. This weather is not live.',
-    unavailable: 'Weather unavailable — showing the last saved alert from {time}, {tz}. This weather is not live.',
+    unavailable: 'Data saved at {time}, {tz} (the public source is not answering now). It uses open public sources; if one does not answer, the alert still goes out with the last saved data and its time.',
     none: 'Offline — no alert is saved on this device yet. Open the app once with internet to save one.',
   },
   loc: {

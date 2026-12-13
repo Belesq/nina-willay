@@ -22,7 +22,7 @@ export default {
   },
   offline: {
     banner: 'Sin conexión — se muestra la última alerta guardada, del {time}, {tz}. Este clima no está en vivo.',
-    unavailable: 'Clima no disponible — se muestra la última alerta guardada, del {time}, {tz}. Este clima no está en vivo.',
+    unavailable: 'Datos guardados de las {time}, {tz} (la fuente pública no responde ahora). Usa fuentes públicas abiertas; si una no responde, el aviso sigue saliendo con los últimos datos guardados y su hora.',
     none: 'Sin conexión — este dispositivo todavía no tiene una alerta guardada. Abra la app una vez con internet para guardarla.',
   },
   loc: {

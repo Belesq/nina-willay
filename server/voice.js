@@ -18,7 +18,7 @@ export function recordingUrl(key, recorded = RECORDED) {
 
 export async function deliver(channel, cids, deps) {
   const { store, twilio } = deps;
-  const summaryFor = deps.summaryFor ?? ((cid) => todaySummary(cid));
+  const summaryFor = deps.summaryFor ?? ((cid) => todaySummary(cid, { store: deps.store }));
   const recorded = deps.recordedAudio;
   const out = { channel, sent: 0, failed: 0, errors: [] };
   for (const cid of cids) {

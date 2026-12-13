@@ -84,7 +84,8 @@ const T = {
 /** Short plain alert + the experimental/legal label. Technical details: formatDetails (📊 Detalles, /detalles). */
 export function formatReport(summary, lang = 'es') {
   const s = T[lang === 'en' ? 'en' : 'es'];
-  return `${plainAlert(summary, lang === 'en' ? 'en' : 'es')}\n\n${s.label}`;
+  const saved = summary.savedAt ? `\n💾 ${lang === 'en' ? `Data saved at ${hhmm(summary.savedAt)} (the public source is not answering now).` : `Datos guardados de ${hhmm(summary.savedAt)} (la fuente pública no responde ahora).`}` : '';
+  return `${plainAlert(summary, lang === 'en' ? 'en' : 'es')}${saved}\n\n${s.label}`;
 }
 
 /** Everything technical (values, probability, AUC/Brier, indices, station, similar day, sources). Never deleted. */
@@ -126,10 +127,21 @@ export function formatDetails(summary, lang = 'es') {
 }
 
 /** Fetches live weather and builds today's summary for a community (same calls as the web app). */
-export async function todaySummary(cid, { fetchImpl = fetch, now = Date.now() } = {}) {
+export async function todaySummary(cid, { fetchImpl = fetch, now = Date.now(), store = null } = {}) {
   const c = findCommunity(cid);
   if (!c) throw new Error('unknown community');
-  const weather = await fetchHourly(c.lat, c.lon, fetchImpl);
+  let weather;
+  let savedAt = null;
+  try {
+    weather = await fetchHourly(c.lat, c.lon, fetchImpl);
+    if (store?.saveWeather) await store.saveWeather(cid, weather).catch(() => {});
+  } catch (e) {
+    // Public source down: use the last good data (≤48 h) and say when it is from. Never invent data.
+    const copy = store?.lastWeather ? await store.lastWeather(cid).catch(() => null) : null;
+    if (!copy?.weather || now - copy.savedAt > 48 * 3600e3) throw e;
+    weather = copy.weather;
+    savedAt = copy.savedAt;
+  }
   // Same indicator numbers as the web panel (src/engine/indices.js).
   const summary = dailySummary(c, weather, 0, now);
   const probability = probabilityFor(c, weather, summary.date);
@@ -149,6 +161,7 @@ export async function todaySummary(cid, { fetchImpl = fetch, now = Date.now() } 
   } catch { /* the explainer then uses its labelled default slope */ }
   return {
     ...summary,
+    savedAt,
     slopeDeg,
     indicators: computeIndicators(c, weather, now),
     probability,
