@@ -222,3 +222,17 @@ This is a **forecast-verification check of the weather numbers in the message**,
 **Satellite context (not part of the hit):** the number of NASA FIRMS detections within 10 km on day D is shown next to the result, because the forecast does not predict fires and a detection is not a confirmed fire.
 
 **Not changed afterwards:** if the record turns out poor, it is shown as it is. Any change to the thresholds will be a new, dated section.
+
+### Results, first computation (13 Dec 2026, last 30 days: 12 Nov – 12 Dec 2026, all reconstructed)
+
+No 05:00 forecast had been stored yet, so all 30 days per community are reconstructed from `previous_day1`.
+
+| Community | Days ✔ / total | Gust misses | Min RH misses | Avoid-hours misses |
+|---|---|---|---|---|
+| Calca | 7 / 30 | 23 | 2 | 3 |
+| Pisac | 17 / 30 | 11 | 1 | 4 |
+| Urubamba | 15 / 30 | 13 | 1 | 5 |
+| Ollantaytambo | 15 / 30 | 13 | 1 | 5 |
+| Chinchero | 3 / 30 | 25 | 3 | 9 |
+
+**Reading:** humidity and the hours to avoid fire were mostly right; **the peak gust was the weak point** (the day-ahead model run usually forecast much weaker gusts than the later best estimate, e.g. Calca on 12 Dec: 22 vs 46 km/h). So a message's gust number should be read as a likely underestimate. Urubamba and Ollantaytambo share the same weather grid cell, so their records are identical. No FIRMS detections fell within 10 km of any community in these 30 days (rainy season). The app and the bot show this record, misses included, and it updates every day.

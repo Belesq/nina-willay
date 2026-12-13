@@ -9,6 +9,7 @@ import { TX } from './texts.js';
 export { safeEqual, bearerOk } from './auth.js';
 import { bearerOk, header, safeEqual } from './auth.js';
 import { deliver } from './voice.js';
+import { dayFacts } from '../src/lib/yesterday.js';
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
@@ -40,7 +41,6 @@ export async function dailyHandler(req, deps) {
   const failed = [];
   for (const cid of COMMUNITY_IDS) {
     const chats = await store.subscribersOf(cid);
-    if (!chats.length) continue;
     let summary;
     try {
       summary = await summaryFor(cid);
@@ -48,6 +48,9 @@ export async function dailyHandler(req, deps) {
       failed.push(cid); // no weather -> no alert; never invented numbers
       continue;
     }
+    // Keep the 05:00 forecast for tomorrow's "did we get yesterday right?" (no personal data).
+    try { await store.saveForecast(date, cid, dayFacts(summary)); } catch { /* never blocks the alert */ }
+    if (!chats.length) continue;
     for (const chatId of chats) {
       if (!force && (await store.alreadySent(date, chatId))) {
         skipped++;
