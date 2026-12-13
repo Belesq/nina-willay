@@ -702,3 +702,15 @@ body:has(.status-page) { background: #0B0C0E; color: #E8E9EC; }
 .status-page .btn-ghost { background: transparent; color: #F4F3EE; border-color: rgba(255,255,255,.3); }
 .status-page a { color: #9FD8FF; }
 .status-page table, .status-page .status-steps { color: #E8E9EC; }
+
+/* /simple: high contrast, giant type, tactile buttons */
+.simple-view { color: #121316; }
+.simple-view .simple-avoid { font: 700 clamp(2rem, 8.5vw, 3.4rem)/1.04 var(--font-display); letter-spacing: -.03em; color: var(--danger-deep); background: var(--danger-tint); border-left: 8px solid var(--danger); padding: 16px 18px; border-radius: 6px; }
+.simple-view .simple-big { font: 700 clamp(1.6rem, 6vw, 2.4rem)/1.1 var(--font-display); }
+.simple-view .simple-communities button { min-height: 56px; font: 600 1.15rem/1.1 var(--font-display); border: 2px solid #121316; }
+.simple-view .simple-communities button[aria-pressed='true'] { background: #121316; color: #fff; }
+.simple-view .simple-play { min-height: 64px; font: 700 1.3rem/1 var(--font-display); background: #121316; color: #fff; border-radius: 999px; padding-inline: 28px; }
+.simple-view .simple-block { border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); padding: 14px 16px; font-size: 1.15rem; }
+.simple-view .simple-permit { font: 700 1.3rem/1.2 var(--font-display); }
+.simple-view .simple-pictos li { border: 2px solid #121316; border-radius: 8px; }
+@media (max-width: 520px) { .simple-view .simple-status { flex-direction: column; align-items: stretch; } .simple-view .simple-status .simple-icon { align-self: center; width: 72px; height: 72px; } .simple-view .simple-avoid { font-size: clamp(1.8rem, 9vw, 2.4rem); } }
