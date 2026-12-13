@@ -16,7 +16,13 @@ export default {
     approx: 'Ubicación aprox.',
     illustrative: 'Simulación ilustrativa',
     realSource: 'Datos reales, {provider} · {when}',
+    realSaved: 'Datos reales, copia guardada, {provider} · {when}',
     realTitle: '{source}, consultado {at} ({tz})',
+  },
+  offline: {
+    banner: 'Sin conexión — se muestra la última alerta guardada, del {time}, {tz}. Este clima no está en vivo.',
+    unavailable: 'Clima no disponible — se muestra la última alerta guardada, del {time}, {tz}. Este clima no está en vivo.',
+    none: 'Sin conexión — este dispositivo todavía no tiene una alerta guardada. Abra la app una vez con internet para guardarla.',
   },
   header: {
     skip: 'Saltar al contenido',
@@ -449,7 +455,7 @@ export default {
         '<b>Las declaraciones, registros, eventos del Willaq y personas son datos demo</b>, guardados solo en este navegador (localStorage). No hay servidor, ni registro compartido, ni cuentas reales.',
         '<b>El Willaq (asignar, confirmar, escalar) es una simulación.</b> No se contacta a ninguna persona real.',
         '<b>Los SMS y las llamadas son simulados</b> en el simulador de teléfono. La app web no puede enviarlos. Si el video muestra un SMS o una llamada real de Twilio, fue una prueba única al teléfono del propio equipo.',
-        '<b>No probamos la entrega</b> con teléfonos, radios ni redes reales, y la app necesita internet para cargar. No podemos mostrar que un aviso llegó a alguien en una comunidad.',
+        '<b>No probamos la entrega</b> con teléfonos, radios ni redes reales, y el modo sin conexión solo funciona después de abrir la app una vez con internet: muestra la última alerta guardada de una comunidad, no clima nuevo. No podemos mostrar que un aviso llegó a alguien en una comunidad.',
         '<b>Todavía no hay investigación con usuarios de la comunidad.</b> No entrevistamos a agricultores ni a líderes comunales, y no probamos el texto ni la tarjeta A5 con ellos.',
       ],
     },

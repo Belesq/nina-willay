@@ -17,7 +17,13 @@ export default {
     approx: 'Approx. location',
     illustrative: 'Illustrative simulation',
     realSource: 'Real data, {provider} · {when}',
+    realSaved: 'Real data, saved copy, {provider} · {when}',
     realTitle: '{source}, fetched {at} ({tz})',
+  },
+  offline: {
+    banner: 'Offline — showing the last saved alert from {time}, {tz}. This weather is not live.',
+    unavailable: 'Weather unavailable — showing the last saved alert from {time}, {tz}. This weather is not live.',
+    none: 'Offline — no alert is saved on this device yet. Open the app once with internet to save one.',
   },
   header: {
     skip: 'Skip to content',
@@ -450,7 +456,7 @@ export default {
         '<b>Declarations, logs, Willaq events and people are demo data</b>, stored only in this browser (localStorage). There is no server, no shared register and no real user accounts.',
         '<b>Willaq (assign, confirm, escalate) is a simulation.</b> No real person is contacted.',
         "<b>SMS and voice calls are simulated</b> in the phone simulator. The web app cannot send any. If the demo video shows a real Twilio message or call, it was a one-time test to the team's own phone.",
-        '<b>We did not test delivery</b> with real phones, radios or networks, and the app needs an internet connection to load. We cannot show that a warning reached anyone in a community.',
+        '<b>We did not test delivery</b> with real phones, radios or networks, and offline mode only works after one visit with internet: it shows the last saved alert for a community, not new weather. We cannot show that a warning reached anyone in a community.',
         '<b>No community user research yet.</b> We did not interview farmers or community leaders, and we have not tested the wording or the A5 card with them.',
       ],
     },

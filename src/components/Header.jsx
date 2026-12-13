@@ -3,6 +3,7 @@ import SourceBadge from './SourceBadge.jsx';
 import TabBar from './TabBar.jsx';
 import Tour from './Tour.jsx';
 import { IS_MOCK } from '../engine/index.js';
+import { fmtDateTime } from '../engine/time.js';
 import { LANGS, useLang } from '../i18n/index.jsx';
 
 // EN/ES switch. Default English (judges); the choice is saved in this browser.
@@ -16,6 +17,26 @@ function LangSwitch() {
           <span className="visually-hidden">{l.name}</span>
         </button>
       ))}
+    </div>
+  );
+}
+
+// Shown on every tab when there is no connection or the app is showing a saved copy of the weather.
+function OfflineBanner({ status }) {
+  const { t } = useLang();
+  const offline = status?.online === false;
+  const saved = status?.summary?.saved;
+  if (!offline && !saved) return null;
+  const time = status?.summary?.fetchedAt ? fmtDateTime(status.summary.fetchedAt) : null;
+  const text = !time
+    ? t('offline.none')
+    : t(offline ? 'offline.banner' : 'offline.unavailable', { time, tz: t('time') });
+  return (
+    <div className="offline-banner" role="status">
+      <div className="inner">
+        <span aria-hidden="true">⚡</span>
+        <p>{text}</p>
+      </div>
     </div>
   );
 }
@@ -37,7 +58,7 @@ export default function Header({ tab, setTab, status }) {
             {IS_MOCK && <Badge type="demo" title={t('header.demoEngineTitle')}>{t('header.demoEngine')}</Badge>}
             {status?.summary && <SourceBadge summary={status.summary} />}
             {status?.error && <Badge type="demo" title={status.error}>{t('header.weatherUnavailable')}</Badge>}
-            {!status && <span className="badge badge-loading">{t('header.loading')}</span>}
+            {!status?.summary && !status?.error && <span className="badge badge-loading">{t('header.loading')}</span>}
           </div>
           <div className="header-actions">
             <LangSwitch />
@@ -46,6 +67,7 @@ export default function Header({ tab, setTab, status }) {
           <TabBar tab={tab} onChange={setTab} />
         </div>
       </header>
+      <OfflineBanner status={status} />
       <section className="disclaimer" aria-label={t('header.notice')}>
         <div className="inner">
           <strong aria-hidden="true">⚠</strong>

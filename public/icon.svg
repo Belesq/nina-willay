@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Nina Willay icon: a flame above two Andean ridges. Original drawing for this project. -->
+  <rect width="512" height="512" rx="112" fill="#2a1f17"/>
+  <path d="M64 392 L176 278 L240 336 L332 236 L448 392 Z" fill="#3f6b4a"/>
+  <path d="M64 392 L176 278 L214 312 L150 392 Z" fill="#567f5d"/>
+  <path d="M256 96 C 300 160 352 196 352 268 C 352 326 309 368 256 368 C 203 368 160 326 160 268 C 160 228 182 204 204 182 C 208 212 220 230 238 238 C 230 190 236 140 256 96 Z" fill="#e0571f"/>
+  <path d="M256 214 C 278 246 306 262 306 298 C 306 328 284 350 256 350 C 228 350 206 328 206 300 C 206 280 218 266 230 256 C 234 274 242 282 252 286 C 248 260 248 238 256 214 Z" fill="#ffc24a"/>
+  <rect x="64" y="392" width="384" height="20" rx="10" fill="#f3e7d9"/>
+</svg>

@@ -5,6 +5,7 @@ import SpreadPanel, { SpreadLayer } from './SpreadPanel.jsx';
 import { COMMUNITIES, COMMUNITIES_SOURCE } from '../lib/communities.js';
 import { distanceKm } from '../lib/geo.js';
 import { appendLog } from '../lib/auditLog.js';
+import { loadWeather, saveWeather, useOnline } from '../lib/offline.js';
 import { loadProtectedAreas, NEAR_PROTECTED_KM } from '../lib/protectedAreas.js';
 import ProtectedAreaLayer from './ProtectedAreaLayer.jsx';
 import Badge from './Badge.jsx';
@@ -53,6 +54,8 @@ export default function Dashboard({ tab = 'today', onStatus }) {
   const [selectedId, setSelectedId] = useState(COMMUNITIES[0].id);
   const community = COMMUNITIES.find((c) => c.id === selectedId);
   const [weather, setWeather] = useState(null);
+  const [saved, setSaved] = useState(null); // { savedAt } when showing the last saved copy instead of a live response
+  const online = useOnline();
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [dayOffset, setDayOffset] = useState(0);
@@ -100,11 +103,23 @@ export default function Dashboard({ tab = 'today', onStatus }) {
     let alive = true;
     setWeather(null);
     setError(null);
+    setSaved(null);
     fetchHourly(community.lat, community.lon)
-      .then((w) => alive && setWeather(w))
+      .then((w) => {
+        if (!alive) return;
+        setWeather(w);
+        saveWeather(community.id, w);
+      })
       .catch((e) => {
         if (!alive) return;
-        setError(e.message || 'Weather request failed');
+        // No connection or API error: show the last saved alert for this community, clearly labelled, if there is one.
+        const copy = loadWeather(community.id);
+        if (copy) {
+          setWeather({ ...copy.weather, saved: true });
+          setSaved({ savedAt: copy.savedAt });
+        } else {
+          setError(e.message || 'Weather request failed');
+        }
         appendLog({ type: 'weather_failed', community: community.name, text: t('dash.weatherFailedLog', { error: e.message || '?' }) });
       });
     return () => {
@@ -112,16 +127,24 @@ export default function Dashboard({ tab = 'today', onStatus }) {
     };
   }, [community, attempt]);
 
+  // Back online while showing a saved copy (or an error): fetch live weather again.
+  useEffect(() => {
+    if (online && (saved || error)) setAttempt((n) => n + 1);
+  }, [online]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const summary = useMemo(() => {
     if (!weather) return null;
-    const s = dailySummary(community, weather, dayOffset);
-    return s.hours.length ? s : null;
+    // A saved copy is read as of the day it was fetched, so "today" is that day, not a re-dated old forecast.
+    const now = weather.saved ? Date.parse(weather.fetchedAt) : Date.now();
+    const s = dailySummary(community, weather, dayOffset, now);
+    return s.hours.length ? { ...s, saved: Boolean(weather.saved) } : null;
   }, [weather, community, dayOffset]);
 
   // Weather source and time for the header badge (visible on every tab).
   useEffect(() => {
-    onStatus?.(error ? { error } : weather ? { summary: { source: weather.source, fetchedAt: weather.fetchedAt, isDemo: Boolean(engine.IS_MOCK) } } : null);
-  }, [weather, error, onStatus]);
+    const base = error ? { error } : weather ? { summary: { source: weather.source, fetchedAt: weather.fetchedAt, isDemo: Boolean(engine.IS_MOCK), saved: Boolean(weather.saved) } } : null;
+    onStatus?.(base || !online ? { ...base, online } : null);
+  }, [weather, error, online, onStatus]);
 
   const retry = () => setAttempt((n) => n + 1);
   // Shown on tabs that need the weather when it is not there (never fake numbers).

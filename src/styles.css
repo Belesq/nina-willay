@@ -450,3 +450,8 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .lang-switch button + button { border-left: 1px solid rgba(255, 255, 255, .45); }
 .lang-switch button[aria-pressed='true'] { background: #f3e7d9; color: #2a1f17; }
 .lang-switch button:focus-visible { outline: 3px solid #ffd27a; outline-offset: -3px; }
+
+/* Offline / saved-copy banner (every tab) */
+.offline-banner { background: #2f3b52; color: #fff; }
+.offline-banner .inner { max-width: 1200px; margin: 0 auto; padding: 8px 20px; display: flex; gap: 10px; align-items: baseline; }
+.offline-banner p { margin: 0; font-weight: 600; }

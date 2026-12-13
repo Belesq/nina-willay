@@ -22,7 +22,7 @@ This file mirrors the in-app "What Nina Willay cannot do yet" page (`src/compone
 - **Declarations, logs, Willaq events and people are demo data**, stored only in this browser (localStorage). There is no server, no shared register and no real user accounts.
 - **Willaq (assign, confirm, escalate) is a simulation.** No real person is contacted.
 - **SMS and voice calls are simulated** in the phone simulator. The web app cannot send any. If the demo video shows a real Twilio message or call, it was a one-time test to the team's own phone.
-- **We did not test delivery** with real phones, radios or networks, and the app needs an internet connection to load. We cannot show that a warning reached anyone in a community.
+- **We did not test delivery** with real phones, radios or networks, and offline mode only works after one visit with internet: it shows the last saved alert for a community, not new weather. We cannot show that a warning reached anyone in a community.
 - **No community user research yet.** We did not interview farmers or community leaders, and we have not tested the wording or the A5 card with them.
 
 ## Language
