@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 import { COMMUNITIES } from '../src/data/communities.js';
 import { daysSinceRain, hourlyRisk, riskLevel } from '../src/engine/risk.js';
+import { dailyIndices } from '../src/engine/indices.js';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(SCRIPT_DIR, '..');
@@ -22,7 +23,8 @@ const FIRMS_FILE = path.join(ROOT, 'src', 'data', 'firms_replay.json');
 
 const WEATHER_START = '2026-08-15';
 const STUDY_START = '2026-09-01';
-const STUDY_END = '2026-10-31';
+// Extended for v0.2 as pre-registered in docs/VALIDATION.md ("v0.2 pre-registered method").
+const STUDY_END = '2026-12-12';
 const TIMEZONE = 'America/Lima';
 const RADIUS_KM = 10;
 const WEATHER_VARIABLES = [
@@ -30,6 +32,8 @@ const WEATHER_VARIABLES = [
   'relative_humidity_2m',
   'wind_speed_10m',
   'precipitation',
+  'wind_gusts_10m',
+  'vapour_pressure_deficit',
 ];
 
 const refresh = process.argv.includes('--refresh');
@@ -106,6 +110,8 @@ function hourlyRecords(response) {
       rh: h.relative_humidity_2m[i],
       wind: h.wind_speed_10m[i],
       precip: h.precipitation[i],
+      gust: h.wind_gusts_10m[i],
+      vpd: h.vapour_pressure_deficit[i],
     };
   });
 }
@@ -205,7 +211,14 @@ function summarizeCommunity(community, response, hotspots, dates) {
       null,
     );
     const dailyMax = peak ? peak.risk.score : null;
+    const v02 = dailyIndices(byDate.get(date) || [], date);
     return {
+      ffwi: v02.ffwi.value,
+      angstrom: v02.angstrom.value,
+      vpd: v02.vpd.value,
+      gust: v02.gust.value,
+      agreement: v02.agreement.available === 4 ? v02.agreement.high : null,
+      high: { ffwi: v02.ffwi.high, angstrom: v02.angstrom.high, vpd: v02.vpd.high, gust: v02.gust.high },
       date,
       dailyMax,
       level: dailyMax == null ? null : riskLevel(dailyMax),
@@ -281,6 +294,44 @@ function combine(communityResults) {
   };
 }
 
+// v0.2 pre-registered metrics. "Fire-prone direction" is higher for every index except Ångström (lower).
+const V02 = [
+  { key: 'v01', value: (d) => d.dailyMax, high: (d) => (d.dailyMax == null ? null : isHighOrVeryHigh(d)), lowerIsDrier: false },
+  { key: 'ffwi', value: (d) => d.ffwi, high: (d) => d.high.ffwi, lowerIsDrier: false },
+  { key: 'angstrom', value: (d) => d.angstrom, high: (d) => d.high.angstrom, lowerIsDrier: true },
+  { key: 'vpd', value: (d) => d.vpd, high: (d) => d.high.vpd, lowerIsDrier: false },
+  { key: 'gust', value: (d) => d.gust, high: (d) => d.high.gust, lowerIsDrier: false },
+  { key: 'agreement', value: (d) => d.agreement, high: (d) => (d.agreement == null ? null : d.agreement >= 2), lowerIsDrier: false },
+];
+
+function auc(pos, neg, lowerIsDrier) {
+  if (!pos.length || !neg.length) return null;
+  let wins = 0;
+  for (const p of pos) for (const n of neg) {
+    const a = lowerIsDrier ? -p : p; const b = lowerIsDrier ? -n : n;
+    wins += a > b ? 1 : a === b ? 0.5 : 0;
+  }
+  return Number((wins / (pos.length * neg.length)).toFixed(3));
+}
+
+function v02Metrics(days) {
+  const ratio = (a, b) => (b ? Number((a / b).toFixed(4)) : null);
+  return Object.fromEntries(V02.map(({ key, value, high, lowerIsDrier }) => {
+    const ok = days.filter((d) => value(d) != null && high(d) != null);
+    const pos = ok.filter((d) => d.hotspot); const neg = ok.filter((d) => !d.hotspot);
+    return [key, {
+      communityDays: ok.length,
+      missing: days.length - ok.length,
+      shareHigh: ratio(ok.filter(high).length, ok.length),
+      meanOnHotspotDays: mean(pos.map(value)),
+      meanOnNoHotspotDays: mean(neg.map(value)),
+      hitRate: ratio(pos.filter(high).length, pos.length),
+      falseAlarmRate: ratio(neg.filter(high).length, neg.length),
+      auc: auc(pos.map(value), neg.map(value), lowerIsDrier),
+    }];
+  }));
+}
+
 async function main() {
   await mkdir(CACHE_DIR, { recursive: true });
   const replay = JSON.parse(await readFile(FIRMS_FILE, 'utf8'));
@@ -328,6 +379,11 @@ async function main() {
       comparison: 'Descriptive means and a 2x2 table only; no machine learning, causal claim, confidence interval, or weight fitting.',
     },
     overall: combine(results),
+    v02PreRegistered: {
+      note: 'Thresholds fixed in docs/VALIDATION.md before computing: FFWI >= 50, Angstrom <= 2.5, VPD >= 2.7 kPa, gust Beaufort >= 6 (>= 39 km/h), v0.1 High/Very high, agreement >= 2 of 4. AUC = P(hotspot day more fire-prone than no-hotspot day), ties 0.5. Not tuned.',
+      overall: v02Metrics(results.flatMap((r) => r.days)),
+      byCommunity: Object.fromEntries(results.map((r) => [r.communityId, v02Metrics(r.days)])),
+    },
     communities: results,
   };
 
@@ -335,6 +391,7 @@ async function main() {
   console.log('Saved ' + path.relative(ROOT, RESULTS_FILE) + '.');
   console.log(JSON.stringify({
     overall: output.overall,
+    v02: output.v02PreRegistered.overall,
     communities: output.communities.map(({ community, metrics }) => ({ community, ...metrics })),
   }, null, 2));
 }
