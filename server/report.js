@@ -48,7 +48,7 @@ export { avoidRanges } from '../src/lib/prevention.js';
 const T = {
   es: {
     avoid: (r) => `🔴 Evite todo uso de fuego: ${r}.`,
-    avoidAll: '🔴 Hoy evite todo uso de fuego (06:00–18:00): no hay horas de menor propagación.',
+    avoidAll: '🔴 Hoy evite todo uso de fuego (06:00–18:00).',
     ifFire: 'Si en su comunidad se usa fuego de todos modos:',
     windows: (w) => `🟢 Horas de menor propagación (información, no autorización): ${w}.`,
     noWindows: '🟢 Hoy no hay horas de menor propagación: la única opción de menor riesgo es no usar fuego.',
@@ -60,11 +60,11 @@ const T = {
     pct: (name, p, d) => `• Pico de la tarde ${name}: más seco que el ${p}% de los últimos ${d} días aquí.`,
     hi: (h) => (h == null ? 'sin datos' : h ? 'alto' : 'no alto'),
     prob: (p, b, auc, brier) => `🛰️ Probabilidad estimada de detección satelital de fuego a ≤10 km hoy: ${p} % (promedio de temporada: ${b} %). Prueba 2026: AUC ${auc}, Brier ${brier}. Las detecciones reflejan sobre todo actividad de quema, no si el fuego se escapa; experimental.`,
-    label: '⚠️ Indicador experimental — no es un permiso. Quemar residuos agrarios está prohibido (DS 011-2026-MIDAGRI).',
+    label: '⚠️ Indicador experimental — no es un permiso. En el Perú, la quema al aire libre de residuos sólidos agrarios está prohibida, salvo las excepciones previstas en la normativa (DS 011-2026-MIDAGRI).',
   },
   en: {
     avoid: (r) => `🔴 Avoid any fire use: ${r}.`,
-    avoidAll: '🔴 Today avoid any fire use (06:00–18:00): there are no lowest-spread hours.',
+    avoidAll: '🔴 Today avoid any fire use (06:00–18:00).',
     ifFire: 'If your community uses fire anyway:',
     windows: (w) => `🟢 Lowest-spread hours (information, not authorization): ${w}.`,
     noWindows: '🟢 There are no lowest-spread hours today: the only lower-risk choice is not to use fire.',
@@ -76,7 +76,7 @@ const T = {
     pct: (name, p, d) => `• ${name} afternoon peak: drier than ${p}% of the last ${d} days here.`,
     hi: (h) => (h == null ? 'no data' : h ? 'high' : 'not high'),
     prob: (p, b, auc, brier) => `🛰️ Estimated probability of a satellite fire detection within 10 km today: ${p}% (season average: ${b}%). 2026 test: AUC ${auc}, Brier ${brier}. Detections mostly reflect burning activity, not whether a fire escapes; experimental.`,
-    label: '⚠️ Experimental indicator — not a permit. Burning agricultural waste is prohibited in Peru (DS 011-2026-MIDAGRI).',
+    label: '⚠️ Experimental indicator — not a permit. In Peru, open burning of agricultural solid waste is prohibited, except for the exceptions set out in the regulations (DS 011-2026-MIDAGRI).',
   },
 };
 
@@ -89,7 +89,6 @@ export function formatReport(summary, lang = 'es') {
   lines.push(summary.postpone || avoid.length === 12 ? s.avoidAll : s.avoid(avoid.map(span).join(', ')));
   lines.push(`💬 ${whyLine(summary, lang === 'en' ? 'en' : 'es')}`);
   lines.push('', s.ifFire);
-  lines.push(summary.postpone ? s.noWindows : s.windows(summary.windows.map(span).join(', ')));
   lines.push(...s.precautions, '', s.values);
   lines.push(...card.variables.map((v) => `• ${v.label}: ${v.value}`));
   const pr = summary.probability;

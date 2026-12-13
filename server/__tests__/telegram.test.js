@@ -44,19 +44,18 @@ const msg = (text, lang = 'es') => ({ message: { chat: { id: CHAT }, from: { lan
 const tap = (data, lang = 'es') => ({ callback_query: { id: 'q1', from: { language_code: lang }, message: { chat: { id: CHAT } }, data } });
 
 describe('report formatting', () => {
-  it('shows the hours to avoid first, then lower-spread hours and precautions, with the required label', () => {
+  it('shows the hours to avoid first, then precautions (no lowest-spread hours), with the required label', () => {
     for (const lang of ['es', 'en']) {
       const text = formatReport(summaryOf('calca'), lang);
       const lines = text.split('\n');
       expect(lines[2].startsWith('🔴')).toBe(true); // first content line = hours to avoid
-      expect(text.indexOf('🔴')).toBeLessThan(text.indexOf('🟢'));
+      expect(text).not.toMatch(/menor propagación|lowest[- ]spread|🟢/i);
       expect(text).not.toMatch(SAFE_WORDS);
     }
     const es = formatReport(summaryOf('calca'), 'es');
     expect(es).toContain('🔴 Evite todo uso de fuego: 10:00–18:00.');
-    expect(es).toContain('🟢 Horas de menor propagación (información, no autorización): 06:00–10:00.');
     expect(es).toContain('Si en su comunidad se usa fuego de todos modos:');
-    expect(es).toContain('Indicador experimental — no es un permiso. Quemar residuos agrarios está prohibido (DS 011-2026-MIDAGRI).');
+    expect(es).toContain('Indicador experimental — no es un permiso. En el Perú, la quema al aire libre de residuos sólidos agrarios está prohibida, salvo las excepciones previstas en la normativa (DS 011-2026-MIDAGRI).');
     expect(es).toMatch(/Días sin lluvia: .*14/);
   });
 

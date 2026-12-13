@@ -97,8 +97,8 @@ export function createRunCycle(getWeather = fetchHourly) {
         text: summary.postpone || !summary.windows.length
           ? es ? 'Mensaje: evitar todo uso de fuego hoy. Guion de radio y SMS listos.' : 'Message: avoid any fire use today. Radio script and SMS ready.'
           : es
-            ? `Mensaje: evitar todo uso de fuego ${avoidText(summary)}; menor propagación ${windows} (información, no autorización). Guion de radio y SMS listos.`
-            : `Message: avoid any fire use ${avoidText(summary)}; lowest spread ${windows} (information, not authorization). Radio script and SMS ready.`,
+            ? `Mensaje: evitar todo uso de fuego ${avoidText(summary)}; precauciones si se usa de todos modos (no es un permiso). Guion de radio y SMS listos.`
+            : `Message: avoid any fire use ${avoidText(summary)}; precautions if fire is used anyway (not a permit). Radio script and SMS ready.`,
       },
     ];
   };
