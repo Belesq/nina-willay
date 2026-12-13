@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  // Never inline fonts as data: URLs (the CSP allows font-src 'self' only).
+  build: { assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf)$/.test(file) ? false : undefined) },
   plugins: [
     react(),
     // Installable app for low connectivity. Only the app shell and our own static files are precached.
