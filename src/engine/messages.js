@@ -1,3 +1,4 @@
+import audioManifest from '../data/audio_manifest.json' with { type: 'json' };
 // Message builders (card, radio script, SMS, Quechua fragments). Pure functions of a dailySummary().
 const DISCLAIMER = 'Experimental indicator. Does not guarantee safety. Follow local rules and authorities.';
 
@@ -198,6 +199,8 @@ export const FRAGMENT_CATALOG = [
   { key: 'closing', es: 'Gracias. Cuidemos nuestra comunidad.', en: 'Thank you. Let us look after our community.' },
 ];
 const CATALOG = new Map(FRAGMENT_CATALOG.map((f) => [f.key, f]));
+// Keys with a real native-speaker recording (written by scripts/import_audio.mjs). Others stay TEMP AUDIO.
+export const RECORDED = new Set(audioManifest.keys ?? []);
 
 /** Hours 06–18 outside the lowest-spread windows, as contiguous ranges (same rule as src/lib/prevention.js avoidRanges). */
 function avoidSpans(summary) {
@@ -212,7 +215,7 @@ function avoidSpans(summary) {
 }
 
 export function quechuaFragments(summary) {
-  const frag = (key) => ({ ...CATALOG.get(key), file: `/audio/${key}.mp3`, qu: null, temp: true });
+  const frag = (key) => ({ ...CATALOG.get(key), file: `/audio/${key}.mp3`, qu: null, temp: !RECORDED.has(key) });
   const tomorrow = summary.dayOffset === 1;
   const high = ['High', 'Very high'].includes(summary.peak?.level);
   const out = [

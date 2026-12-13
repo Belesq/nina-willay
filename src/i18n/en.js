@@ -310,6 +310,9 @@ export default {
   phone: {
     title: 'Phone simulator',
     tempBadge: 'TEMP AUDIO, native Quechua recording pending',
+    tempShort: 'TEMP AUDIO',
+    recordedBadge: 'Native Quechua recording (with consent)',
+    recordedShort: 'Native recording',
     simulator: 'Simulator',
     sub: "What a community member would receive. Judges can't receive real calls from our Twilio trial account (it only calls verified numbers), so this is a simulator. Nothing is sent. Hours are {tz}.",
     phone: 'Simulated phone',

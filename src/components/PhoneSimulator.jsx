@@ -110,7 +110,7 @@ export default function PhoneSimulator({ summary }) {
   return (
     <section className="panel col-12" aria-labelledby="phone-h">
       <h2 id="phone-h">
-        {t('phone.title')} <Badge type="temp">{t('phone.tempBadge')}</Badge> <Badge type="demo">{t('phone.simulator')}</Badge>
+        {t('phone.title')} {fragments.some((f) => f.temp) && <Badge type="temp">{t('phone.tempBadge')}</Badge>}{fragments.some((f) => !f.temp) && <> <Badge type="real">{t('phone.recordedBadge')}</Badge></>} <Badge type="demo">{t('phone.simulator')}</Badge>
       </h2>
       <p className="sub">{t('phone.sub', { tz: t('time') })}</p>
       <div className="phone-layout">
@@ -155,7 +155,7 @@ export default function PhoneSimulator({ summary }) {
           <ol>
             {fragments.map((f, i) => (
               <li key={`${f.key}-${i}`} className={i === current ? 'playing' : ''} aria-current={i === current ? 'true' : undefined}>
-                <code>{f.key}</code>
+                <code>{f.key}</code> {f.temp ? <Badge type="temp">{t('phone.tempShort')}</Badge> : <Badge type="real">{t('phone.recordedShort')}</Badge>}
                 <span lang="qu" className={f.qu ? '' : 'pending'}>QU: {f.qu ?? t('phone.quPending')}</span>
                 <span lang="es">ES: {f.es}</span>
                 <span lang="en">EN: {f.en}</span>
