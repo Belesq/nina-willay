@@ -12,12 +12,14 @@ Nina Willay is a hackathon prototype. This note says what the app does with data
 
 ## The Telegram bot (the only data stored on a server)
 
-The Willaq channel is a real Telegram bot. Its data lives in an Upstash Redis database used by our Vercel functions.
+The Willaq channel is a real Telegram bot. Its data is stored in an **Upstash Redis** database in region **iad1 (Washington, D.C., USA)**, used only by our Vercel functions. Data from Peru is therefore stored in the United States.
 
 - **What is stored, exactly:** the Telegram chat number; the community you chose; your Telegram language (Spanish or English, to answer in it); whether you are a Willaq or a backup Willaq for a community; and for each daily alert, the community, the day and the times it was sent, reminded, confirmed (✅), relayed (📢) or escalated. Nothing else: no name, no username, no phone number, no location, no message text.
-- **Anonymous notices (/aviso):** only the community, the day and a 3-hour time block. They are stored without the chat number.
+- **Anonymous notices (/aviso):** only the community, the day and a 3-hour time block, stored **without any identifier** (no chat number, name or location). Each chat can send at most **3 notices per day**; to enforce this, a per-chat daily counter is kept on the server (it holds the chat number, is never shown or returned by any endpoint, expires after 30 days and is deleted by /stop). The map shows notices as "unverified community notice (Telegram)".
 - **30 days:** every stored item expires 30 days after it was last written. A short rate-limit counter (20 messages per minute per chat) expires after 2 minutes.
-- **/stop deletes everything** linked to your chat immediately: your chat record, your community, your Willaq role and your alerts. Only anonymous daily counters stay (for example "Calca: 3 alerts sent, 2 confirmed"), and they also expire after 30 days.
+- **/stop deletes everything** linked to your chat immediately: your chat record, your community, your Willaq role, your alerts and your notice counters.
+- **What /stop cannot delete:** anonymous notices you already sent with /aviso. They contain no identifier, so they cannot be traced back to your chat, and they expire after 30 days.
+- **Counters are anonymous.** The daily counts per community (for example "Calca: 3 alerts sent, 2 confirmed", median minutes to confirm, number of notices) contain no chat numbers or names. They stay after /stop and expire after 30 days.
 - **What is public:** `/api/log` and the "LIVE · Telegram" block in the app show only those anonymous counts per community and day, the median time to confirm and the anonymous notices. Chat numbers are never returned.
 - **Consent text shown on /start** (Spanish; English for English Telegram users):
 
