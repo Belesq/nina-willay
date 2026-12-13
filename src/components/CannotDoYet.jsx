@@ -1,3 +1,4 @@
+import { fieldN } from '../lib/fieldTest.js';
 import LegalNote from './LegalNote.jsx';
 import { rich, useLang } from '../i18n/index.jsx';
 
@@ -15,7 +16,7 @@ export default function CannotDoYet() {
           <h3>{t(`cdy.${s}.h`)}</h3>
           {s === 'legal' && <LegalNote />}
           <ul>
-            {t(`cdy.${s}.items`).map((x) => <li key={x}>{rich(x)}</li>)}
+            {t(`cdy.${s}.items`).map((x) => <li key={x}>{rich(x.replace('{n}', fieldN()))}</li>)}
           </ul>
         </div>
       ))}

@@ -36,7 +36,7 @@ import PhysicsExplainer from './PhysicsExplainer.jsx';
 import JuryCards from './JuryCards.jsx';
 import { useLiveLog } from '../lib/liveLog.js';
 import PrintableCard from './PrintableCard.jsx';
-import DeclarationLayer, { MapClickCatcher } from './DeclarationLayer.jsx';
+import DeclarationLayer from './DeclarationLayer.jsx';
 import DeclareForm from './DeclareForm.jsx';
 import { useDeclarations } from '../lib/declarations.js';
 import { loadSatellite, loadExampleDeclarations, SATELLITE_KIND } from '../lib/satellite.js';
@@ -137,7 +137,6 @@ export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [dayOffset, setDayOffset] = useState(0);
-  const [declaring, setDeclaring] = useState(false);
   const [draft, setDraft] = useState(null);
   const ownDeclarations = useDeclarations();
   // Anonymous community notices from the real Telegram channel (/api/log): community + day + time block only,
@@ -177,7 +176,7 @@ export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
   const [showProtected, setShowProtected] = useState(false);
   const [protectedAreas, setProtectedAreas] = useState(null);
   const [paError, setPaError] = useState(null);
-  const needAreas = showProtected || declaring || Boolean(draft);
+  const needAreas = showProtected || Boolean(draft);
   useEffect(() => {
     if (!needAreas || protectedAreas) return;
     let alive = true;
@@ -389,9 +388,8 @@ export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
           </h2>
           <p className="sub">{t('dash.mapSub')}</p>
           <CommunitySelector communities={allCommunities} selectedId={community.id} onSelect={setSelectedId} />
-          <CommunityMap communities={allCommunities} selectedId={community.id} onSelect={setSelectedId} picking={declaring} extraPoints={frameHotspots} visible={tab === 'map'}>
-            <MapClickCatcher active={declaring} onPick={(p) => { setDraft(p); setDeclaring(false); }} />
-            <PointPicker active={!declaring} onPick={setPoint} />
+          <CommunityMap communities={allCommunities} selectedId={community.id} onSelect={setSelectedId} extraPoints={frameHotspots} visible={tab === 'map'}>
+            <PointPicker active onPick={setPoint} />
             <PointMarker point={point} />
             <DeclarationLayer declarations={declarations} draft={draft} />
             <HotspotLayer checks={checks} selectedId={hotspotId} onSelect={setHotspotId} />
@@ -404,12 +402,12 @@ export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
           <DeclareForm
             communities={COMMUNITIES}
             draft={draft}
-            declaring={declaring}
-            setDeclaring={setDeclaring}
+            point={point}
+            setDraft={setDraft}
             declarations={declarations}
             protectedAreas={protectedAreas}
             suggestedWindow={summary && summary.dayOffset === 0 ? summary.windows[0] : null}
-            onDone={() => { setDraft(null); setDeclaring(false); }}
+            onDone={() => setDraft(null)}
           />
           <div className="layer-toggles">
             <label>

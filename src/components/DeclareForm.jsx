@@ -19,7 +19,7 @@ function ProtectedNote({ hit }) {
   );
 }
 
-export default function DeclareForm({ communities, draft, suggestedWindow, onDone, declaring, setDeclaring, declarations, protectedAreas }) {
+export default function DeclareForm({ communities, draft, suggestedWindow, onDone, point, setDraft, declarations, protectedAreas }) {
   const { t } = useLang();
   const near = draft ? nearest(draft, communities) : null;
   const [form, setForm] = useState(null);
@@ -57,9 +57,11 @@ export default function DeclareForm({ communities, draft, suggestedWindow, onDon
   return (
     <div className="declare">
       <div className="row">
-        <button type="button" className={declaring ? 'btn' : 'btn-ghost'} aria-pressed={declaring} onClick={() => { setDeclaring(!declaring); if (declaring) onDone(); }}>
-          {declaring ? t('decl.cancelPick') : t('decl.declare')}
+        {/* One map behaviour: a tap always shows the point's conditions. The notice uses the tapped point. */}
+        <button type="button" className="btn-ghost" disabled={!point && !draft} onClick={() => (draft ? onDone() : setDraft({ lat: point.lat, lon: point.lon }))}>
+          {draft ? t('decl.cancel') : t('decl.declare')}
         </button>
+        {!point && !draft && <span className="meta">{t('decl.tapFirst')}</span>}
         <Badge type="demo">{t('decl.demoBadge')}</Badge>
       </div>
 

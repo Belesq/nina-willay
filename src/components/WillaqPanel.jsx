@@ -104,6 +104,7 @@ export default function WillaqPanel({ summary }) {
       <h2 id="willaq-h">
         {t('willaq.title')} <Badge type="demoPeople">{t('willaq.badge')}</Badge>
       </h2>
+      <p className="willaq-demo-note"><strong>{t('willaq.demoNote')}</strong></p>
       <p className="sub">{t('willaq.sub', { s: DEMO_TIMEOUT_S, tz: t('time') })}</p>
       <div className="willaq-grid">
         {[

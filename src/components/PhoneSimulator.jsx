@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../i18n/index.jsx';
-import { smsText, voiceFragments } from '../lib/prevention.js';
+import { smsShort, voiceFragments } from '../lib/prevention.js';
 import { appendLog } from '../lib/auditLog.js';
 import Badge from './Badge.jsx';
 
@@ -55,7 +55,7 @@ export default function PhoneSimulator({ summary }) {
   const [modes, setModes] = useState({});
   const ctl = useRef({ cancelled: false, cleanup: null });
   const fragments = voiceFragments(summary);
-  const sms = smsText(summary, lang);
+  const sms = smsShort(summary); // exactly what the server sends
 
   // Browsers load TTS voices lazily: ask early so the first fragment can use them.
   useEffect(() => {
@@ -123,7 +123,7 @@ export default function PhoneSimulator({ summary }) {
           {view === 'sms' ? (
             <div className="phone-screen" role="tabpanel">
               <p className="phone-sender">NINA WILLAY</p>
-              <p className="sms" lang={lang}>{sms}</p>
+              <p className="sms" lang="es">{sms}</p>
               <p className="phone-meta">{t('phone.chars', { n: sms.length, count: sms.length > 160 ? '2 SMS' : '1 SMS' })}</p>
             </div>
           ) : (

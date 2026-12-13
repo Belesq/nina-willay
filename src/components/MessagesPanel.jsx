@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { radioScript, smsText } from '../lib/prevention.js';
+import { radioScript, smsShort } from '../lib/prevention.js';
 import { appendLog } from '../lib/auditLog.js';
 import { LANGS, useLang } from '../i18n/index.jsx';
 import Badge from './Badge.jsx';
@@ -12,7 +12,8 @@ export default function MessagesPanel({ summary }) {
   useEffect(() => setLang(uiLang), [uiLang]);
   const [copied, setCopied] = useState(null);
   const script = radioScript(summary, lang);
-  const sms = smsText(summary, lang);
+  // Exactly the SMS the server sends (Spanish, one GSM-7 segment, why line and /explica link).
+  const sms = smsShort(summary);
   const words = script.split(/\s+/).length;
 
   async function copy(kind, text) {
@@ -50,7 +51,8 @@ export default function MessagesPanel({ summary }) {
       </div>
 
       <h3 style={{ fontSize: '.95rem', margin: '16px 0 8px' }}>SMS</h3>
-      <p className="sms" lang={lang}>{sms}</p>
+      <p className="sms" lang="es">{sms}</p>
+      <p className="meta">{t('msg.smsReal')}</p>
       <div className="row">
         <button className="btn-ghost" type="button" onClick={() => copy('sms', sms)}>{t('msg.copySms')}</button>
         <span className="meta">{t('msg.chars', { n: sms.length })}{sms.length > 160 ? t('msg.moreSms') : t('msg.oneSms')}</span>
