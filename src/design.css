@@ -410,11 +410,11 @@ input[type='radio'], input[type='checkbox'] { width: 20px; height: 20px; margin:
   --bg: #f8f2e5;
   --surface: #fffdf8;
   --ink: #203b32;
-  --muted: #527866;
+  --muted: #3f6152;
   --line: #d8d2c3;
   --accent: #ad4329;
   --accent-ink: #fffdf8;
-  --low: #527866;
+  --low: #3f6152;
   --window: #e3ece3;
   --content: 1320px;
 }
