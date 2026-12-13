@@ -1,6 +1,6 @@
 # Nina Willay
 
-**Live demo:** https://nina-willay-five.vercel.app · **System status:** https://nina-willay-five.vercel.app/estado · **Repo:** https://github.com/Belesq/nina-willay · **Video:** *(add unlisted YouTube link)*
+**Live demo:** https://nina-willay-five.vercel.app · **System status:** https://nina-willay-five.vercel.app/estado · **Repo:** https://github.com/Belesq/nina-willay · **Video:** https://youtu.be/2Z9VDjvH3k4
 
 Built for the Blind Spot Hackathon 2026 (24 hours, team of four).
 
@@ -61,7 +61,7 @@ Only what was built in the 24 hours is judged, so here is what the app does. ✅
 | The cycle runs by itself once per Cusco day when the app is opened (not a scheduled server job) | ✅ |
 | Explanation card (status, variables, why, source and time, uncertainty, advice) | ✅ |
 | Radio script (EN/ES) and SMS text | ✅ |
-| Phone simulator (SMS and voice call with transcript): **DEMO**, Quechua recordings by a native speaker (initials only, consent recorded) for 21 phrases (greeting, the 5 communities, today/tomorrow, the hours 06–17 and "to"); the rest still provisional Spanish; nothing is sent. Real voice/SMS: see the Twilio row below | ✅ |
+| Phone simulator (SMS and voice call with transcript): **DEMO**, Quechua recordings by a native speaker (initials only, consent recorded) for 21 phrases: the greeting, the 5 community names (Calca, Pisac, Urubamba, Ollantaytambo, Chinchero), the days (today, tomorrow), the hours 06–17 and "to". Still provisional Spanish: `alert_high`, `avoid_all`, `precautions`, `not_permit` and `press_one` (so the real phone call is still spoken in Spanish); nothing is sent. Real voice/SMS: see the Twilio row below | ✅ |
 | Willaq panel in the web app (assign, confirm, escalate): **DEMO** roles; the real flow is Telegram/call/SMS | ✅ |
 | **Real** Willaq channel on Telegram: 05:00 alert, ✅ confirmation and 📢 relayed buttons, reminder at 2 h and escalation at 4 h, anonymous /aviso notices (max 3 per chat per day), public anonymous log in the app — tested by the team; field test with volunteers on Dec 13 | ✅ |
 | Printable A5 card (SVG download) | ✅ |
@@ -95,7 +95,7 @@ Rough but working beats polished but fake: every screen is labelled **REAL DATA*
 ## 6. Demo
 
 - **Public URL:** https://nina-willay-five.vercel.app
-- **Video (max 2:00):** *(add link)*
+- **Video (max 2:00):** https://youtu.be/2Z9VDjvH3k4
 
 A judge's path: pick a community, press **Run today's cycle**, read the explanation card, open the radio script and phone simulator, declare a burn on the map, and check the satellite cross-check and Bayesian view.
 

@@ -39,7 +39,7 @@ This file mirrors the in-app "What Nina Willay cannot do yet" page (`src/compone
 
 ## Language
 
-- **Quechua recordings by a native speaker (initials only, consent recorded) for 21 phrases (greeting, the 5 communities, today/tomorrow, the hours 06–17 and "to"); the rest still provisional Spanish.** Each fragment without a recording is labelled "Provisional Spanish audio (Quechua recording in progress)". Recordings from an earlier phrase list that no longer match the current text (e.g. "lower-risk hours", "postpone the burn") were not published.
+- **Quechua recordings by a native speaker (initials only, consent recorded) for 21 phrases: the greeting, the 5 community names (Calca, Pisac, Urubamba, Ollantaytambo, Chinchero), the days (today, tomorrow), the hours 06–17 and "to". Still provisional Spanish: `alert_high`, `avoid_all`, `precautions`, `not_permit` and `press_one` (so the real phone call is still spoken in Spanish).** Each fragment without a recording is labelled "Provisional Spanish audio (Quechua recording in progress)". Recordings from an earlier phrase list that no longer match the current text (e.g. "lower-risk hours", "postpone the burn") were not published.
 - **The project name** ("nina" for fire, "willay" for to tell or warn) is still to be confirmed by a native speaker.
 - **The interface, radio script, SMS and A5 card are in English and Spanish.** The Spanish text was written with AI help and has not been reviewed with community leaders yet.
 

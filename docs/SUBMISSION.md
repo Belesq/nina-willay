@@ -14,7 +14,7 @@ https://github.com/Belesq/nina-willay
 
 ### 2. Demo video (max 2:00, English)
 
-*(Team: paste the unlisted YouTube link here once uploaded.)*
+https://youtu.be/2Z9VDjvH3k4
 
 Public app: https://nina-willay-five.vercel.app
 
