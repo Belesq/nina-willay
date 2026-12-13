@@ -366,7 +366,7 @@ export default {
       { title: 'Who uses what, and Simple mode', text: 'Each person has a path. Simple mode (/simple) is for the Willaq and the community: big text, what to do today, an audio button and precaution pictures.' },
       { title: 'Map and live satellites', text: 'Declarations, the historical replay and NASA FIRMS detections from the last 48 h. A detection is not a confirmed fire, and nobody is blamed.' },
       { title: 'Tap your field', text: 'Tap any point on the map: weather, hours to avoid fire, indices, slope and estimated dry-grass moisture for that spot. Rounded to 0.01° and never stored.' },
-      { title: 'What it cannot do yet', text: 'Honest limits: approximate locations, gridded weather, no native Quechua audio yet, the probability is only for five communities. Read this before trusting it.' },
+      { title: 'What it cannot do yet', text: 'Honest limits: approximate locations, gridded weather, Quechua audio for 21 of 36 phrases, the probability is only for five communities. Read this before trusting it.' },
     ],
   },
   dash: {
@@ -777,7 +777,7 @@ export default {
     language: {
       h: 'Language',
       items: [
-        '<b>Quechua audio is not recorded yet.</b> The phone simulator plays a Spanish synthetic voice or silence instead (labelled "Provisional Spanish audio (Quechua recording in progress)"). Only recordings by native speakers will count. Machine translation is not presented as reliable.',
+        "<b>Quechua recordings by a native speaker (initials only, consent recorded) for 21 phrases (greeting, the 5 communities, today/tomorrow, the hours 06–17 and \"to\"); the rest still provisional Spanish.</b> Fragments without a recording are labelled \"Provisional Spanish audio (Quechua recording in progress)\".",
         '<b>The project name</b> (“nina” for fire, “willay” for to tell or warn) is still to be confirmed by a native speaker.',
         '<b>The interface, radio script, SMS and A5 card are in English and Spanish.</b> The Spanish text was written with AI help and has not been reviewed with community leaders yet.',
       ],

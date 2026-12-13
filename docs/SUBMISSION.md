@@ -32,7 +32,7 @@ ES: No tiene relación con ninawillay.earth (un registro histórico de puntos de
 
 ### Field test summary
 
-**Field test (13 Dec 2026, informal, not a validation).** N volunteers + 1 community member (brief verbal meeting). Real log: 7 Telegram alerts sent (manually with force=1, not the 05:00 cron), 1 ✅ received (median 2 min), 0 📢 relayed, 0 escalated.
+**Field test (13 Dec 2026, informal, not a validation).** 4 volunteers + 1 community member (brief verbal meeting). Real log: 7 Telegram alerts sent (manually with force=1, not the 05:00 cron), 1 ✅ received (median 2 min), 0 📢 relayed, 0 escalated.
 Feedback: main idea understood (avoid fire at critical hours); the message was too long and technical. Same day we shortened it to plain words, moved technical details behind a 📊 button, and prepared Quechua audio. Details: [`docs/FIELD_TEST.md`](docs/FIELD_TEST.md).
 
 ### 4. Description (1958 characters, limit ~2,000)

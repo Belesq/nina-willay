@@ -31,7 +31,7 @@ This file mirrors the in-app "What Nina Willay cannot do yet" page (`src/compone
 ## Community data and people
 
 - **Declarations, logs, Willaq events and people are demo data**, stored only in this browser (localStorage), with no shared register and no user accounts. The only server-side data belongs to the Telegram channel (see [PRIVACY.md](PRIVACY.md)).
-- **The Willaq is a real Telegram channel, tested by the team and N volunteers on 13 Dec (docs/FIELD_TEST.md).** REAL now: the 05:00 Telegram alert, the ✅ confirmation and 📢 relayed buttons, the reminder at 2 h and escalation at 4 h, the public anonymous log, and SMS and voice calls through a Twilio trial account. Still DEMO: the Willaq panel with fictional people.
+- **The Willaq is a real Telegram channel, tested by the team and 4 volunteers on 13 Dec (docs/FIELD_TEST.md).** REAL now: the 05:00 Telegram alert, the ✅ confirmation and 📢 relayed buttons, the reminder at 2 h and escalation at 4 h, the public anonymous log, and SMS and voice calls through a Twilio trial account. Still DEMO: the Willaq panel with fictional people.
 - **The 05:00 alert depends on free schedulers.** On the Vercel Hobby plan the daily job runs once a day and may fire any time within that hour; the 30-minute escalation check runs on GitHub Actions, which can be delayed. In the web app itself the cycle runs when the app is opened.
 - **Channel labels.** Telegram = REAL. Voice/SMS = REAL on a Twilio trial account (verified numbers only, trial notice at the start of each call). The in-app phone simulator = DEMO: it sends nothing. Offline mode = the last saved alert, not new weather.
 - **Willaq confirmations are recorded live only on Telegram, and only for our own test chats; they never verify that a warning reached every household.** Telegram alerts and ✅ confirmations are real and counted in the public log; voice calls and SMS run on a Twilio trial (verified numbers only). We did not test delivery with community phones, radios or networks, and offline mode only works after one visit with internet: it shows the last saved alert for a community, not new weather. We cannot show that a warning reached anyone in a community.
@@ -39,7 +39,7 @@ This file mirrors the in-app "What Nina Willay cannot do yet" page (`src/compone
 
 ## Language
 
-- **Quechua audio is not recorded yet.** The phone simulator plays a Spanish synthetic voice or silence instead (labelled "Provisional Spanish audio (Quechua recording in progress)"). Only recordings by native speakers will count. Machine translation is not presented as reliable.
+- **Quechua recordings by a native speaker (initials only, consent recorded) for 21 phrases (greeting, the 5 communities, today/tomorrow, the hours 06–17 and "to"); the rest still provisional Spanish.** Each fragment without a recording is labelled "Provisional Spanish audio (Quechua recording in progress)". Recordings from an earlier phrase list that no longer match the current text (e.g. "lower-risk hours", "postpone the burn") were not published.
 - **The project name** ("nina" for fire, "willay" for to tell or warn) is still to be confirmed by a native speaker.
 - **The interface, radio script, SMS and A5 card are in English and Spanish.** The Spanish text was written with AI help and has not been reviewed with community leaders yet.
 

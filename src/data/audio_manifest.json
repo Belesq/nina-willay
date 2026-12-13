@@ -1,1 +1,26 @@
-{ "note": "Keys with a real native-speaker recording in public/audio/. Written by scripts/import_audio.mjs.", "keys": [] }
+{
+  "note": "Keys with a real native-speaker recording in public/audio/. Written by scripts/import_audio.mjs.",
+  "keys": [
+    "greeting",
+    "community_calca",
+    "community_pisac",
+    "community_urubamba",
+    "community_ollantaytambo",
+    "community_chinchero",
+    "day_today",
+    "day_tomorrow",
+    "to",
+    "hour_06",
+    "hour_07",
+    "hour_08",
+    "hour_09",
+    "hour_10",
+    "hour_11",
+    "hour_12",
+    "hour_13",
+    "hour_14",
+    "hour_15",
+    "hour_16",
+    "hour_17"
+  ]
+}

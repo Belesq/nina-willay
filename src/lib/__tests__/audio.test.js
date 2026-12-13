@@ -18,8 +18,10 @@ describe('audio import', () => {
     const a = ffmpegArgs('in.m4a', 'out.mp3');
     expect(a.join(' ')).toMatch(/-ac 1 .*silenceremove.*areverse.*loudnorm.*-b:a 64k out\.mp3$/);
   });
-  it('lists only catalog keys that have an mp3 (none yet)', () => {
-    expect(recordedKeys(path.resolve(__dirname, '../../../public/audio'))).toEqual([]);
+  it('lists only catalog keys that have an mp3 (21 native recordings)', () => {
+    const keys = recordedKeys(path.resolve(__dirname, '../../../public/audio'));
+    expect(keys).toHaveLength(21);
+    expect(keys.every((k) => FRAGMENT_CATALOG.some((c) => c.key === k))).toBe(true);
   });
   it('converts a real file when ffmpeg-static is installed', async () => {
     let ffmpeg = null;
@@ -42,13 +44,10 @@ describe('audio import', () => {
 describe('phone simulator uses real files when present', () => {
   it('marks only keys without a recording as TEMP', () => {
     const s = dailySummary(COMMUNITIES[0], { source: 't', fetchedAt: new Date().toISOString(), hours: [] }, 0);
-    expect(quechuaFragments(s).every((f) => f.temp)).toBe(true);
-    RECORDED.add('greeting');
-    try {
-      const f = quechuaFragments(s);
-      expect(f.find((x) => x.key === 'greeting').temp).toBe(false);
-      expect(f.filter((x) => x.key !== 'greeting').every((x) => x.temp)).toBe(true);
-    } finally { RECORDED.delete('greeting'); }
+    const f = quechuaFragments(s);
+    expect(f.every((x) => x.temp === !RECORDED.has(x.key))).toBe(true);
+    expect(f.find((x) => x.key === 'greeting').temp).toBe(false);
+    expect(f.some((x) => x.temp)).toBe(true); // e.g. not_permit is still provisional
     expect(FRAGMENT_CATALOG.length).toBe(36);
   });
 });

@@ -1,3 +1,4 @@
+import { RECORDED } from '../../engine/messages.js';
 import { describe, expect, it } from 'vitest';
 import { avoidRanges, preventionCard, radioScript, smsText, voiceFragments } from '../prevention.js';
 import { buildA5Svg } from '../a5card.js';
@@ -55,9 +56,9 @@ describe('prevention framing', () => {
     expect(voiceFragments(s).some((f) => f.key === 'avoid_all')).toBe(true);
   });
 
-  it('keeps the voice fragments TEMP with no machine-translated Quechua', () => {
+  it('marks TEMP only fragments without a native recording, and never machine-translates Quechua', () => {
     for (const f of voiceFragments(summary(true))) {
-      expect(f.temp).toBe(true);
+      expect(f.temp).toBe(!RECORDED.has(f.key));
       expect(f.qu).toBeNull();
     }
   });
