@@ -1,0 +1,2754 @@
+{
+  "title": "Exploratory sanity check — not a validation",
+  "generatedAt": "2026-12-12T22:58:57.896Z",
+  "studyPeriod": {
+    "start": "2026-09-01",
+    "end": "2026-10-31",
+    "daysPerCommunity": 61
+  },
+  "weatherLookbackPeriod": {
+    "start": "2026-08-15",
+    "end": "2026-10-31"
+  },
+  "data": {
+    "weatherSource": "Open-Meteo Historical Weather API archive endpoint",
+    "weatherEndpoint": "https://archive-api.open-meteo.com/v1/archive",
+    "weatherTimeZone": "America/Lima",
+    "weatherVariables": [
+      "temperature_2m",
+      "relative_humidity_2m",
+      "wind_speed_10m",
+      "precipitation"
+    ],
+    "weatherUnits": {
+      "temperature_2m": "°C",
+      "relative_humidity_2m": "%",
+      "wind_speed_10m": "km/h",
+      "precipitation": "mm"
+    },
+    "weatherRetrievedAt": "2026-12-12T22:58:57.896Z",
+    "firmsSource": "NASA FIRMS",
+    "firmsReplayFile": "src/data/firms_replay.json",
+    "firmsReplayDateRange": {
+      "start": "2026-09-01",
+      "end": "2026-10-31"
+    },
+    "firmsAcquisitionTime": "UTC, converted to America/Lima for daily grouping",
+    "firmsDetectionsInReplay": 621,
+    "firmsProducts": [
+      "VIIRS_SNPP_NRT",
+      "VIIRS_NOAA20_NRT",
+      "VIIRS_NOAA21_NRT"
+    ],
+    "communitySource": "src/data/communities.js; approximate district-capital coordinates",
+    "hotspotCommunityDays": 46
+  },
+  "method": {
+    "eventDefinition": "A community-day is a hotspot day when one or more replay detections are within 10 km of that community point on the same America/Lima calendar date; FIRMS UTC acquisition dates and times are converted before grouping.",
+    "timeWindow": "Daily maximum is computed from hourly records at 06:00 through 16:00 local time (the 17:00 boundary is exclusive).",
+    "indicator": "The unchanged src/engine/risk.js hourlyRisk formula is applied to each hour; dry days come from daysSinceRain using all available prior archive hours.",
+    "rainThreshold": "daysSinceRain counts precipitation >= 1 mm; archive lookback begins 2026-08-15, so values without a rain record are lower bounds over the available history.",
+    "highThreshold": "High/Very high is determined by the level returned from src/engine/risk.js for the daily maximum.",
+    "tableUnit": "Community-days. The same detection may match more than one 10 km community radius; this is not a count of independent fires.",
+    "comparison": "Descriptive means and a 2x2 table only; no machine learning, causal claim, confidence interval, or weight fitting."
+  },
+  "overall": {
+    "communityDays": 305,
+    "scoredCommunityDays": 305,
+    "unscoredCommunityDays": 0,
+    "hotspotCommunityDays": 46,
+    "noHotspotCommunityDays": 259,
+    "meanDailyMaxWithHotspots": 66.22,
+    "meanDailyMaxWithoutHotspots": 58.28,
+    "meanDifferenceHotspotMinusNoHotspot": 7.94,
+    "hotspotDaysHighOrVeryHigh": 46,
+    "shareHotspotDaysHighOrVeryHigh": 1,
+    "confusionMatrix": {
+      "highOrVeryHigh": {
+        "hotspot": 46,
+        "noHotspot": 222
+      },
+      "lowOrModerate": {
+        "hotspot": 0,
+        "noHotspot": 37
+      }
+    }
+  },
+  "communities": [
+    {
+      "community": "Calca",
+      "communityId": "calca",
+      "coordinates": {
+        "latitude": -13.3211,
+        "longitude": -71.9556,
+        "approximateDistrictCapital": true
+      },
+      "weatherGrid": {
+        "latitude": -13.391915,
+        "longitude": -71.98355,
+        "requestedPointOffsetKm": 8.43,
+        "elevationM": 2936,
+        "hourlyRows": 1872,
+        "missingValues": {
+          "temperature_2m": 0,
+          "relative_humidity_2m": 0,
+          "wind_speed_10m": 0,
+          "precipitation": 0
+        }
+      },
+      "firmsDetectionsWithin10Km": 85,
+      "days": [
+        {
+          "date": "2026-09-01",
+          "dailyMax": 51,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-02",
+          "dailyMax": 52,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-03",
+          "dailyMax": 50,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-04",
+          "dailyMax": 57,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-05",
+          "dailyMax": 54,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-06",
+          "dailyMax": 55,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-07",
+          "dailyMax": 57,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-08",
+          "dailyMax": 58,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-09",
+          "dailyMax": 61,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-10",
+          "dailyMax": 59,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-11",
+          "dailyMax": 41,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-12",
+          "dailyMax": 41,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-13",
+          "dailyMax": 45,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-14",
+          "dailyMax": 42,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-15",
+          "dailyMax": 47,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-16",
+          "dailyMax": 44,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-17",
+          "dailyMax": 47,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-18",
+          "dailyMax": 20,
+          "level": "Low",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-19",
+          "dailyMax": 50,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-20",
+          "dailyMax": 46,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-21",
+          "dailyMax": 50,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-22",
+          "dailyMax": 40,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-23",
+          "dailyMax": 51,
+          "level": "High",
+          "hotspot": true,
+          "hotspotDetections": 16,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-24",
+          "dailyMax": 53,
+          "level": "High",
+          "hotspot": true,
+          "hotspotDetections": 2,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-25",
+          "dailyMax": 56,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-26",
+          "dailyMax": 56,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-27",
+          "dailyMax": 53,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-28",
+          "dailyMax": 53,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-29",
+          "dailyMax": 54,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-30",
+          "dailyMax": 60,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-01",
+          "dailyMax": 63,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-02",
+          "dailyMax": 65,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-03",
+          "dailyMax": 71,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-04",
+          "dailyMax": 66,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-05",
+          "dailyMax": 74,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-06",
+          "dailyMax": 68,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 18,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-07",
+          "dailyMax": 67,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-08",
+          "dailyMax": 65,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-09",
+          "dailyMax": 69,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 15,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-10",
+          "dailyMax": 63,
+          "level": "High",
+          "hotspot": true,
+          "hotspotDetections": 13,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-11",
+          "dailyMax": 69,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 17,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-12",
+          "dailyMax": 75,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 4,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-13",
+          "dailyMax": 74,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-14",
+          "dailyMax": 72,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-15",
+          "dailyMax": 66,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-16",
+          "dailyMax": 60,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-17",
+          "dailyMax": 66,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-18",
+          "dailyMax": 59,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-19",
+          "dailyMax": 61,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-20",
+          "dailyMax": 59,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-21",
+          "dailyMax": 52,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-22",
+          "dailyMax": 51,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-23",
+          "dailyMax": 32,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-24",
+          "dailyMax": 38,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-25",
+          "dailyMax": 43,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-26",
+          "dailyMax": 42,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-27",
+          "dailyMax": 47,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-28",
+          "dailyMax": 48,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-29",
+          "dailyMax": 39,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-30",
+          "dailyMax": 47,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-31",
+          "dailyMax": 46,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        }
+      ],
+      "metrics": {
+        "communityDays": 61,
+        "scoredDays": 61,
+        "unscoredDays": 0,
+        "hotspotDays": 7,
+        "noHotspotDays": 54,
+        "meanDailyMaxWithHotspots": 64,
+        "meanDailyMaxWithoutHotspots": 53.19,
+        "meanDifferenceHotspotMinusNoHotspot": 10.81,
+        "hotspotDaysHighOrVeryHigh": 7,
+        "shareHotspotDaysHighOrVeryHigh": 1,
+        "confusionMatrix": {
+          "highOrVeryHigh": {
+            "hotspot": 7,
+            "noHotspot": 43
+          },
+          "lowOrModerate": {
+            "hotspot": 0,
+            "noHotspot": 11
+          }
+        }
+      }
+    },
+    {
+      "community": "Pisac",
+      "communityId": "pisac",
+      "coordinates": {
+        "latitude": -13.4206,
+        "longitude": -71.8506,
+        "approximateDistrictCapital": true
+      },
+      "weatherGrid": {
+        "latitude": -13.462214,
+        "longitude": -71.884735,
+        "requestedPointOffsetKm": 5.92,
+        "elevationM": 2978,
+        "hourlyRows": 1872,
+        "missingValues": {
+          "temperature_2m": 0,
+          "relative_humidity_2m": 0,
+          "wind_speed_10m": 0,
+          "precipitation": 0
+        }
+      },
+      "firmsDetectionsWithin10Km": 10,
+      "days": [
+        {
+          "date": "2026-09-01",
+          "dailyMax": 59,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-02",
+          "dailyMax": 59,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-03",
+          "dailyMax": 58,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-04",
+          "dailyMax": 62,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-05",
+          "dailyMax": 54,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-06",
+          "dailyMax": 51,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-07",
+          "dailyMax": 49,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-08",
+          "dailyMax": 50,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-09",
+          "dailyMax": 57,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-10",
+          "dailyMax": 53,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-11",
+          "dailyMax": 35,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-12",
+          "dailyMax": 32,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-13",
+          "dailyMax": 44,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-14",
+          "dailyMax": 43,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-15",
+          "dailyMax": 41,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-16",
+          "dailyMax": 45,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-17",
+          "dailyMax": 51,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-18",
+          "dailyMax": 30,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-19",
+          "dailyMax": 57,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-20",
+          "dailyMax": 55,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-21",
+          "dailyMax": 58,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-22",
+          "dailyMax": 46,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-23",
+          "dailyMax": 51,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-24",
+          "dailyMax": 62,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-25",
+          "dailyMax": 63,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-26",
+          "dailyMax": 70,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-27",
+          "dailyMax": 62,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-28",
+          "dailyMax": 59,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-29",
+          "dailyMax": 57,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-30",
+          "dailyMax": 63,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-01",
+          "dailyMax": 69,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-02",
+          "dailyMax": 60,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-03",
+          "dailyMax": 63,
+          "level": "High",
+          "hotspot": true,
+          "hotspotDetections": 3,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-04",
+          "dailyMax": 61,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-05",
+          "dailyMax": 70,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-06",
+          "dailyMax": 58,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-07",
+          "dailyMax": 60,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-08",
+          "dailyMax": 60,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-09",
+          "dailyMax": 62,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-10",
+          "dailyMax": 62,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-11",
+          "dailyMax": 59,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-12",
+          "dailyMax": 64,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-13",
+          "dailyMax": 69,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-14",
+          "dailyMax": 61,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-15",
+          "dailyMax": 60,
+          "level": "High",
+          "hotspot": true,
+          "hotspotDetections": 1,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-16",
+          "dailyMax": 56,
+          "level": "High",
+          "hotspot": true,
+          "hotspotDetections": 6,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-17",
+          "dailyMax": 63,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-18",
+          "dailyMax": 57,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-19",
+          "dailyMax": 58,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-20",
+          "dailyMax": 56,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-21",
+          "dailyMax": 46,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-22",
+          "dailyMax": 41,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-23",
+          "dailyMax": 33,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-24",
+          "dailyMax": 29,
+          "level": "Low",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-25",
+          "dailyMax": 34,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-26",
+          "dailyMax": 34,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-27",
+          "dailyMax": 37,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-28",
+          "dailyMax": 39,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-29",
+          "dailyMax": 32,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-30",
+          "dailyMax": 41,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-31",
+          "dailyMax": 36,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        }
+      ],
+      "metrics": {
+        "communityDays": 61,
+        "scoredDays": 61,
+        "unscoredDays": 0,
+        "hotspotDays": 3,
+        "noHotspotDays": 58,
+        "meanDailyMaxWithHotspots": 59.67,
+        "meanDailyMaxWithoutHotspots": 52.19,
+        "meanDifferenceHotspotMinusNoHotspot": 7.48,
+        "hotspotDaysHighOrVeryHigh": 3,
+        "shareHotspotDaysHighOrVeryHigh": 1,
+        "confusionMatrix": {
+          "highOrVeryHigh": {
+            "hotspot": 3,
+            "noHotspot": 42
+          },
+          "lowOrModerate": {
+            "hotspot": 0,
+            "noHotspot": 16
+          }
+        }
+      }
+    },
+    {
+      "community": "Urubamba",
+      "communityId": "urubamba",
+      "coordinates": {
+        "latitude": -13.3056,
+        "longitude": -72.1161,
+        "approximateDistrictCapital": true
+      },
+      "weatherGrid": {
+        "latitude": -13.321616,
+        "longitude": -72.1644,
+        "requestedPointOffsetKm": 5.52,
+        "elevationM": 2872,
+        "hourlyRows": 1872,
+        "missingValues": {
+          "temperature_2m": 0,
+          "relative_humidity_2m": 0,
+          "wind_speed_10m": 0,
+          "precipitation": 0
+        }
+      },
+      "firmsDetectionsWithin10Km": 159,
+      "days": [
+        {
+          "date": "2026-09-01",
+          "dailyMax": 63,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-02",
+          "dailyMax": 63,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-03",
+          "dailyMax": 64,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-04",
+          "dailyMax": 63,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-05",
+          "dailyMax": 61,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-06",
+          "dailyMax": 58,
+          "level": "High",
+          "hotspot": true,
+          "hotspotDetections": 2,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-07",
+          "dailyMax": 62,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-08",
+          "dailyMax": 60,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-09",
+          "dailyMax": 63,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-10",
+          "dailyMax": 57,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-11",
+          "dailyMax": 40,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-12",
+          "dailyMax": 42,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-13",
+          "dailyMax": 48,
+          "level": "High",
+          "hotspot": true,
+          "hotspotDetections": 1,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-14",
+          "dailyMax": 43,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-15",
+          "dailyMax": 48,
+          "level": "High",
+          "hotspot": true,
+          "hotspotDetections": 3,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-16",
+          "dailyMax": 50,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-17",
+          "dailyMax": 49,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-18",
+          "dailyMax": 35,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-19",
+          "dailyMax": 52,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-20",
+          "dailyMax": 56,
+          "level": "High",
+          "hotspot": true,
+          "hotspotDetections": 1,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-21",
+          "dailyMax": 58,
+          "level": "High",
+          "hotspot": true,
+          "hotspotDetections": 1,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-22",
+          "dailyMax": 53,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-23",
+          "dailyMax": 64,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-24",
+          "dailyMax": 60,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-25",
+          "dailyMax": 72,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-26",
+          "dailyMax": 65,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-27",
+          "dailyMax": 55,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-28",
+          "dailyMax": 65,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-29",
+          "dailyMax": 65,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-30",
+          "dailyMax": 66,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-01",
+          "dailyMax": 72,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 5,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-02",
+          "dailyMax": 70,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 39,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-03",
+          "dailyMax": 72,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 54,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-04",
+          "dailyMax": 74,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 9,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-05",
+          "dailyMax": 72,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 22,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-06",
+          "dailyMax": 75,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 10,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-07",
+          "dailyMax": 75,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-08",
+          "dailyMax": 66,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-09",
+          "dailyMax": 69,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-10",
+          "dailyMax": 74,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 2,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-11",
+          "dailyMax": 69,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-12",
+          "dailyMax": 73,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-13",
+          "dailyMax": 71,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-14",
+          "dailyMax": 74,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-15",
+          "dailyMax": 67,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-16",
+          "dailyMax": 68,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-17",
+          "dailyMax": 74,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-18",
+          "dailyMax": 67,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 1,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-19",
+          "dailyMax": 67,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 7,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-20",
+          "dailyMax": 64,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-21",
+          "dailyMax": 58,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-22",
+          "dailyMax": 58,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-23",
+          "dailyMax": 60,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-24",
+          "dailyMax": 60,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-25",
+          "dailyMax": 62,
+          "level": "High",
+          "hotspot": true,
+          "hotspotDetections": 1,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-26",
+          "dailyMax": 60,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-27",
+          "dailyMax": 63,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-28",
+          "dailyMax": 60,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-29",
+          "dailyMax": 58,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-30",
+          "dailyMax": 65,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 1,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-31",
+          "dailyMax": 67,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        }
+      ],
+      "metrics": {
+        "communityDays": 61,
+        "scoredDays": 61,
+        "unscoredDays": 0,
+        "hotspotDays": 16,
+        "noHotspotDays": 45,
+        "meanDailyMaxWithHotspots": 64.88,
+        "meanDailyMaxWithoutHotspots": 61.02,
+        "meanDifferenceHotspotMinusNoHotspot": 3.86,
+        "hotspotDaysHighOrVeryHigh": 16,
+        "shareHotspotDaysHighOrVeryHigh": 1,
+        "confusionMatrix": {
+          "highOrVeryHigh": {
+            "hotspot": 16,
+            "noHotspot": 41
+          },
+          "lowOrModerate": {
+            "hotspot": 0,
+            "noHotspot": 4
+          }
+        }
+      }
+    },
+    {
+      "community": "Ollantaytambo",
+      "communityId": "ollantaytambo",
+      "coordinates": {
+        "latitude": -13.2589,
+        "longitude": -72.2633,
+        "approximateDistrictCapital": true
+      },
+      "weatherGrid": {
+        "latitude": -13.321616,
+        "longitude": -72.1644,
+        "requestedPointOffsetKm": 12.77,
+        "elevationM": 2850,
+        "hourlyRows": 1872,
+        "missingValues": {
+          "temperature_2m": 0,
+          "relative_humidity_2m": 0,
+          "wind_speed_10m": 0,
+          "precipitation": 0
+        }
+      },
+      "firmsDetectionsWithin10Km": 9,
+      "days": [
+        {
+          "date": "2026-09-01",
+          "dailyMax": 63,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-02",
+          "dailyMax": 63,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-03",
+          "dailyMax": 64,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-04",
+          "dailyMax": 63,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-05",
+          "dailyMax": 61,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-06",
+          "dailyMax": 57,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-07",
+          "dailyMax": 62,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-08",
+          "dailyMax": 60,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-09",
+          "dailyMax": 63,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-10",
+          "dailyMax": 57,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-11",
+          "dailyMax": 40,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-12",
+          "dailyMax": 42,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-13",
+          "dailyMax": 48,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-14",
+          "dailyMax": 43,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-15",
+          "dailyMax": 48,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-16",
+          "dailyMax": 50,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-17",
+          "dailyMax": 49,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-18",
+          "dailyMax": 35,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-19",
+          "dailyMax": 52,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-20",
+          "dailyMax": 56,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-21",
+          "dailyMax": 58,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-22",
+          "dailyMax": 53,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-23",
+          "dailyMax": 64,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-24",
+          "dailyMax": 60,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-25",
+          "dailyMax": 72,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-26",
+          "dailyMax": 65,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-27",
+          "dailyMax": 55,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-28",
+          "dailyMax": 65,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-29",
+          "dailyMax": 65,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-30",
+          "dailyMax": 66,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-01",
+          "dailyMax": 72,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-02",
+          "dailyMax": 70,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 1,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-03",
+          "dailyMax": 72,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 7,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-04",
+          "dailyMax": 74,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-05",
+          "dailyMax": 72,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-06",
+          "dailyMax": 75,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-07",
+          "dailyMax": 75,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 1,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-08",
+          "dailyMax": 66,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-09",
+          "dailyMax": 69,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-10",
+          "dailyMax": 74,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-11",
+          "dailyMax": 69,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-12",
+          "dailyMax": 73,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-13",
+          "dailyMax": 71,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-14",
+          "dailyMax": 74,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-15",
+          "dailyMax": 67,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-16",
+          "dailyMax": 68,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-17",
+          "dailyMax": 74,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-18",
+          "dailyMax": 67,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-19",
+          "dailyMax": 67,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-20",
+          "dailyMax": 64,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-21",
+          "dailyMax": 58,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-22",
+          "dailyMax": 58,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-23",
+          "dailyMax": 60,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-24",
+          "dailyMax": 60,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-25",
+          "dailyMax": 62,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-26",
+          "dailyMax": 60,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-27",
+          "dailyMax": 63,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-28",
+          "dailyMax": 60,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-29",
+          "dailyMax": 58,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-30",
+          "dailyMax": 65,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-31",
+          "dailyMax": 67,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        }
+      ],
+      "metrics": {
+        "communityDays": 61,
+        "scoredDays": 61,
+        "unscoredDays": 0,
+        "hotspotDays": 3,
+        "noHotspotDays": 58,
+        "meanDailyMaxWithHotspots": 72.33,
+        "meanDailyMaxWithoutHotspots": 61.48,
+        "meanDifferenceHotspotMinusNoHotspot": 10.85,
+        "hotspotDaysHighOrVeryHigh": 3,
+        "shareHotspotDaysHighOrVeryHigh": 1,
+        "confusionMatrix": {
+          "highOrVeryHigh": {
+            "hotspot": 3,
+            "noHotspot": 54
+          },
+          "lowOrModerate": {
+            "hotspot": 0,
+            "noHotspot": 4
+          }
+        }
+      }
+    },
+    {
+      "community": "Chinchero",
+      "communityId": "chinchero",
+      "coordinates": {
+        "latitude": -13.3919,
+        "longitude": -72.0489,
+        "approximateDistrictCapital": true
+      },
+      "weatherGrid": {
+        "latitude": -13.462214,
+        "longitude": -72.04941,
+        "requestedPointOffsetKm": 7.82,
+        "elevationM": 3727,
+        "hourlyRows": 1872,
+        "missingValues": {
+          "temperature_2m": 0,
+          "relative_humidity_2m": 0,
+          "wind_speed_10m": 0,
+          "precipitation": 0
+        }
+      },
+      "firmsDetectionsWithin10Km": 49,
+      "days": [
+        {
+          "date": "2026-09-01",
+          "dailyMax": 58,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-02",
+          "dailyMax": 61,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-03",
+          "dailyMax": 62,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-04",
+          "dailyMax": 69,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-05",
+          "dailyMax": 66,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-06",
+          "dailyMax": 68,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-07",
+          "dailyMax": 73,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 1,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-08",
+          "dailyMax": 72,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-09",
+          "dailyMax": 73,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-10",
+          "dailyMax": 70,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 1,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-11",
+          "dailyMax": 49,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-12",
+          "dailyMax": 51,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-13",
+          "dailyMax": 50,
+          "level": "High",
+          "hotspot": true,
+          "hotspotDetections": 1,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-14",
+          "dailyMax": 52,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-15",
+          "dailyMax": 58,
+          "level": "High",
+          "hotspot": true,
+          "hotspotDetections": 2,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-16",
+          "dailyMax": 58,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-17",
+          "dailyMax": 59,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-18",
+          "dailyMax": 29,
+          "level": "Low",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-19",
+          "dailyMax": 58,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-20",
+          "dailyMax": 56,
+          "level": "High",
+          "hotspot": true,
+          "hotspotDetections": 1,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-21",
+          "dailyMax": 72,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 2,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-22",
+          "dailyMax": 58,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-23",
+          "dailyMax": 65,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 16,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-24",
+          "dailyMax": 70,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 2,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-25",
+          "dailyMax": 79,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-26",
+          "dailyMax": 76,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-27",
+          "dailyMax": 68,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-28",
+          "dailyMax": 75,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-29",
+          "dailyMax": 74,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-09-30",
+          "dailyMax": 67,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-01",
+          "dailyMax": 68,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 6,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-02",
+          "dailyMax": 72,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-03",
+          "dailyMax": 78,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-04",
+          "dailyMax": 73,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-05",
+          "dailyMax": 69,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-06",
+          "dailyMax": 76,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-07",
+          "dailyMax": 73,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 2,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-08",
+          "dailyMax": 75,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-09",
+          "dailyMax": 76,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-10",
+          "dailyMax": 76,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 2,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-11",
+          "dailyMax": 75,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 1,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-12",
+          "dailyMax": 81,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-13",
+          "dailyMax": 79,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 1,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-14",
+          "dailyMax": 81,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-15",
+          "dailyMax": 79,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-16",
+          "dailyMax": 68,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-17",
+          "dailyMax": 75,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-18",
+          "dailyMax": 72,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 2,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-19",
+          "dailyMax": 78,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 7,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-20",
+          "dailyMax": 75,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-21",
+          "dailyMax": 62,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-22",
+          "dailyMax": 61,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-23",
+          "dailyMax": 63,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-24",
+          "dailyMax": 69,
+          "level": "Very high",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-25",
+          "dailyMax": 74,
+          "level": "Very high",
+          "hotspot": true,
+          "hotspotDetections": 1,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-26",
+          "dailyMax": 63,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-27",
+          "dailyMax": 53,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-28",
+          "dailyMax": 53,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-29",
+          "dailyMax": 43,
+          "level": "Moderate",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-30",
+          "dailyMax": 55,
+          "level": "High",
+          "hotspot": true,
+          "hotspotDetections": 1,
+          "scoredHours": 11
+        },
+        {
+          "date": "2026-10-31",
+          "dailyMax": 57,
+          "level": "High",
+          "hotspot": false,
+          "hotspotDetections": 0,
+          "scoredHours": 11
+        }
+      ],
+      "metrics": {
+        "communityDays": 61,
+        "scoredDays": 61,
+        "unscoredDays": 0,
+        "hotspotDays": 17,
+        "noHotspotDays": 44,
+        "meanDailyMaxWithHotspots": 68.47,
+        "meanDailyMaxWithoutHotspots": 65.55,
+        "meanDifferenceHotspotMinusNoHotspot": 2.92,
+        "hotspotDaysHighOrVeryHigh": 17,
+        "shareHotspotDaysHighOrVeryHigh": 1,
+        "confusionMatrix": {
+          "highOrVeryHigh": {
+            "hotspot": 17,
+            "noHotspot": 42
+          },
+          "lowOrModerate": {
+            "hotspot": 0,
+            "noHotspot": 2
+          }
+        }
+      }
+    }
+  ]
+}
