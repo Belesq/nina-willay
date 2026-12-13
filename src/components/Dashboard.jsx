@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import * as engine from '../engine/index.js';
 import ObservationsPanel from './ObservationsPanel.jsx';
 import SpreadPanel, { SpreadLayer } from './SpreadPanel.jsx';
@@ -26,6 +26,7 @@ import { loadSatellite, loadExampleDeclarations, SATELLITE_KIND } from '../lib/s
 import HotspotLayer from './HotspotLayer.jsx';
 import SatellitePanel from './SatellitePanel.jsx';
 import BayesView from './BayesView.jsx';
+const ValleyScene = lazy(() => import('./ValleyScene.jsx'));
 
 const EXAMPLE_DECLARATIONS = loadExampleDeclarations(SATELLITE_KIND);
 const NO_HOTSPOTS = [];
@@ -118,6 +119,7 @@ export default function Dashboard() {
     <div className="grid">
       <section className="valley-cover col-12" aria-label="Sacred Valley fire prevention">
         <div className="valley-art" aria-hidden="true" />
+        <Suspense fallback={null}><ValleyScene /></Suspense>
         <div className="valley-copy">
           <div className="valley-place">Sacred Valley &nbsp; / &nbsp; Cusco, Peru</div>
           <h2>Before the<br /><em>first spark.</em></h2>
@@ -129,6 +131,13 @@ export default function Dashboard() {
         </div>
       </section>
       <WhyStrip />
+      <nav className="section-index col-12" aria-label="Dashboard sections">
+        <span className="section-index-label">Explore the valley</span>
+        <a href="#community-h"><span>01</span> Place</a>
+        <a href="#cycle-h"><span>02</span> Daily cycle</a>
+        <a href="#forecast"><span>03</span> Outlook</a>
+        <a href="#msg-h"><span>04</span> Share a warning</a>
+      </nav>
       <section className="panel col-12" aria-labelledby="community-h">
         <h2 id="community-h">
           Valley map <Badge type="approx" /> <Badge type="demo">Demo communities</Badge>
