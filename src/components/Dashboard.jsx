@@ -13,6 +13,7 @@ import WhyStrip from './WhyStrip.jsx';
 import CommunitySelector from './CommunitySelector.jsx';
 import CommunityMap from './CommunityMap.jsx';
 import CycleRunner from './CycleRunner.jsx';
+import LocationPanel from './LocationPanel.jsx';
 import RiskChart from './RiskChart.jsx';
 import ExplanationCard from './ExplanationCard.jsx';
 import MessagesPanel from './MessagesPanel.jsx';
@@ -44,6 +45,8 @@ const optional = (name) => engine[name];
 const applyCommunityObservations = optional('applyCommunityObservations');
 const simulateSpread = optional('simulateSpread');
 
+const MY_LOCATION = 'my-location';
+
 const DAYS = [
   { offset: 0, key: 'dash.today' },
   { offset: 1, key: 'dash.tomorrow' },
@@ -52,7 +55,13 @@ const DAYS = [
 export default function Dashboard({ tab = 'today', onStatus }) {
   const { t, lang } = useLang();
   const [selectedId, setSelectedId] = useState(COMMUNITIES[0].id);
-  const community = COMMUNITIES.find((c) => c.id === selectedId);
+  // Optional "Use my location": rounded position, in memory only (never stored), shown as a temporary point.
+  const [myLoc, setMyLoc] = useState(null);
+  const allCommunities = useMemo(
+    () => (myLoc ? [...COMMUNITIES, { id: MY_LOCATION, name: t('loc.name'), lat: myLoc.lat, lon: myLoc.lon, approx: true, temporary: true }] : COMMUNITIES),
+    [myLoc, lang], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const community = allCommunities.find((c) => c.id === selectedId) ?? COMMUNITIES[0];
   const [weather, setWeather] = useState(null);
   const [saved, setSaved] = useState(null); // { savedAt } when showing the last saved copy instead of a live response
   const online = useOnline();
@@ -81,7 +90,7 @@ export default function Dashboard({ tab = 'today', onStatus }) {
   const [hotspotId, setHotspotId] = useState(null);
   const [spread, setSpread] = useState(null);
   const [observed, setObserved] = useState(null); // last community-observations result
-  useEffect(() => setObserved(null), [community, dayOffset]);
+  useEffect(() => setObserved(null), [community.id, community.lat, dayOffset]);
   // Protected areas: fetched only when the layer is shown or a burn is being declared.
   const [showProtected, setShowProtected] = useState(false);
   const [protectedAreas, setProtectedAreas] = useState(null);
@@ -108,12 +117,12 @@ export default function Dashboard({ tab = 'today', onStatus }) {
       .then((w) => {
         if (!alive) return;
         setWeather(w);
-        saveWeather(community.id, w);
+        if (!community.temporary) saveWeather(community.id, w); // a personal location is never stored
       })
       .catch((e) => {
         if (!alive) return;
         // No connection or API error: show the last saved alert for this community, clearly labelled, if there is one.
-        const copy = loadWeather(community.id);
+        const copy = community.temporary ? null : loadWeather(community.id);
         if (copy) {
           setWeather({ ...copy.weather, saved: true });
           setSaved({ savedAt: copy.savedAt });
@@ -125,7 +134,7 @@ export default function Dashboard({ tab = 'today', onStatus }) {
     return () => {
       alive = false;
     };
-  }, [community, attempt]);
+  }, [community.id, community.lat, community.lon, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Back online while showing a saved copy (or an error): fetch live weather again.
   useEffect(() => {
@@ -170,7 +179,7 @@ export default function Dashboard({ tab = 'today', onStatus }) {
         {t('dash.community')} <Badge type="approx" /> <Badge type="demo">{t('dash.demoCommunities')}</Badge>
       </h2>
       <p className="sub">{t('dash.communitySub')}</p>
-      <CommunitySelector communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} />
+      <CommunitySelector communities={allCommunities} selectedId={community.id} onSelect={setSelectedId} />
       {extra}
     </section>
   );
@@ -191,6 +200,13 @@ export default function Dashboard({ tab = 'today', onStatus }) {
                 .
               </p>
             )}
+            <LocationPanel
+              communities={COMMUNITIES}
+              hotspots={hotspots}
+              myLoc={myLoc}
+              onInside={(p) => { setMyLoc(p); setSelectedId(MY_LOCATION); }}
+              onClear={(fallbackId) => { setMyLoc(null); if (selectedId === MY_LOCATION) setSelectedId(fallbackId ?? COMMUNITIES[0].id); }}
+            />
             <div className="row" role="group" aria-label={t('dash.chooseDay')}>
               <div className="tabs" style={{ margin: 0 }}>
                 {DAYS.map((d) => (
@@ -204,7 +220,7 @@ export default function Dashboard({ tab = 'today', onStatus }) {
           </>
         ))}
         {!summary && weatherNotice}
-        <CycleRunner key={community.id} community={community} verifierContext={satellite ? { checks, sourceLabel: lang === 'es' && satellite.range ? t('sat.replayLabel', { range: satellite.range.replace(' to ', ' al ') }) : satellite.label } : undefined} />
+        <CycleRunner key={`${community.id}-${community.lat}-${community.lon}`} community={community} runOnMount={Boolean(community.temporary)} verifierContext={satellite ? { checks, sourceLabel: lang === 'es' && satellite.range ? t('sat.replayLabel', { range: satellite.range.replace(' to ', ' al ') }) : satellite.label } : undefined} />
         {summary && <RiskChart summary={summary} />}
         {summary && <ExplanationCard summary={summary} />}
       </TabPanel>
@@ -228,8 +244,8 @@ export default function Dashboard({ tab = 'today', onStatus }) {
             {t('dash.mapTitle')} <Badge type="approx" /> <Badge type="demo">{t('dash.demoCommunities')}</Badge>
           </h2>
           <p className="sub">{t('dash.mapSub')}</p>
-          <CommunitySelector communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} />
-          <CommunityMap communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} picking={declaring} extraPoints={frameHotspots} visible={tab === 'map'}>
+          <CommunitySelector communities={allCommunities} selectedId={community.id} onSelect={setSelectedId} />
+          <CommunityMap communities={allCommunities} selectedId={community.id} onSelect={setSelectedId} picking={declaring} extraPoints={frameHotspots} visible={tab === 'map'}>
             <MapClickCatcher active={declaring} onPick={(p) => { setDraft(p); setDeclaring(false); }} />
             <DeclarationLayer declarations={declarations} draft={draft} />
             <HotspotLayer checks={checks} selectedId={hotspotId} onSelect={setHotspotId} />

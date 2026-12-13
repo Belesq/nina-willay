@@ -9,7 +9,7 @@ import { readAutoRun, saveAutoRun, shouldAutoRun } from '../lib/autoCycle.js';
 const STEP_DELAY = 700;
 const ICON = { ok: '✓', warn: '!', info: 'i' };
 
-export default function CycleRunner({ community, onDone, verifierContext }) {
+export default function CycleRunner({ community, onDone, verifierContext, runOnMount = false }) {
   const { t, lang } = useLang();
   const [steps, setSteps] = useState([]);
   const [running, setRunning] = useState(false);
@@ -62,15 +62,18 @@ export default function CycleRunner({ community, onDone, verifierContext }) {
   // marked as done after a successful run, so a failed or offline opening tries again next time.
   const autoStarted = useRef(false);
   useEffect(() => {
-    if (autoRun || autoStarted.current || (typeof navigator !== 'undefined' && navigator.onLine === false)) return undefined;
-    if (!shouldAutoRun(readAutoRun())) return undefined; // another tab or community already ran it today
+    if (autoStarted.current || (typeof navigator !== 'undefined' && navigator.onLine === false)) return undefined;
+    // Daily run: not yet today (another tab or community may have run it). A temporary "My location" point runs
+    // once when chosen, but does not count as the day's automatic run.
+    const daily = !autoRun && !community.temporary && shouldAutoRun(readAutoRun());
+    if (!daily && !runOnMount) return undefined;
     const start = async () => {
       if (autoStarted.current) return;
       autoStarted.current = true;
-      setAutoRunning(true);
-      const ok = await run({ auto: true });
+      if (daily) setAutoRunning(true);
+      const ok = await run({ auto: daily });
       setAutoRunning(false);
-      if (ok) setAutoRun(saveAutoRun(community.name));
+      if (ok && daily) setAutoRun(saveAutoRun(community.name));
     };
     if (verifierContext) {
       start();
