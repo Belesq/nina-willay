@@ -14,7 +14,7 @@ This file mirrors the in-app "What Nina Willay cannot do yet" page (`src/compone
 
 ## Satellite data
 
-- **Hotspots are a historical replay, not live.** They are 671 real NASA FIRMS VIIRS detections for 1 September–12 December 2026 (first on 3 Sep, last on 12 Dec), loaded from a file in the repo. Older-satellite (Suomi NPP) data was only available through 2 November.
+- **Hotspots are a historical replay, not live.** They are 671 real NASA FIRMS VIIRS detections for 1 September–12 December 2026 (first on 3 Sep, last on 12 Dec), loaded from a file in the repo. Older-satellite (Suomi NPP) data was only available through 2 November. The replay was last refreshed on 12 Dec 2026; `scripts/fetch_firms.mjs` and `.github/workflows/firms.yml` can refresh it with a NASA FIRMS MAP_KEY (not configured in this repo).
 - **A hotspot is not a confirmed fire.** Satellites can miss small or short burns and can be blocked by cloud or smoke. NASA advises against tactical, local-scale use of these data.
 - **The cross-check is a demonstration.** Matching a declaration to a hotspot gives a *confidence level for the information*, never blame on a person or community. It has not been tested in the field.
 
