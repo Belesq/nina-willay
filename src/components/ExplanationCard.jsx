@@ -1,5 +1,5 @@
 import { fmtDateTime } from '../engine/time.js';
-import { buildCard } from '../engine/index.js';
+import { preventionCard } from '../lib/prevention.js';
 import { useLang } from '../i18n/index.jsx';
 import Badge from './Badge.jsx';
 import SourceBadge from './SourceBadge.jsx';
@@ -7,15 +7,18 @@ import LegalNote from './LegalNote.jsx';
 
 export default function ExplanationCard({ summary }) {
   const { t, lang } = useLang();
-  const card = buildCard(summary, lang);
+  const card = preventionCard(summary, lang);
   return (
     <section className="panel col-12" aria-labelledby="card-h">
       <h2 id="card-h">
         {t(summary.dayOffset === 1 ? 'card.titleTomorrow' : 'card.titleToday', { name: summary.community.name })} <Badge type="experimental" />
         <SourceBadge summary={summary} />
       </h2>
-      <p className={`status ${summary.postpone ? 'postpone' : 'window'}`} role="status">
+      <p className="status postpone" role="status">
         {card.status}
+      </p>
+      <p className="status-secondary">
+        <b>{card.ifFire}:</b> {card.lowest}
       </p>
       <LegalNote />
       <dl className="kv">

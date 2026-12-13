@@ -2,6 +2,7 @@ import { fetchHourly } from '../src/engine/weather.js';
 import { dailySummary } from '../src/engine/risk.js';
 import { buildCard } from '../src/engine/messages.js';
 import { COMMUNITIES } from '../src/data/communities.js';
+import { avoidRanges } from '../src/lib/prevention.js';
 
 // Same engine and same community coordinates as the web app, so the bot and the web show identical numbers.
 export const COMMUNITY_IDS = COMMUNITIES.map((c) => c.id);
@@ -13,29 +14,15 @@ const span = (r) => `${pad(r.start)}–${pad(r.end)}`;
 const hhmm = (t) =>
   new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Lima', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(t));
 
-/** Daytime hours (06:00–18:00) outside every lower-relative-risk window, as ranges. */
-export function avoidRanges(summary) {
-  const inWindow = (hr) => summary.windows.some((w) => hr >= w.start && hr < w.end);
-  const out = [];
-  let cur = null;
-  for (let hr = 6; hr < 18; hr++) {
-    if (inWindow(hr)) continue;
-    if (cur && cur.end === hr) cur.end = hr + 1;
-    else {
-      cur = { start: hr, end: hr + 1 };
-      out.push(cur);
-    }
-  }
-  return out;
-}
+export { avoidRanges } from '../src/lib/prevention.js';
 
 const T = {
   es: {
     avoid: (r) => `🔴 Evite todo uso de fuego: ${r}.`,
-    avoidAll: '🔴 Hoy evite todo uso de fuego (06:00–18:00): no hay horas de menor riesgo relativo.',
+    avoidAll: '🔴 Hoy evite todo uso de fuego (06:00–18:00): no hay horas de menor propagación.',
     ifFire: 'Si en su comunidad se usa fuego de todos modos:',
-    windows: (w) => `🟢 Horas de menor propagación: ${w}.`,
-    noWindows: '🟢 Hoy no hay horas de menor propagación: lo mejor es posponer.',
+    windows: (w) => `🟢 Horas de menor propagación (información, no autorización): ${w}.`,
+    noWindows: '🟢 Hoy no hay horas de menor propagación: la única opción de menor riesgo es no usar fuego.',
     precautions: ['• Haga una línea cortafuego.', '• Tenga agua cerca.', '• Nunca deje el fuego solo.', '• Avise al Willaq antes de empezar.'],
     values: '📊 Valores del indicador:',
     source: (t) => `Datos: Open-Meteo, consultado a las ${t} (hora de Cusco).`,
@@ -43,10 +30,10 @@ const T = {
   },
   en: {
     avoid: (r) => `🔴 Avoid any fire use: ${r}.`,
-    avoidAll: '🔴 Today avoid any fire use (06:00–18:00): there are no lower relative risk hours.',
+    avoidAll: '🔴 Today avoid any fire use (06:00–18:00): there are no lowest-spread hours.',
     ifFire: 'If your community uses fire anyway:',
-    windows: (w) => `🟢 Hours of lower spread: ${w}.`,
-    noWindows: '🟢 There are no hours of lower spread today: postponing is best.',
+    windows: (w) => `🟢 Lowest-spread hours (information, not authorization): ${w}.`,
+    noWindows: '🟢 There are no lowest-spread hours today: the only lower-risk choice is not to use fire.',
     precautions: ['• Clear a firebreak.', '• Keep water close.', '• Never leave the fire alone.', '• Tell the Willaq before you start.'],
     values: '📊 Indicator values:',
     source: (t) => `Data: Open-Meteo, fetched at ${t} (Cusco time).`,

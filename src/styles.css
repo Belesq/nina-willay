@@ -495,3 +495,4 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 }
 .table-wrap { overflow-x: auto; }
 .tg-join > div { flex: 1 1 260px; }
+.status-secondary { margin: 8px 0 0; font-size: .95rem; }

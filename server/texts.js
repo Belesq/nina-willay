@@ -1,11 +1,11 @@
 // Bot texts. Spanish by default, English when Telegram says the user's language is English.
-// Never use the words "safe" / "seguro": say "lower relative risk" / "menor riesgo relativo".
+// Never use the words "safe" / "seguro". Hours to avoid come first; lowest-spread hours are information, not authorization.
 export const langOf = (from) => (String(from?.language_code ?? '').toLowerCase().startsWith('en') ? 'en' : 'es');
 
 export const TX = {
   es: {
     consent:
-      'Nina Willay envía las horas de menor y mayor riesgo relativo para el uso de fuego en el Valle Sagrado (Cusco). ' +
+      'Nina Willay es un aviso comunitario de prevención de incendios en el Valle Sagrado (Cusco): primero le dice en qué horas evitar todo uso de fuego y, solo como información, cuáles son las horas de menor propagación si se usa fuego de todos modos. ' +
       'Es un prototipo experimental: no es un permiso y no reemplaza a las autoridades.\n\n' +
       'Qué guardamos: el número de este chat de Telegram, la comunidad que elija y las horas en que se envían y confirman los avisos. ' +
       'Nada más: ni su nombre, ni su teléfono, ni su ubicación. Todo se borra solo a los 30 días sin uso, y /stop lo borra todo al instante.\n\n' +
@@ -38,7 +38,7 @@ export const TX = {
   },
   en: {
     consent:
-      'Nina Willay sends the hours of lower and higher relative risk for fire use in the Sacred Valley (Cusco). ' +
+      'Nina Willay is a community fire-prevention alert for the Sacred Valley (Cusco): first the hours to avoid any fire use and, as information only, the lowest-spread hours if fire is used anyway. ' +
       'It is an experimental prototype: it is not a permit and does not replace the authorities.\n\n' +
       'What we store: this Telegram chat number, the community you choose and the times alerts are sent and confirmed. ' +
       'Nothing else: not your name, phone or location. Everything is deleted automatically after 30 days without use, and /stop deletes it all immediately.\n\n' +

@@ -52,7 +52,7 @@ describe('report formatting', () => {
     }
     const es = formatReport(summaryOf('calca'), 'es');
     expect(es).toContain('🔴 Evite todo uso de fuego: 10:00–18:00.');
-    expect(es).toContain('🟢 Horas de menor propagación: 06:00–10:00.');
+    expect(es).toContain('🟢 Horas de menor propagación (información, no autorización): 06:00–10:00.');
     expect(es).toContain('Si en su comunidad se usa fuego de todos modos:');
     expect(es).toContain('Indicador experimental — no es un permiso. Quemar residuos agrarios está prohibido (DS 011-2026-MIDAGRI).');
     expect(es).toMatch(/Días sin lluvia: .*14/);

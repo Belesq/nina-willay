@@ -1,4 +1,5 @@
 import { limaHour } from '../engine/time.js';
+import { avoidAllDay, avoidRanges, span } from './prevention.js';
 // Builds a printable A5 (148 × 210 mm) SVG card from a daily summary. Icon-first, minimal text.
 // Units in the viewBox are millimetres.
 
@@ -38,6 +39,8 @@ export function a5Classification(summary) {
   const hours = Array.from({ length: 24 }, (_, hr) => {
     const h = summary.hours.find((x) => limaHour(x.time) === hr);
     if (inWindow(hr)) return 'lower';
+    // Daytime hours outside the lowest-spread window are 'avoid fire' (red), matching the text on the card.
+    if (hr >= 6 && hr < 18) return 'higher';
     if (h?.risk.score != null && h.risk.score >= 45) return 'higher';
     return 'other';
   });
@@ -51,16 +54,16 @@ export function a5Classification(summary) {
 // Card text in English and Spanish (the community copy is printed in the selected interface language).
 const A5_TEXT = {
   en: {
-    postpone: 'POSTPONE BURNING', lower: 'LOWER RELATIVE RISK', title: 'Nina Willay card', hours: 'Hours: Cusco time (UTC−5)',
+    avoidAll: 'AVOID ANY FIRE USE TODAY', avoid: 'AVOID FIRE', ifFire: 'If fire is used anyway, lowest spread (information, not authorization):', title: 'Nina Willay card', hours: 'Hours: Cusco time (UTC−5)',
     experimental: 'EXPERIMENTAL', demo: 'DEMO DATA', real: 'REAL DATA, OPEN-METEO',
-    legendLow: 'lower relative risk', legendHigh: 'higher', legendNight: 'night / other',
+    legendLow: 'lowest spread (not a permit)', legendHigh: 'avoid fire', legendNight: 'night / other',
     firebreak: 'Firebreak', willaq: 'Tell Willaq', water: 'Water + soil',
     disclaimer: 'Experimental indicator. Does not guarantee safety. Follow local rules and authorities.',
   },
   es: {
-    postpone: 'POSPONGA LA QUEMA', lower: 'MENOR RIESGO RELATIVO', title: 'Tarjeta Nina Willay', hours: 'Horas: hora de Cusco (UTC−5)',
+    avoidAll: 'EVITE TODO USO DE FUEGO HOY', avoid: 'EVITE FUEGO', ifFire: 'Si se usa fuego de todos modos, menor propagación (información, no autorización):', title: 'Tarjeta Nina Willay', hours: 'Horas: hora de Cusco (UTC−5)',
     experimental: 'EXPERIMENTAL', demo: 'DEMO', real: 'DATOS REALES, OPEN-METEO',
-    legendLow: 'menor riesgo relativo', legendHigh: 'mayor', legendNight: 'noche / otro',
+    legendLow: 'menor propagación (no es permiso)', legendHigh: 'evite fuego', legendNight: 'noche / otro',
     firebreak: 'Cortafuego', willaq: 'Avise al Willaq', water: 'Agua + tierra',
     disclaimer: 'Indicador experimental. No garantiza seguridad. Siga las normas y a las autoridades locales.',
   },
@@ -71,9 +74,10 @@ export function buildA5Svg(summary, lang = 'en') {
   const T = A5_TEXT[lang] ?? A5_TEXT.en;
   const { hours, strokes, drop } = a5Classification(summary);
   const name = esc(summary.community.name);
-  const status = summary.postpone
-    ? T.postpone
-    : `${T.lower} ${summary.windows.map((w) => `${pad(w.start)}–${pad(w.end)}`).join(' · ')}`;
+  // Hours to avoid first; the lowest-spread hours only as a small secondary line.
+  const all = avoidAllDay(summary);
+  const status = all ? T.avoidAll : `${T.avoid} ${avoidRanges(summary).map(span).join(' · ')}`;
+  const secondary = all ? '' : `${T.ifFire} ${summary.windows.map(span).join(' · ')}`;
   const cx = 74, cy = 90;
 
   const segs = hours
@@ -137,16 +141,17 @@ export function buildA5Svg(summary, lang = 'en') {
   <text x="138" y="19" font-size="3" text-anchor="end" fill="${INK}">${T.hours}</text>
   <text x="10" y="27" font-size="10" font-weight="700" fill="${INK}">${name}</text>
   <text x="138" y="27" font-size="3.2" text-anchor="end" fill="#5c4500">${T.experimental}${summary.isDemo ? ` · ${T.demo}` : ` · ${T.real}`}</text>
-  <rect x="10" y="33" width="128" height="13" rx="3" fill="${summary.postpone ? RED : GREEN}"/>
-  <text x="74" y="41.6" font-size="${status.length > 34 ? 4.4 : 5.5}" font-weight="700" text-anchor="middle" fill="#fff">${esc(status)}</text>
+  <rect x="10" y="31" width="128" height="10.5" rx="3" fill="${RED}"/>
+  <text x="74" y="38.2" font-size="${status.length > 34 ? 4.2 : 5}" font-weight="700" text-anchor="middle" fill="#fff">${esc(status)}</text>
+  ${secondary ? `<text x="74" y="45.6" font-size="3.1" text-anchor="middle" fill="${INK}">${esc(secondary)}</text>` : ''}
   ${segs}
   ${labels}
   ${sun}
   ${moon}
   <g transform="translate(10 135)">
-    <rect width="5" height="4" fill="${GREEN}"/><text x="7" y="3.4" font-size="3.6" fill="${INK}">${T.legendLow}</text>
-    <rect x="48" width="5" height="4" fill="${RED}"/><text x="55" y="3.4" font-size="3.6" fill="${INK}">${T.legendHigh}</text>
-    <rect x="78" width="5" height="4" fill="${GREY}"/><text x="85" y="3.4" font-size="3.6" fill="${INK}">${T.legendNight}</text>
+    <rect width="5" height="4" fill="${GREEN}"/><text x="7" y="3.4" font-size="3.2" fill="${INK}">${T.legendLow}</text>
+    <rect x="62" width="5" height="4" fill="${RED}"/><text x="69" y="3.4" font-size="3.2" fill="${INK}">${T.legendHigh}</text>
+    <rect x="94" width="5" height="4" fill="${GREY}"/><text x="101" y="3.4" font-size="3.2" fill="${INK}">${T.legendNight}</text>
   </g>
   ${wind}
   ${humidity}

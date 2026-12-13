@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { buildRadioScript, buildSMS } from '../engine/index.js';
+import { radioScript, smsText } from '../lib/prevention.js';
 import { appendLog } from '../lib/auditLog.js';
 import { LANGS, useLang } from '../i18n/index.jsx';
 import Badge from './Badge.jsx';
@@ -11,8 +11,8 @@ export default function MessagesPanel({ summary }) {
   const [lang, setLang] = useState(uiLang);
   useEffect(() => setLang(uiLang), [uiLang]);
   const [copied, setCopied] = useState(null);
-  const script = buildRadioScript(summary, lang);
-  const sms = buildSMS(summary, lang);
+  const script = radioScript(summary, lang);
+  const sms = smsText(summary, lang);
   const words = script.split(/\s+/).length;
 
   async function copy(kind, text) {

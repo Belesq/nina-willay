@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import { avoidRanges, preventionCard, radioScript, smsText, voiceFragments } from '../prevention.js';
+import { buildA5Svg } from '../a5card.js';
+import { dailySummary } from '../../engine/risk.js';
+import { limaTime } from '../../engine/time.js';
+import { COMMUNITIES } from '../../data/communities.js';
+
+const NOW = limaTime('2026-12-13', 7, 0);
+const SAFE = /\bsafe\b|\bsegur[oa]s?\b/i;
+
+function weather(calm = true) {
+  const hours = [];
+  for (let d = -14; d <= 1; d++) {
+    for (let h = 0; h < 24; h++) {
+      const t = limaTime('2026-12-13', 0, 0) + d * 86400000 + h * 3600000;
+      const c = calm && h >= 6 && h < 10;
+      hours.push({ time: new Date(t).toISOString(), temp: 15, rh: c ? 70 : 30, wind: c ? 5 : 22, gust: 30, windDir: 90, precip: 0 });
+    }
+  }
+  return { source: 'Open-Meteo (forecast API)', fetchedAt: new Date(NOW).toISOString(), hours };
+}
+const summary = (calm) => dailySummary(COMMUNITIES[0], weather(calm), 0, NOW);
+
+describe('prevention framing', () => {
+  it('computes the daytime hours to avoid', () => {
+    expect(avoidRanges(summary(true))).toEqual([{ start: 10, end: 18 }]);
+  });
+
+  for (const lang of ['en', 'es']) {
+    it(`puts the hours to avoid first and lowest-spread hours as information only (${lang})`, () => {
+      const s = summary(true);
+      const card = preventionCard(s, lang);
+      expect(card.status).toMatch(lang === 'es' ? /^Evite todo uso de fuego hoy: 10:00–18:00/ : /^Avoid any fire use today: 10:00–18:00/);
+      expect(card.lowest).toMatch(lang === 'es' ? /información, no autorización/ : /information, not authorization/);
+      const radio = radioScript(s, lang);
+      const sms = smsText(s, lang);
+      for (const text of [radio, sms]) {
+        const avoidAt = text.search(lang === 'es' ? /[Ee]vite|EVITE/ : /[Aa]void|AVOID/);
+        const lowAt = text.search(lang === 'es' ? /menor propagación/ : /lowest[- ]spread/);
+        expect(avoidAt).toBeGreaterThan(-1);
+        expect(avoidAt).toBeLessThan(lowAt);
+      }
+      const all = [card.status, card.lowest, ...card.advice, radio, sms, buildA5Svg(s, lang), ...voiceFragments(s).flatMap((f) => [f.es, f.en])].join('\n');
+      expect(all).not.toMatch(SAFE);
+      expect(all).not.toMatch(/lower relative risk|menor riesgo relativo|postpone burning|posponga la quema/i);
+    });
+  }
+
+  it('says to avoid fire all day when there are no lowest-spread hours', () => {
+    const s = summary(false);
+    expect(preventionCard(s, 'es').status).toBe('Evite todo uso de fuego hoy (06:00–18:00).');
+    expect(smsText(s, 'en')).toContain('AVOID any fire use today');
+    expect(radioScript(s, 'en')).not.toMatch(/lowest-spread hours are/);
+    expect(voiceFragments(s).some((f) => f.key === 'status_avoid_all')).toBe(true);
+  });
+
+  it('keeps the voice fragments TEMP with no machine-translated Quechua', () => {
+    for (const f of voiceFragments(summary(true))) {
+      expect(f.temp).toBe(true);
+      expect(f.qu).toBeNull();
+    }
+  });
+});

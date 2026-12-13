@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../i18n/index.jsx';
-import { buildSMS, quechuaFragments } from '../engine/index.js';
+import { smsText, voiceFragments } from '../lib/prevention.js';
 import { appendLog } from '../lib/auditLog.js';
 import Badge from './Badge.jsx';
 
@@ -54,8 +54,8 @@ export default function PhoneSimulator({ summary }) {
   const [current, setCurrent] = useState(-1);
   const [modes, setModes] = useState({});
   const ctl = useRef({ cancelled: false, cleanup: null });
-  const fragments = quechuaFragments(summary);
-  const sms = buildSMS(summary, lang);
+  const fragments = voiceFragments(summary);
+  const sms = smsText(summary, lang);
 
   // Browsers load TTS voices lazily: ask early so the first fragment can use them.
   useEffect(() => {
