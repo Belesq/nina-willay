@@ -13,17 +13,18 @@ const S = {
   peruano: 'https://elperuano.pe/noticia/306588-gobierno-central-articula-acciones-para-reforzar-la-respuesta-ante-incendios-forestales-en-cusco',
 };
 
-function Src({ href, children }) {
+function Src({ href, children, english }) {
   const { t } = useLang();
   return (
     <a className="src" href={href} target="_blank" rel="noopener noreferrer">
       {children}
-      <span className="visually-hidden">{t('why.newTab')}</span>
+      <span className="visually-hidden">{t(english ? 'why.newTabEn' : 'why.newTab')}</span>
     </a>
   );
 }
 
-const LINKS = Object.fromEntries(Object.entries(S).map(([k, href]) => [k, (c) => <Src href={href}>{c}</Src>]));
+const ENGLISH = new Set(['luna']);
+const LINKS = Object.fromEntries(Object.entries(S).map(([k, href]) => [k, (c) => <Src href={href} english={ENGLISH.has(k)}>{c}</Src>]));
 
 export default function WhyStrip() {
   const { t } = useLang();

@@ -6,7 +6,7 @@ This file mirrors the in-app "What Nina Willay cannot do yet" page (`src/compone
 
 - **It is experimental and unvalidated.** The weights (wind 0.45, low humidity 0.35, i.e. 100 minus relative humidity, dry days 0.20) are our assumptions. We did not calibrate them against real burn or fire outcomes.
 - **In a first exploratory check**, every hotspot day scored High or Very high, but so did 88% of all days; the indicator is too broad and is not calibrated. See `docs/VALIDATION.md`.
-- **It is not a fire probability** and it never says it guarantees anything. The best it says is "lower relative risk", with: *Experimental indicator. Does not guarantee safety. Follow local rules and authorities.*
+- **It is not a fire probability** and it never says it guarantees anything. The most it shows is the "lowest-spread hours", as information, not authorization, and always after the hours to avoid any fire use, with: *Experimental indicator. Does not guarantee safety. Follow local rules and authorities.*
 - **It uses a small set of variables** (wind, humidity, days since rain). It does not use terrain, fuel type or moisture, burn size, or local knowledge. Missing variables are listed in the app.
 - **Weather is a forecast for approximate points** (district capitals), not for the field where someone is burning.
 - **It does not replace** SENAMHI warnings, INDECI, municipal authorities or firefighters.
@@ -19,8 +19,8 @@ This file mirrors the in-app "What Nina Willay cannot do yet" page (`src/compone
 
 ## Community data and people
 
-- **Declarations, logs, Willaq events and people are demo data**, stored only in this browser (localStorage). There is no server, no shared register and no real user accounts.
-- **The Willaq is now a real Telegram channel, tested only by the team.** The bot sends the 05:00 alert, records ✅ received and 📢 told the community, reminds after 2 h and escalates to a backup after 4 h. Nobody outside the team has used it yet; a field test is the next step. The Willaq panel in this tab is still a demo with fictional people.
+- **Declarations, logs, Willaq events and people are demo data**, stored only in this browser (localStorage), with no shared register and no user accounts. The only server-side data belongs to the Telegram channel (see [PRIVACY.md](PRIVACY.md)).
+- **The Willaq is now a real Telegram channel, tested only by the team.** REAL now: the 05:00 Telegram alert, the ✅ confirmation and 📢 relayed buttons, the reminder at 2 h and escalation at 4 h, and the public anonymous log. Still SIMULATED: SMS, voice calls, the phone simulator and the Willaq panel with fictional people. A field test with volunteers is planned for Dec 13 (results in docs/FIELD_TEST.md); until then, only the team has used it.
 - **The 05:00 alert depends on free schedulers.** On the Vercel Hobby plan the daily job runs once a day and may fire any time within that hour; the 30-minute escalation check runs on GitHub Actions, which can be delayed. In the web app itself the cycle runs when the app is opened.
 - **SMS and voice calls are simulated** in the phone simulator. The web app cannot send any. If the demo video shows a real Twilio message or call, it was a one-time test to the team's own phone.
 - **We did not test delivery** with real phones, radios or networks, and offline mode only works after one visit with internet: it shows the last saved alert for a community, not new weather. We cannot show that a warning reached anyone in a community.

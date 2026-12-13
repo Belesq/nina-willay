@@ -421,6 +421,7 @@ export default {
   why: {
     title: 'Why Nina Willay exists',
     newTab: ' (opens in a new tab, in Spanish)',
+    newTabEn: ' (opens in a new tab, in English)',
     problemH: 'The problem',
     problem: 'SERFOR, Peru\'s national forest service, told Congress that 98% of forest fires come from uncontrolled agricultural burns (<serfor>SERFOR 2023</serfor>; <minedu>MINEDU 2024</minedu>). The Ministry of Environment words it differently: 98% are caused by human action (<minam>MINAM</minam>). Fire is an essential, traditional farming tool, and research documents continued fire use despite restrictions (<igp>IGP/UNSAAC, Cusco</igp>).',
     harmH: 'Harm reduction, not permission',
@@ -501,8 +502,8 @@ export default {
     community: {
       h: 'Community data and people',
       items: [
-        '<b>Declarations, logs, Willaq events and people are demo data</b>, stored only in this browser (localStorage). There is no server, no shared register and no real user accounts.',
-        '<b>The Willaq is now a real Telegram channel, tested only by the team.</b> The bot sends the 05:00 alert, records ✅ received and 📢 told the community, reminds after 2 h and escalates to a backup after 4 h. Nobody outside the team has used it yet; a field test is the next step. The Willaq panel in this tab is still a demo with fictional people.',
+        '<b>Declarations, logs, Willaq events and people are demo data</b>, stored only in this browser (localStorage), with no shared register and no user accounts. The only server-side data belongs to the Telegram channel (see the privacy note).',
+        '<b>The Willaq is now a real Telegram channel, tested only by the team.</b> REAL now: the 05:00 Telegram alert, the ✅ confirmation and 📢 relayed buttons, the reminder at 2 h and escalation at 4 h, and the public anonymous log. Still SIMULATED: SMS, voice calls, the phone simulator and the Willaq panel with fictional people. A field test with volunteers is planned for Dec 13 (results in docs/FIELD_TEST.md); until then, only the team has used it.',
         '<b>The 05:00 alert depends on free schedulers.</b> On the Vercel Hobby plan the daily job runs once a day and may fire any time within that hour; the 30-minute escalation check runs on GitHub Actions, which can be delayed. In the web app itself the cycle runs when the app is opened.',
         "<b>SMS and voice calls are simulated</b> in the phone simulator. The web app cannot send any. If the demo video shows a real Twilio message or call, it was a one-time test to the team's own phone.",
         '<b>We did not test delivery</b> with real phones, radios or networks, and offline mode only works after one visit with internet: it shows the last saved alert for a community, not new weather. We cannot show that a warning reached anyone in a community.',
