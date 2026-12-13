@@ -200,6 +200,7 @@ export default {
     replay: { term: 'replay', def: 'Real past data shown as if it were today, to see how the system would have worked.' },
   },
   jury: {
+    nameNote: "Not related to ninawillay.earth (a historical fire-hotspot tracker made for NASA Space Apps 2026 in Moquegua). Same Quechua phrase by coincidence ('fire warning'); built from scratch during the Blind Spot Hackathon — see commit history from 12 Dec 2026, 13:00 Lima.",
     title: 'For the judges',
     importance: { h: 'Importance', p: 'Almost all forest fires in Peru come from agricultural burns that escape (SERFOR, 98%). Seven people died in Cusco fires in 2026 up to 16 October; in 2024 INDECI counted 1,754 fires and 35 deaths. Those affected are hillside farming families who use fire because they have no cheap alternative.' },
     neglect: { h: 'Who else works on it', p: 'SENAMHI (forecasts and warnings), SERFOR (monitoring), NASA FIRMS (satellite), IGP (research in Cusco), INDECI (emergencies), CONAF Chile (burn notification, but it needs land titles and an office) and community radios. What is missing: an hourly, per-community warning before the fire is lit, that reaches people without a smartphone, with the Willaq confirming receipt and relay. NinaWillay (ninawillay.earth, Moquegua, NASA Space Apps 2026): historical fire-hotspot tracker for Peru 2002–2026 from NASA FIRMS (post-ignition monitoring, no hourly prevention, messenger or confirmation). Same name by coincidence; complementary.' },
