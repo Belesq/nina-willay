@@ -52,6 +52,60 @@ const DAYS = [
   { offset: 1, key: 'dash.tomorrow' },
 ];
 
+const CHAPTER_COPY = {
+  setting: {
+    number: '01',
+    en: ['SHARED CONTEXT', 'Place & timing', 'Start with the community and day you want to understand.'],
+    es: ['CONTEXTO COMPARTIDO', 'Lugar y fecha', 'Elige la comunidad y el día que quieres consultar.'],
+  },
+  outlook: {
+    number: '02',
+    en: ['FORECAST & EXPLANATION', 'Today’s outlook', 'An experimental weather-based indicator, with its source and uncertainty beside it.'],
+    es: ['PRONÓSTICO Y EXPLICACIÓN', 'Panorama de hoy', 'Un indicador experimental basado en el clima, con su fuente e incertidumbre a la vista.'],
+  },
+  cycle: {
+    number: '03',
+    en: ['RULE-BASED PIPELINE', 'Prepare the daily message', 'Review how the cycle turns the forecast and available evidence into a community-ready message.'],
+    es: ['PROCESO DE REGLAS', 'Prepara el aviso del día', 'Revisa cómo el ciclo reúne el pronóstico y la evidencia disponible para redactar un mensaje comunitario.'],
+  },
+  communicate: {
+    number: '04',
+    en: ['RADIO, SMS & CALL', 'Prepare to share', 'Choose a channel and review the wording before it reaches a community.'],
+    es: ['RADIO, SMS Y LLAMADA', 'Prepara la comunicación', 'Elige un canal y revisa el texto antes de compartirlo con la comunidad.'],
+  },
+  delivery: {
+    number: '05',
+    en: ['CONFIRM & TAKE AWAY', 'Delivery & print', 'Follow the demo confirmation flow or prepare a printable summary for a community notice board.'],
+    es: ['CONFIRMACIÓN Y COPIA', 'Entrega e impresión', 'Recorre la confirmación de demostración o prepara un resumen imprimible para el tablón comunal.'],
+  },
+  map: {
+    number: '06',
+    en: ['MAP & DECLARATIONS', 'Place & declarations', 'Explore approximate community locations and the demo declaration layer.'],
+    es: ['MAPA Y DECLARACIONES', 'Territorio y avisos', 'Explora ubicaciones aproximadas de comunidades y la capa de declaraciones de demostración.'],
+  },
+  evidence: {
+    number: '07',
+    en: ['REPLAY & COMMUNITY INPUT', 'Evidence & context', 'Historical satellite detections are signals to review, never confirmed fires.'],
+    es: ['REPRODUCCIÓN Y APORTE COMUNAL', 'Evidencia y contexto', 'Las detecciones satelitales históricas son señales para revisar, nunca incendios confirmados.'],
+  },
+  notes: {
+    number: '08',
+    en: ['METHOD & LIMITS', 'Project notes', 'Read the prototype’s limits, method and sources before using its information.'],
+    es: ['MÉTODO Y LÍMITES', 'Notas del proyecto', 'Conoce los límites, el método y las fuentes del prototipo antes de usar su información.'],
+  },
+};
+
+function ChapterIntro({ id, chapter, lang }) {
+  const [eyebrow, title, description] = CHAPTER_COPY[chapter][lang === 'es' ? 'es' : 'en'];
+  return (
+    <header className={`chapter-intro col-12 chapter-${chapter}`} aria-labelledby={id}>
+      <p className="chapter-eyebrow"><span>{CHAPTER_COPY[chapter].number}</span><span>{eyebrow}</span></p>
+      <h2 id={id}>{title}</h2>
+      <p>{description}</p>
+    </header>
+  );
+}
+
 export default function Dashboard({ tab = 'today', onStatus }) {
   const { t, lang } = useLang();
   const [selectedId, setSelectedId] = useState(COMMUNITIES[0].id);
@@ -187,6 +241,7 @@ export default function Dashboard({ tab = 'today', onStatus }) {
   return (
     <>
       <TabPanel id="today" active={tab === 'today'}>
+        <ChapterIntro id="today-place-title" chapter="setting" lang={lang} />
         {communityBar('community-h', (
           <>
             {COMMUNITIES_SOURCE && (
@@ -220,12 +275,15 @@ export default function Dashboard({ tab = 'today', onStatus }) {
           </>
         ))}
         {!summary && weatherNotice}
-        <CycleRunner key={`${community.id}-${community.lat}-${community.lon}`} community={community} runOnMount={Boolean(community.temporary)} verifierContext={satellite ? { checks, sourceLabel: lang === 'es' && satellite.range ? t('sat.replayLabel', { range: satellite.range.replace(' to ', ' al ') }) : satellite.label } : undefined} />
+        <ChapterIntro id="today-outlook-title" chapter="outlook" lang={lang} />
         {summary && <RiskChart summary={summary} />}
         {summary && <ExplanationCard summary={summary} />}
+        <ChapterIntro id="today-cycle-title" chapter="cycle" lang={lang} />
+        <CycleRunner key={`${community.id}-${community.lat}-${community.lon}`} community={community} runOnMount={Boolean(community.temporary)} verifierContext={satellite ? { checks, sourceLabel: lang === 'es' && satellite.range ? t('sat.replayLabel', { range: satellite.range.replace(' to ', ' al ') }) : satellite.label } : undefined} />
       </TabPanel>
 
       <TabPanel id="communicate" active={tab === 'communicate'}>
+        <ChapterIntro id="communicate-prep-title" chapter="communicate" lang={lang} />
         {!summary && weatherNotice}
         {summary && (
           <p className="col-12 meta tab-context">
@@ -234,12 +292,14 @@ export default function Dashboard({ tab = 'today', onStatus }) {
         )}
         {summary && <MessagesPanel summary={summary} />}
         {summary && <PhoneSimulator summary={summary} />}
+        <ChapterIntro id="communicate-delivery-title" chapter="delivery" lang={lang} />
         {summary && <WillaqPanel summary={summary} />}
         {summary && <PrintableCard summary={summary} />}
       </TabPanel>
 
       <TabPanel id="map" active={tab === 'map'}>
-        <section className="panel col-12" aria-labelledby="map-h">
+        <ChapterIntro id="map-place-title" chapter="map" lang={lang} />
+        <section className="panel col-12 map-workspace" aria-labelledby="map-h">
           <h2 id="map-h">
             {t('dash.mapTitle')} <Badge type="approx" /> <Badge type="demo">{t('dash.demoCommunities')}</Badge>
           </h2>
@@ -277,6 +337,7 @@ export default function Dashboard({ tab = 'today', onStatus }) {
             {paError && <span className="error" role="alert">{paError}</span>}
           </div>
         </section>
+        <ChapterIntro id="map-evidence-title" chapter="evidence" lang={lang} />
         {satellite ? (
           <SatellitePanel satellite={satellite} checks={checks} selectedId={hotspotId} onSelect={setHotspotId} community={community} />
         ) : (
@@ -298,6 +359,7 @@ export default function Dashboard({ tab = 'today', onStatus }) {
       <TabPanel id="about" active={tab === 'about'}>
         <ValleyCover />
         <WhyStrip />
+        <ChapterIntro id="about-notes-title" chapter="notes" lang={lang} />
         <CannotDoYet />
         <ExploratoryCheck />
         <AuditLog />
