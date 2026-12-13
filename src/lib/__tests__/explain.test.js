@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareHours, grassColor, hourData, runFire, sceneSvg, spreadProbs, compareSvg, BUBBLES } from '../explain.js';
+import { countsLine, compareHours, grassColor, hourData, runFire, sceneSvg, spreadProbs, compareSvg, BUBBLES } from '../explain.js';
 import { fineFuelMoisture } from '../../engine/terrain.js';
 import { smsShort, voiceSpanish, WHY_AFTERNOON_ES } from '../prevention.js';
 import { dailySummary } from '../../engine/risk.js';
@@ -54,9 +54,13 @@ describe('seeded fire automaton', () => {
   it('compares 06:00 with 14:00 using the same seed: the afternoon burns more', () => {
     const c = compareHours(hours, DATE, 15);
     expect(c.b.burned).toBeGreaterThan(c.a.burned);
-    expect(c.ratio).toBeCloseTo(c.b.burned / c.a.burned, 1);
+    expect(c).not.toHaveProperty('ratio');
     const svg = compareSvg(c, { community: 'Calca', date: DATE });
-    expect(svg).toContain(`el fuego avanzó ${c.ratio} veces más`);
+    expect(countsLine(c)).toBe(`06:00: ${c.a.burned} de 70 cuadros · 14:00: ${c.b.burned} de 70 cuadros (ilustrativo)`);
+    expect(svg).toContain(countsLine(c));
+    expect(svg).not.toMatch(/veces|times more/);
+    expect(svg).toMatch(/pasto seco \d+,\d %/);
+    expect(compareSvg(c, { lang: 'en' })).toMatch(/dry grass \d+\.\d %/);
     expect(svg).toContain('Ilustración con datos reales de hoy');
     expect(svg).not.toMatch(/\bsegur|\bsafe/i);
   });
@@ -79,5 +83,18 @@ describe('SMS and voice', () => {
   });
   it('the voice text explains the afternoon', () => {
     expect(voiceSpanish(s)).toContain(WHY_AFTERNOON_ES);
+  });
+});
+
+describe('decimal separator', async () => {
+  const { dec, localNum } = await import('../num.js');
+  const { translate } = await import('../../i18n/index.jsx');
+  it('uses a comma in Spanish and a point in English', () => {
+    expect(dec(8.4, 1, 'es')).toBe('8,4');
+    expect(dec(8.4, 1, 'en')).toBe('8.4');
+    expect(localNum('0.71', 'es')).toBe('0,71');
+    expect(localNum(17, 'es')).toBe(17);
+    expect(translate('es', 'phys.step4', { emc: 8.4 })).toContain('8,4 %');
+    expect(translate('en', 'phys.step4', { emc: 8.4 })).toContain('8.4%');
   });
 });

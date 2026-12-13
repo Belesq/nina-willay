@@ -7,6 +7,7 @@ import { yesterdayText } from '../src/lib/yesterday.js';
 import { similarDay, similarText } from '../src/lib/similar.js';
 import similarData from '../src/data/similar_days.json' with { type: 'json' };
 import { computeIndicators } from '../src/engine/indices.js';
+import { localNum } from '../src/lib/num.js';
 import { fetchSlope } from '../src/engine/terrain.js';
 import { pct, probabilityFor } from '../src/lib/probability.js';
 import { RECORDED } from '../src/engine/messages.js';
@@ -91,7 +92,7 @@ export function formatReport(summary, lang = 'es') {
   lines.push(...s.precautions, '', s.values);
   lines.push(...card.variables.map((v) => `• ${v.label}: ${v.value}`));
   const pr = summary.probability;
-  if (pr) lines.push('', s.prob(pct(pr.p), pct(pr.base), pr.test.auc.toFixed(2), pr.test.brier.toFixed(3)));
+  if (pr) lines.push('', s.prob(pct(pr.p), pct(pr.base), localNum(pr.test.auc.toFixed(2), lang), localNum(pr.test.brier.toFixed(3), lang)));
   const yt = summary.yesterday && yesterdayText(summary.yesterday, lang === 'en' ? 'en' : 'es');
   if (yt) lines.push('', `🎯 ${yt}`);
   const st = similarText(summary.similar, lang === 'en' ? 'en' : 'es');

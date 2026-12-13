@@ -1,3 +1,4 @@
+import { dec } from '../lib/num.js';
 import { fmtDateTime } from '../engine/time.js';
 import { rich, useLang } from '../i18n/index.jsx';
 import { useState } from 'react';
@@ -10,7 +11,7 @@ const DEFAULTS = {
   undeclared: { prior: 0.6, pE1: 0.9, pE0: 0.15 },
   declared: { prior: 0.6, pE1: 0.1, pE0: 0.85 },
 };
-const f2 = (x) => x.toFixed(2);
+const f2 = (x) => dec(x, 2);
 
 function Slider({ id, label, help, value, onChange }) {
   return (
@@ -49,10 +50,10 @@ function Reasoning({ check }) {
       </div>
       <p className="formula">P(H1|E) = P(E|H1)·P(H1) / [ P(E|H1)·P(H1) + P(E|H0)·(1 − P(H1)) ]</p>
       <ol className="bayes-steps">
-        <li>{t('bayes.numerator')}: {f2(v.pE1)} × {f2(v.prior)} = {num.toFixed(3)}</li>
-        <li>{t('bayes.other')}: {f2(v.pE0)} × {f2(1 - v.prior)} = {(v.pE0 * (1 - v.prior)).toFixed(3)}</li>
-        <li>{t('bayes.denominator')}: {num.toFixed(3)} + {(v.pE0 * (1 - v.prior)).toFixed(3)} = {den.toFixed(3)}</li>
-        <li>{t('bayes.posterior')}: {num.toFixed(3)} / {den.toFixed(3)} = <strong>{f2(post)}</strong></li>
+        <li>{t('bayes.numerator')}: {f2(v.pE1)} × {f2(v.prior)} = {dec(num, 3)}</li>
+        <li>{t('bayes.other')}: {f2(v.pE0)} × {f2(1 - v.prior)} = {dec(v.pE0 * (1 - v.prior), 3)}</li>
+        <li>{t('bayes.denominator')}: {dec(num, 3)} + {(v.pE0 * (1 - v.prior)).toFixed(3)} = {dec(den, 3)}</li>
+        <li>{t('bayes.posterior')}: {dec(num, 3)} / {den.toFixed(3)} = <strong>{f2(post)}</strong></li>
       </ol>
       <div className="bayes-bar" role="img" aria-label={t('bayes.bar', { p: f2(post) })}>
         <span style={{ width: `${post * 100}%` }} />

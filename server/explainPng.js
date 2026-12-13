@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
-import { compareHours, compareSvg, DEFAULT_SLOPE_DEG } from '../src/lib/explain.js';
+import { compareHours, compareSvg, countsLine, DEFAULT_SLOPE_DEG } from '../src/lib/explain.js';
 import { PUBLIC_URL } from './report.js';
 
 // Bundled DejaVu fonts (free licence, server/fonts/DejaVu-LICENSE.txt): no system fonts, no network.
@@ -17,7 +17,8 @@ export function renderPng(svg, width = 1100) {
 export function explainPng(summary, lang = 'es') {
   const cmp = compareHours(summary.hours, summary.date, Number.isFinite(summary.slopeDeg) ? summary.slopeDeg : DEFAULT_SLOPE_DEG);
   if (!cmp) return null;
-  return renderPng(compareSvg(cmp, { lang, community: summary.community.name, date: summary.date }));
+  const png = renderPng(compareSvg(cmp, { lang, community: summary.community.name, date: summary.date }));
+  return Object.assign(png, { counts: countsLine(cmp, lang) });
 }
 
 export const explainUrl = (cid) => `${PUBLIC_URL}/explica?c=${encodeURIComponent(cid)}`;
@@ -30,7 +31,7 @@ export async function sendExplain(tg, chatId, summary, lang = 'es') {
     await tg('sendPhoto', {
       chat_id: Number(chatId),
       photo: png,
-      caption: lang === 'en' ? 'Illustration with today’s real data' : 'Ilustración con datos reales de hoy',
+      caption: `${lang === 'en' ? 'Illustration with today’s real data' : 'Ilustración con datos reales de hoy'}\n${png.counts}`,
       reply_markup: { inline_keyboard: [[{ text: lang === 'en' ? '▶ See why' : '▶ Ver por qué', url: explainUrl(summary.community.id) }]] },
     });
     return true;

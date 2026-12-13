@@ -1,4 +1,5 @@
 // Small EN/ES dictionary + React context. No i18n library. Default English (judges); the choice is kept in localStorage.
+import { localNum, setNumLang } from '../lib/num.js';
 import { createContext, Fragment, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import en from './en.js';
 import es from './es.js';
@@ -37,7 +38,7 @@ export function translate(lang, key, vars) {
   let s = get(lang, key);
   if (s == null) s = get('en', key);
   if (s == null) return key;
-  if (typeof s === 'string' && vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
+  if (typeof s === 'string' && vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] == null ? m : localNum(vars[k], lang)));
   return s;
 }
 
@@ -70,6 +71,7 @@ const LangContext = createContext({ lang: 'en', setLang: () => {}, t: (k, v) => 
 
 export function LangProvider({ children }) {
   const [lang, setLangState] = useState(initial);
+  setNumLang(lang);
   const setLang = useCallback((l) => {
     setTimeLang(l); // before the re-render, so dates use the new month names
     setLangState(l);

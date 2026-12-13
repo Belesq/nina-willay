@@ -3,6 +3,7 @@
 import { limaDateStr, limaHour } from '../engine/time.js';
 import { fineFuelMoisture, slopeSpreadFactor } from '../engine/terrain.js';
 import { rng } from '../engine/logistic.js';
+import { dec } from './num.js';
 
 export const SEED = 2026;
 export const GRID_W = 14; // cells along the slope (uphill)
@@ -72,14 +73,14 @@ export function runFire(probs, { seed = SEED, ticks = TICKS, w = GRID_W, h = GRI
   return { frames, burned, total: w * h };
 }
 
-/** Same seeded fire at two hours; ratio = burned(b) / burned(a). */
+/** Same seeded fire at two hours. Only the two counts are reported, never a quotient (the model is illustrative). */
 export function compareHours(hours, date, slopeDeg, a = 6, b = 14) {
   const da = hourData(hours, date, a);
   const db = hourData(hours, date, b);
   if (!da || !db) return null;
   const fa = runFire(spreadProbs(da, slopeDeg));
   const fb = runFire(spreadProbs(db, slopeDeg));
-  return { a: { ...da, burned: fa.burned, frame: fa.frames.at(-1) }, b: { ...db, burned: fb.burned, frame: fb.frames.at(-1) }, ratio: Math.round((fb.burned / Math.max(1, fa.burned)) * 10) / 10, total: fa.total };
+  return { a: { ...da, burned: fa.burned, frame: fa.frames.at(-1) }, b: { ...db, burned: fb.burned, frame: fb.frames.at(-1) }, total: fa.total };
 }
 
 const esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
@@ -151,10 +152,17 @@ export function sceneSvg(d, step, { lang = 'es', fire = null, slopeDeg = DEFAULT
     for (const [x, y] of [[70, 100], [95, 120], [120, 95], [250, 110]]) parts.push(`<path d="M${x} ${y} c4 6 6 9 6 12 a6 6 0 0 1 -12 0 c0 -3 2 -6 6 -12z" fill="#2a6fb0" opacity="${op}"/>`);
     parts.push(`<text x="8" y="30" font-size="11" font-weight="700" fill="#2a6fb0">${t.rh} ${d.rh} %</text>`);
   }
-  if (step >= 4) parts.push(`<text x="8" y="44" font-size="11" font-weight="700" fill="#7a5a10" data-part="grass">${t.emc} ${d.emc} %</text>`);
+  if (step >= 4) parts.push(`<text x="8" y="44" font-size="11" font-weight="700" fill="#7a5a10" data-part="grass">${t.emc} ${dec(d.emc, 1, lang)} %</text>`);
   if (step >= 5) parts.push(`<text x="352" y="214" font-size="9" text-anchor="end" fill="#3b2a20">${t.illus} · ${esc(slopeDeg.toFixed(0))}°</text>`);
   parts.push(`<text x="352" y="14" font-size="11" font-weight="700" text-anchor="end" fill="#1d1712">${String(d.hour).padStart(2, '0')}:00</text>`);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" width="360" height="220" font-family="DejaVu Sans, Arial, sans-serif">${parts.join('')}</svg>`;
+}
+
+/** "06:00: N de 70 cuadros · 14:00: M de 70 cuadros (ilustrativo)" — used by the web, the PNG and the Telegram caption. */
+export function countsLine(cmp, lang = 'es') {
+  const es = lang !== 'en';
+  const one = (s) => `${String(s.hour).padStart(2, '0')}:00: ${s.burned} ${es ? 'de' : 'of'} ${cmp.total} ${es ? 'cuadros' : 'cells'}`;
+  return `${one(cmp.a)} · ${one(cmp.b)} (${es ? 'ilustrativo' : 'illustrative'})`;
 }
 
 /** Side-by-side "06:00 vs 14:00" (or any two hours) for the web compare view and the Telegram PNG. */
@@ -167,11 +175,9 @@ export function compareSvg(cmp, { lang = 'es', community = '', date = '' } = {})
       + `<g transform="translate(-180 0)">${grid(side.frame, grass, 0, 0, false)}</g>`
       + `<text x="16" y="26" font-size="20" font-weight="700" fill="#1d1712">${String(side.hour).padStart(2, '0')}:00</text>`
       + `<text x="16" y="200" font-size="13" fill="#1d1712">${es ? 'ráfaga' : 'gust'} ${side.gust} km/h · ${es ? 'humedad' : 'humidity'} ${side.rh} %</text>`
-      + `<text x="16" y="218" font-size="13" fill="#1d1712">${es ? 'pasto seco' : 'dry grass'} ${side.emc} % · ${es ? 'quemado' : 'burned'} ${side.burned}/${cmp.total}</text></g>`;
+      + `<text x="16" y="218" font-size="13" fill="#1d1712">${es ? 'pasto seco' : 'dry grass'} ${dec(side.emc, 1, lang)} % · ${es ? 'quemado' : 'burned'} ${side.burned}/${cmp.total}</text></g>`;
   };
-  const head = es
-    ? `${esc(community)} ${esc(date)}: a las ${String(cmp.b.hour).padStart(2, '0')}:00 el fuego avanzó ${cmp.ratio} veces más`
-    : `${esc(community)} ${esc(date)}: at ${String(cmp.b.hour).padStart(2, '0')}:00 the fire spread ${cmp.ratio} times more`;
+  const head = `${esc(community)} ${esc(date)} · ${countsLine(cmp, lang)}`;
   const foot = es
     ? 'Ilustración con datos reales de hoy (Open-Meteo). Modelo ILUSTRATIVO, no una simulación de incendio. No es un permiso.'
     : 'Illustration with today’s real data (Open-Meteo). ILLUSTRATIVE model, not a fire simulation. Not a permit.';

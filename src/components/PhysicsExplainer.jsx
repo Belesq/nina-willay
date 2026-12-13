@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLang } from '../i18n/index.jsx';
 import { fetchSlope, slopeSpreadFactor } from '../engine/terrain.js';
-import { BUBBLES, DEFAULT_SLOPE_DEG, compareHours, compareSvg, hourData, runFire, sceneSvg, spreadProbs } from '../lib/explain.js';
+import { BUBBLES, DEFAULT_SLOPE_DEG, compareHours, countsLine, compareSvg, hourData, runFire, sceneSvg, spreadProbs } from '../lib/explain.js';
 import Badge from './Badge.jsx';
+import { dec } from '../lib/num.js';
 
 const hh = (h) => `${String(h).padStart(2, '0')}:00`;
 const STEPS = 5;
@@ -74,7 +75,7 @@ export default function PhysicsExplainer({ summary, simple = false, initialHour 
 
   const frame = fire ? fire.frames[tick ?? fire.frames.length - 1] : null;
   const svg = sceneSvg(d, step, { lang, fire: frame, slopeDeg });
-  const caption = t(`phys.step${step}`, { gust: d.gust, rh: d.rh, emc: d.emc, burned: fire?.burned ?? 0, total: fire?.total ?? 0, x: slopeSpreadFactor(slopeDeg).toFixed(1), deg: slopeDeg.toFixed(0) });
+  const caption = t(`phys.step${step}`, { gust: d.gust, rh: d.rh, emc: d.emc, burned: fire?.burned ?? 0, total: fire?.total ?? 0, x: dec(slopeSpreadFactor(slopeDeg), 1, lang), deg: slopeDeg.toFixed(0) });
   const onScene = (e) => {
     const part = e.target.closest?.('[data-part]')?.getAttribute('data-part');
     setBubble(part ? BUBBLES[lang === 'en' ? 'en' : 'es'][part] : null);
@@ -115,7 +116,8 @@ export default function PhysicsExplainer({ summary, simple = false, initialHour 
       {cmp && (
         <div className="phys-compare">
           <div role="img" aria-label={t('phys.compareAlt', { a: cmp.a.burned, b: cmp.b.burned, total: cmp.total })} dangerouslySetInnerHTML={{ __html: compareSvg(cmp, { lang, community: summary.community.name, date }) }} />
-          <p><strong>{t('phys.compareText', { x: cmp.ratio, a: cmp.a.burned, b: cmp.b.burned, total: cmp.total })}</strong></p>
+          <p><strong>{countsLine(cmp, lang)}</strong></p>
+          <p className="meta">{t('phys.compareText')}</p>
         </div>
       )}
 
