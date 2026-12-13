@@ -3,7 +3,7 @@ import { stationText } from '../lib/station.js';
 import { useEffect, useState } from 'react';
 import Badge from './Badge.jsx';
 import { useLang } from '../i18n/index.jsx';
-import { whyLine } from '../lib/prevention.js';
+import { gustCaveat, whyLine } from '../lib/prevention.js';
 import { yesterdayText } from '../lib/yesterday.js';
 import { probabilityFor } from '../lib/probability.js';
 import { similarDay, similarText } from '../lib/similar.js';
@@ -70,6 +70,7 @@ export default function TrustPanel({ summary, weather }) {
       <h2 id="trust-h">{t('trust.title')} <Badge type="experimental" /></h2>
       <Glossary terms={['metar']} />
       <p className="trust-why">{whyLine(summary, lang)}</p>
+      {gustCaveat(summary, lang) && <p className="meta">{gustCaveat(summary, lang)}</p>}
       <p className="meta trust-wind-signs">{t('trust.windSigns', { n: windYes })}</p>
 
       {known && (

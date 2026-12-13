@@ -2,7 +2,7 @@ import { fetchHourly } from '../src/engine/weather.js';
 import { dailySummary } from '../src/engine/risk.js';
 import { buildCard } from '../src/engine/messages.js';
 import { COMMUNITIES } from '../src/data/communities.js';
-import { avoidRanges, whyLine } from '../src/lib/prevention.js';
+import { avoidRanges, gustCaveat, whyLine } from '../src/lib/prevention.js';
 import { yesterdayText } from '../src/lib/yesterday.js';
 import { stationText } from '../src/lib/station.js';
 import { similarDay, similarText } from '../src/lib/similar.js';
@@ -88,6 +88,8 @@ export function formatReport(summary, lang = 'es') {
   const lines = [`🔥 Nina Willay · ${summary.community.name} · ${summary.date}`, ''];
   lines.push(summary.postpone || avoid.length === 12 ? s.avoidAll : s.avoid(avoid.map(span).join(', ')));
   lines.push(`💬 ${whyLine(summary, lang === 'en' ? 'en' : 'es')}`);
+  const gc = gustCaveat(summary, lang === 'en' ? 'en' : 'es');
+  if (gc) lines.push(`   ${gc}`);
   lines.push('', s.ifFire);
   lines.push(...s.precautions, '', s.values);
   lines.push(...card.variables.map((v) => `• ${v.label}: ${v.value}`));

@@ -169,6 +169,15 @@ export function gustTxt(f, dash = '–') {
   return f.gustLo != null && f.gustHi != null && f.gustHi > f.gustLo ? `${f.gustLo}${dash}${f.gustHi}` : String(f.gust);
 }
 
+/** Shown under a gust range: the weather models tend to underestimate gusts in this valley (docs/VALIDATION.md). */
+export function gustCaveat(summary, lang = 'es') {
+  const f = whyFacts(summary);
+  if (!f || f.gust == null || f.gustLo == null || f.gustHi == null || !(f.gustHi > f.gustLo)) return null;
+  return lang === 'es'
+    ? 'Los modelos suelen subestimar las ráfagas del valle (2–16 km/h en nuestra comparación).'
+    : 'The models tend to underestimate gusts in the valley (by 2–16 km/h in our comparison).';
+}
+
 export function whyFacts(summary) {
   const p = summary?.peak;
   if (!p || !Number.isFinite(p.hour)) return null;
