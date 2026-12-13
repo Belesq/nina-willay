@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createFakeRedis } from './fakeRedis.js';
 import { createStore, TTL_S } from '../store.js';
 import { parseCallback, parseCommand, handleUpdate } from '../bot.js';
-import { avoidRanges, formatReport, quechuaAlertAudio, todaySummary, COMMUNITIES } from '../report.js';
+import { avoidRanges, formatReport, formatDetails, quechuaAlertAudio, todaySummary, COMMUNITIES } from '../report.js';
 import { computeIndicators } from '../../src/engine/indices.js';
 import { pct, probabilityFor } from '../../src/lib/probability.js';
 import { buildLog, dailyHandler, escalateHandler, logHandler, telegramHandler } from '../handlers.js';
@@ -48,15 +48,18 @@ describe('report formatting', () => {
     for (const lang of ['es', 'en']) {
       const text = formatReport(summaryOf('calca'), lang);
       const lines = text.split('\n');
-      expect(lines[2].startsWith('🔴')).toBe(true); // first content line = hours to avoid
+      expect(lines[0].startsWith('🔴')).toBe(true); // first line = hours to avoid
+      expect(lines.length).toBeLessThanOrEqual(6); // short (field-test feedback)
       expect(text).not.toMatch(/menor propagación|lowest[- ]spread|🟢/i);
       expect(text).not.toMatch(SAFE_WORDS);
     }
     const es = formatReport(summaryOf('calca'), 'es');
-    expect(es).toContain('🔴 Evite todo uso de fuego: 10:00–18:00.');
-    expect(es).toContain('Si en su comunidad se usa fuego de todos modos:');
+    expect(es).toContain('🔴 Calca, hoy: EVITE EL FUEGO de 10 a 18 h.');
+    expect(es).toContain('Qué hacer: no prenda fuego · tenga agua y cortafuego · avise a sus vecinos.');
+    expect(es).toContain('Esto no es un permiso para quemar.');
+    expect(es).not.toMatch(/AUC|Brier|VIIRS|Fosberg|percentil/);
     expect(es).toContain('Indicador experimental — no es un permiso. En el Perú, la quema al aire libre de residuos sólidos agrarios está prohibida, salvo las excepciones previstas en la normativa (DS 011-2026-MIDAGRI).');
-    expect(es).toMatch(/Días sin lluvia: .*14/);
+    expect(formatDetails(summaryOf('calca'), 'es')).toMatch(/Días sin lluvia: .*14/);
   });
 
   it('adds the published indices with the same numbers the web panel computes', async () => {
@@ -74,10 +77,10 @@ describe('report formatting', () => {
     expect(s.indicators.agreement).toEqual(web.agreement);
     const webP = probabilityFor(COMMUNITIES.find((c) => c.id === 'calca'), { ...w, history: w.hours }, s.date);
     expect(s.probability.p).toBeCloseTo(webP.p, 12);
-    expect(formatReport(s, 'es')).toContain(`fuego a ≤10 km hoy: ${pct(webP.p)} %`);
-    expect(formatReport(s, 'en')).toContain('mostly burning activity, not escaped fires');
+    expect(formatDetails(s, 'es')).toContain(`fuego a ≤10 km hoy: ${pct(webP.p)} %`);
+    expect(formatDetails(s, 'en')).toContain('mostly burning activity, not escaped fires');
     for (const lang of ['es', 'en']) {
-      const text = formatReport(s, lang);
+      const text = formatDetails(s, lang);
       expect(text).toContain(`VPD: ${web.vpd.value} kPa`);
       expect(text).toMatch(lang === 'es' ? /\d de 4 índices publicados/ : /\d of 4 published indices/);
       expect(text).not.toMatch(SAFE_WORDS);
@@ -89,7 +92,7 @@ describe('report formatting', () => {
     w.hours.forEach((h) => { h.wind = 25; h.rh = 20; });
     const s = summaryOf('pisac', w);
     expect(avoidRanges(s)).toEqual([{ start: 6, end: 18 }]);
-    expect(formatReport(s, 'es')).toContain('Hoy evite todo uso de fuego');
+    expect(formatReport(s, 'es')).toContain('EVITE EL FUEGO todo el día');
   });
 });
 
@@ -268,7 +271,7 @@ describe('bot flow with mocked Redis', () => {
     await handleUpdate(msg('/start', 'en'), deps);
     await handleUpdate(msg('/pisac', 'en'), deps);
     expect(sent[0].payload.text).toContain('What we store');
-    expect(sent[1].payload.text).toContain('Avoid any fire use');
+    expect(sent[1].payload.text).toContain('AVOID FIRE');
     for (const s of sent) expect(s.payload.text ?? s.payload.caption ?? '').not.toMatch(SAFE_WORDS);
   });
 });

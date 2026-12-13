@@ -48,14 +48,14 @@ describe('short texts (same numbers everywhere)', () => {
     const t = smsShort(s);
     expect(t.length).toBeLessThanOrEqual(160);
     expect(t).not.toMatch(/[áíóúÁÍÓÚ]/);
-    expect(t).toMatch(/evite/);
+    expect(t).toMatch(/EVITE EL FUEGO/);
     expect(t).toMatch(/No es permiso para quemar/);
     expect(t).toMatch(/41 km\/h/);
     expect(t).not.toMatch(/segur|\bsafe\b/i);
   });
   it('voice text and why line share the peak gust and humidity', () => {
     expect(voiceSpanish(s)).toMatch(/41 kilómetros por hora/);
-    expect(voiceSpanish(s)).toMatch(/22 por ciento/);
+    expect(voiceSpanish(s)).toMatch(/pasto está seco/);
     expect(voiceSpanish(s)).toMatch(/no es un permiso/);
     expect(whyLine(s, 'es')).toMatch(/41 km\/h.*22 %/);
   });

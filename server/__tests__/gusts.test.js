@@ -38,7 +38,7 @@ describe('multi-model gusts', () => {
     expect(whyLine(s, 'es')).toMatch(/ráfagas de 30–52 km\/h/);
     const sms = smsShort(s);
     expect(sms.length).toBeLessThanOrEqual(160);
-    expect(sms).toMatch(/rafagas 30-52 km\/h/);
+    expect(sms).toMatch(/viento hasta 52 km\/h/);
   });
 });
 
