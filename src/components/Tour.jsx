@@ -60,7 +60,8 @@ export default function Tour({ setTab }) {
       marked.current = els;
       els[0].scrollIntoView({
         behavior: reduce ? 'auto' : 'smooth',
-        block: els[0].offsetHeight > window.innerHeight * 0.7 ? 'start' : 'center',
+        // On phones the tour card sits at the bottom, so put the highlighted part at the top of the screen.
+        block: window.innerWidth <= 520 || els[0].offsetHeight > window.innerHeight * 0.7 ? 'start' : 'center',
       });
       setTargetReady(true);
       return true;

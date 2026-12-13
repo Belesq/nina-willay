@@ -463,3 +463,17 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .loc-explain .row { display: flex; gap: 8px; flex-wrap: wrap; }
 .loc-spots { margin: 0 0 8px; padding-left: 20px; }
 .loc-msg { margin: 8px 0 0; }
+
+/* Tour on phones: a compact bottom card so the highlighted part of the page stays visible. */
+@media (max-width: 520px) {
+  .tour-box { padding: 10px 12px; max-height: 38vh; }
+  .tour-kicker, .tour-status { display: none; }
+  .tour-header { position: absolute; top: 6px; right: 6px; }
+  .tour-progress { margin: 0 34px 6px 0; }
+  .tour-meta { margin-bottom: 2px; }
+  .tour-box h3 { margin: 2px 0 4px; font-size: 1.02rem; }
+  .tour-box .tour-copy { font-size: .86rem; line-height: 1.4; }
+  .tour-controls { display: flex; gap: 6px; margin-top: 8px; }
+  .tour-controls .btn-ghost { flex: 0 0 auto; padding: 6px 10px; }
+  .tour-controls .tour-next { flex: 1; grid-column: auto; grid-row: auto; padding: 8px 10px; }
+}

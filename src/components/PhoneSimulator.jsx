@@ -23,17 +23,22 @@ function playFragment(f, ctl) {
       ctl.cleanup = () => clearTimeout(t);
     };
     const tts = () => {
+      if (!window.speechSynthesis) return silent();
+      // Phones often report no voices until later: without a matching voice, ask for Spanish and let the
+      // browser pick its default voice instead of staying silent.
       const voice = spanishVoice();
-      if (!window.speechSynthesis || !voice) return silent();
       const u = new SpeechSynthesisUtterance(f.es);
-      u.voice = voice;
-      u.lang = voice.lang;
+      if (voice) u.voice = voice;
+      u.lang = voice?.lang ?? 'es-ES';
       u.rate = 0.95;
       u.onend = () => done('tts');
       u.onerror = () => done('tts');
       ctl.cleanup = () => window.speechSynthesis.cancel();
       window.speechSynthesis.speak(u);
     };
+    // TEMP fragments have no recording yet: go straight to speech (no 404, and no delay that makes phones
+    // treat the speech as not started by the user's tap).
+    if (f.temp) return tts();
     const audio = new Audio(f.file);
     ctl.cleanup = () => audio.pause();
     audio.onended = () => done('recording');
@@ -68,6 +73,14 @@ export default function PhoneSimulator({ summary }) {
   }
 
   async function answer() {
+    // Unlock speech inside the tap itself (iOS and Android only allow it from a user gesture).
+    try {
+      window.speechSynthesis?.cancel();
+      window.speechSynthesis?.resume();
+      window.speechSynthesis?.speak(new SpeechSynthesisUtterance(' '));
+    } catch {
+      /* no speech support: fragments fall back to the silent timer */
+    }
     ctl.current = { cancelled: false, cleanup: null };
     setCallState('active');
     appendLog({ type: 'call_simulated', community: summary.community.name, text: t('phone.logStarted', { n: fragments.length }) });
