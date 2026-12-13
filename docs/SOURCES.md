@@ -185,6 +185,12 @@ https://open-meteo.com/en/docs/elevation-api. 90 m global digital elevation mode
 **[S32] NWCG, "Dead fuel moisture content", Fire Behavior Field Reference Guide, PMS 437 (EN)**
 https://www.nwcg.gov/publications/pms437/fuel-moisture/dead-fuel-moisture-content. Fine dead fuels (1-hour timelag class) respond to air temperature and humidity within about an hour; we estimate their moisture with Fosberg's equilibrium moisture content [S25].
 
+**[S33] NOAA Aviation Weather Center, METAR data API (EN)**
+https://aviationweather.gov/data/api/. Routine airport weather reports; we read the last 48 h for SPZO (Cusco, Alejandro Velasco Astete airport). Wind in knots, temperature and dew point in °C. US government data, public.
+
+**[S34] Open-Meteo weather models and Previous Runs API (EN)**
+https://open-meteo.com/en/docs and https://open-meteo.com/en/docs/previous-runs-api. Gusts from best_match, ECMWF IFS 0.25°, GFS, ICON and Météo-France (live), and the previous-day runs of the same models (ECMWF has no previous-runs history there).
+
 Open-Meteo variables for these indices (dew point, vapour pressure deficit, topsoil moisture 0–1 cm, FAO reference evapotranspiration) come from the same API as [S23].
 
 ---

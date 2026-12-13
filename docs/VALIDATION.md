@@ -236,3 +236,34 @@ No 05:00 forecast had been stored yet, so all 30 days per community are reconstr
 | Chinchero | 3 / 30 | 25 | 3 | 9 |
 
 **Reading:** humidity and the hours to avoid fire were mostly right; **the peak gust was the weak point** (the day-ahead model run usually forecast much weaker gusts than the later best estimate, e.g. Calca on 12 Dec: 22 vs 46 km/h). So a message's gust number should be read as a likely underestimate. Urubamba and Ollantaytambo share the same weather grid cell, so their records are identical. No FIRMS detections fell within 10 km of any community in these 30 days (rainy season). The app and the bot show this record, misses included, and it updates every day.
+
+## "¿Acertamos ayer?" v1 rule: best_match vs multi-model maximum gust (13 Dec 2026)
+
+Added after the v1 results above, which stay unchanged. Same pre-registered rule (gust ±10 km/h, minimum humidity ±10 points, avoid-hours overlap ≥ 0.5), same 30 days (13 Nov–12 Dec 2026), same observed side (Open-Meteo best estimate). Only the forecast changes:
+
+- **best_match:** the previous-day forecast as published above.
+- **multi-model max:** for every hour, the highest previous-day gust among the Open-Meteo models `best_match`, `gfs_seamless`, `icon_seamless` and `meteofrance_seamless`. `ecmwf_ifs025` is in the live range, but the Previous Runs API returned no history for it, so it is not in this check. The same maximum drives the new precautionary rule: an hour where any model forecasts gusts ≥ 39 km/h (Beaufort 6, the threshold pre-registered for v0.2) is never a lowest-spread hour.
+
+Reproduce with `node scripts/validate_gusts.mjs 2026-12-13`.
+
+| Community | Days right, best_match | Days right, multi-model max | Gust right (best_match → max) | Avoid hours right (best_match → max) | Mean gust error, km/h (forecast − observed) |
+|---|---|---|---|---|---|
+| Calca | 7/30 | 8/30 | 7 → 8 | 27 → 27 | −16 → −16 |
+| Pisac | 17/30 | 25/30 | 19 → 29 | 26 → 27 | −7 → −2 |
+| Urubamba | 15/30 | 14/30 | 17 → 17 | 25 → 24 | −8 → −8 |
+| Ollantaytambo | 15/30 | 15/30 | 17 → 18 | 25 → 24 | −8 → −8 |
+| Chinchero | 3/30 | 7/30 | 5 → 13 | 21 → 21 | −18 → −11 |
+
+**What this shows, and what it does not.**
+- Using the highest model gust helps a lot in Pisac and Chinchero and very little in Calca, where every model still forecasts gusts about 16 km/h weaker than the best estimate. In Urubamba and Ollantaytambo the precautionary rule costs one avoid-hours day.
+- All models still underestimate gusts on average. Showing the range "X–Y km/h" is more honest than one number, but it does not fix this.
+- The observed side is Open-Meteo's own best estimate, not a station, so this compares models with a model analysis. That is why we added one real station below.
+- Thirty days, five nearby points (Urubamba and Ollantaytambo share a grid cell): this is a check, not a validation.
+
+## One real station: Cusco airport (SPZO) METAR
+
+`/api/station` reads the last 48 h of METAR reports for SPZO (Alejandro Velasco Astete airport, 3,249 m) from aviationweather.gov, cached 30 minutes. Wind and gusts come in knots (×1.852 → km/h); relative humidity is computed from temperature and dew point (Magnus formula). The web "¿Acertamos ayer?" block shows yesterday's 06:00–18:00 forecast for the airport (Open-Meteo previous-day best_match) next to what the station measured, labelled "estación real: aeropuerto de Cusco (no es el valle)". It is one station on a plateau about 20–30 km from the valley communities, it reports gusts only when they are notable (otherwise we use the sustained wind), and it is shown as context, not as a score.
+
+## Local calibration source (future)
+
+Willaq can answer "¿Viento fuerte ahora?" in Telegram each day. The web shows, next to the gust forecast, how many anonymous answers said "yes" today. These answers do not change the indicator. Once there are enough of them, they can calibrate the gust forecast per community (for example, how often a forecast of X km/h matched "viento fuerte" locally). That needs more answers than a pilot week will produce.

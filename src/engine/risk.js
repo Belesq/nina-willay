@@ -44,11 +44,17 @@ export function hourlyRisk(hour, dryDays, dryAtLeast = false) {
   if (dryDays != null && dryDays >= 7) reasons.push(dryAtLeast ? `≥ ${dryDays} days without rain (lookback limit)` : `${dryDays} days without rain`);
   return { time: hour.time, score, level: riskLevel(score), components, reasons, missing };
 }
+/** Beaufort 6 lower bound (km/h): THRESHOLDS.beaufort in src/engine/indices.js. */
+export const PRECAUTION_GUST_KMH = 39;
+
 export function lowerRiskWindows(hoursToday, dryDays) {
   const windows = []; let current = null;
   for (const h of hoursToday) {
     const hr = limaHour(h.time), r = hourlyRisk(h, dryDays);
-    const ok = hr >= 6 && hr < 17 && r.score != null && r.score < 45 && h.wind < 15;
+    // Precaution: an hour where any weather model forecasts gusts ≥ 39 km/h (Beaufort 6, the threshold
+    // pre-registered for v0.2) is never a lowest-spread hour. Without a model range, unchanged.
+    const gustyAnyModel = Number.isFinite(h.gustMax) && h.gustMax >= PRECAUTION_GUST_KMH;
+    const ok = hr >= 6 && hr < 17 && r.score != null && r.score < 45 && h.wind < 15 && !gustyAnyModel;
     if (ok) {
       if (current && hr !== current.end) {
         windows.push(current);

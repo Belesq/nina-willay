@@ -4,6 +4,7 @@ import { buildCard } from '../src/engine/messages.js';
 import { COMMUNITIES } from '../src/data/communities.js';
 import { avoidRanges, whyLine } from '../src/lib/prevention.js';
 import { yesterdayText } from '../src/lib/yesterday.js';
+import { stationText } from '../src/lib/station.js';
 import { similarDay, similarText } from '../src/lib/similar.js';
 import similarData from '../src/data/similar_days.json' with { type: 'json' };
 import { computeIndicators } from '../src/engine/indices.js';
@@ -95,6 +96,8 @@ export function formatReport(summary, lang = 'es') {
   if (pr) lines.push('', s.prob(pct(pr.p), pct(pr.base), localNum(pr.test.auc.toFixed(2), lang), localNum(pr.test.brier.toFixed(3), lang)));
   const yt = summary.yesterday && yesterdayText(summary.yesterday, lang === 'en' ? 'en' : 'es');
   if (yt) lines.push('', `🎯 ${yt}`);
+  const sx = summary.station && stationText(summary.station, lang === 'en' ? 'en' : 'es');
+  if (sx) lines.push(`🛫 ${sx}`);
   const st = similarText(summary.similar, lang === 'en' ? 'en' : 'es');
   if (st) lines.push('', `📜 ${st} ${lang === 'en' ? '(historical)' : '(histórico)'}`);
   const ind = summary.indicators;
@@ -127,6 +130,11 @@ export async function todaySummary(cid, { fetchImpl = fetch, now = Date.now() } 
     const { yesterdayRecord } = await import('./yesterday.js'); // dynamic: avoids an import cycle
     yesterday = await yesterdayRecord(cid, { fetchImpl, now: () => now });
   } catch { /* the record is optional; the alert never waits on it failing */ }
+  let station = null;
+  try {
+    const { stationRecord } = await import('./station.js');
+    station = (await stationRecord({ fetchImpl, now: () => now })).yesterday;
+  } catch { /* optional context */ }
   let slopeDeg = null;
   try {
     slopeDeg = (await fetchSlope(c.lat, c.lon, fetchImpl)).slope;
@@ -137,6 +145,7 @@ export async function todaySummary(cid, { fetchImpl = fetch, now = Date.now() } 
     indicators: computeIndicators(c, weather, now),
     probability,
     yesterday,
+    station,
     similar: probability ? similarDay(cid, probability.features, similarData, summary.date) : null,
   };
 }
