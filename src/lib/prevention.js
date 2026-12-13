@@ -26,10 +26,28 @@ export function avoidRanges(summary) {
   return out;
 }
 
+/**
+ * Intra-day contrast of the v0.1 indicator: afternoon peak (12:00–18:00) vs early-morning low (00:00–06:00).
+ * Returns null when either part has no scored hour.
+ */
+export function intraDayContrast(summary, hourOf) {
+  const scored = summary.hours.filter((h) => h.risk?.score != null).map((h) => ({ hour: hourOf(h.time), score: h.risk.score }));
+  const pick = (from, to, better) => scored.filter((h) => h.hour >= from && h.hour < to).reduce((a, b) => (a && !better(b.score, a.score) ? a : b), null);
+  const peak = pick(12, 18, (b, a) => b > a);
+  const low = pick(0, 6, (b, a) => b < a);
+  if (!peak || !low) return null;
+  return { peak, low, diff: peak.score - low.score };
+}
+
 /** True when no lowest-spread window exists: avoid fire use all day. */
 export const avoidAllDay = (summary) => summary.postpone || !summary.windows.length;
 
-const day = (summary, lang) => (lang === 'es' ? (summary.dayOffset === 1 ? 'mañana' : 'hoy') : summary.dayOffset === 1 ? 'tomorrow' : 'today');
+// A replayed past day is named by its date, never as "today".
+const day = (summary, lang) =>
+  summary.replay
+    ? lang === 'es' ? `el ${summary.date}` : `on ${summary.date}`
+    : lang === 'es' ? (summary.dayOffset === 1 ? 'mañana' : 'hoy') : summary.dayOffset === 1 ? 'tomorrow' : 'today';
+export const dayLabel = day;
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const list = (ranges, lang) => ranges.map(span).join(lang === 'es' ? ' y ' : ' and ');
 
