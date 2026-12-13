@@ -42,7 +42,15 @@ export async function statusRecord(deps) {
       return { state: recentErr ? 'amber' : 'green', lastSuccess: nowIso, detail: `${w.pending_update_count ?? 0} pending updates${recentErr ? `; last error ${new Date(lastErr).toISOString()}` : ''}` };
     }),
     check('daily', async () => {
-      if (!run?.finishedAt) return { state: 'red', detail: 'no run recorded yet' };
+      if (!run?.finishedAt) {
+        // Before the first logged cycle: fall back to the public delivery log (alerts sent today).
+        const { logHandler } = await import('./handlers.js');
+        const rows = (await logHandler({ method: 'GET' }, deps)).body?.rows ?? [];
+        const today = rows.filter((r) => r.date === deps.store.today?.() && r.sent > 0);
+        if (!today.length) return { state: 'red', detail: 'no cycle recorded and no alert sent today' };
+        const last = today.map((r) => r.lastSentAt).filter(Boolean).sort().at(-1) ?? null;
+        return { state: 'amber', lastSuccess: last, detail: `${today.reduce((s, r) => s + r.sent, 0)} Telegram alerts sent today (${today.length} communities); step log starts with the next 05:00 run` };
+      }
       const age = now - Date.parse(run.finishedAt);
       return { state: age < 26 * HOUR ? 'green' : age < 50 * HOUR ? 'amber' : 'red', lastSuccess: run.finishedAt, detail: `${run.communities} communities; Telegram ${run.channels?.telegram?.sent ?? 0} sent; ${run.automatic ? 'automatic' : 'manual'}` };
     }),
