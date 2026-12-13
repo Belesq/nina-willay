@@ -153,7 +153,7 @@ export default {
     step5: '5. Una chispa al pie de la ladera: el fuego sube. En este modelo ilustrativo se quemaron {burned} de {total} cuadros. Cuesta arriba, con {deg}° de pendiente, el fuego avanza unas {x} veces más rápido (regla de McArthur [S30]).',
     compare: 'Comparar 06:00 vs 14:00',
     compareAlt: 'Mismo fuego a las 06:00 ({a} cuadros quemados) y a las 14:00 ({b} cuadros) de {total}',
-    compareText: 'A las 14:00 el fuego avanzó {x} veces más que a las 06:00 ({b} vs {a} de {total} cuadros), con la misma chispa y los datos reales de esas horas.',
+    compareText: 'Misma chispa y misma semilla, con los datos reales de cada hora. Modelo ilustrativo: compare la forma, no los números.',
     slopeUsed: 'Pendiente usada: {deg}° (Copernicus GLO-90 vía Open-Meteo [S31], método de Horn [S29]).',
     slopeDefault: 'No se pudo obtener la altitud: se usa una pendiente ilustrativa de {deg}°.',
     slopeLoading: 'Calculando la pendiente de este lugar…',

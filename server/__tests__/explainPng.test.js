@@ -25,7 +25,7 @@ describe('Telegram explainer PNG', () => {
     const tg = async (method, payload) => { calls.push({ method, payload }); return { ok: true }; };
     expect(await sendExplain(tg, 42, summary)).toBe(true);
     expect(calls[0].method).toBe('sendPhoto');
-    expect(calls[0].payload.caption).toBe('Ilustración con datos reales de hoy');
+    expect(calls[0].payload.caption).toMatch(/^Ilustración con datos reales de hoy\n06:00: \d+ de 70 cuadros · 14:00: \d+ de 70 cuadros \(ilustrativo\)$/);
     expect(calls[0].payload.reply_markup.inline_keyboard[0][0]).toEqual({ text: '▶ Ver por qué', url: explainUrl('calca') });
     expect(explainUrl('calca')).toMatch(/\/explica\?c=calca$/);
   });
