@@ -158,6 +158,23 @@ Summary: Free hourly forecast API, no key needed. Free tier is for **non-commerc
 Publisher: NASA Earthdata / LANCE · Links: https://www.earthdata.nasa.gov/data/instruments/viirs/near-real-time-data/viirs-i-band-375-m-active-fire-data · https://www.earthdata.nasa.gov/data/tools/firms?page=5
 Summary: Near-real-time active-fire detections from MODIS and VIIRS; each VIIRS point is the centre of a 375 m pixel. NASA asks users to acknowledge FIRMS and states that, because of the data's resolution and other characteristics, use for tactical decisions or local-scale conditions is not advised. Not every fire is detected (small, short or cloud-covered fires can be missed).
 
+
+## I. Published fire-weather indices used in v0.2 (pre-registered in docs/VALIDATION.md)
+
+**[S25] Fosberg Fire Weather Index (FFWI) (EN)**
+Original: Fosberg, M. A. (1978), "Weather in wildland fire management: the fire weather index", Conference on Sierra Nevada Meteorology. Formula as transcribed in the appendix of the preprint "A semiparametric spatiotemporal Bayesian model for the bulk and extremes of the Fosberg Fire Weather Index", arXiv:1812.11699 (https://arxiv.org/pdf/1812.11699): equilibrium moisture content from temperature (°F) and RH in three humidity ranges, moisture damping η = 1 − 2(m/30) + 1.5(m/30)² − 0.5(m/30)³, FFWI = η·√(1 + U²)/0.3002 with U in mph. Threshold: NOAA Storm Prediction Center, "Fosberg Fire Weather Index" (https://www.spc.noaa.gov/exper/firecomp/INFO/fosbinfo.html) says values of 50 or more generally appear significant; this is an empirical reference, not a formal category. We did not read Fosberg's 1978 paper itself, so the formula is a secondary transcription.
+
+**[S26] Ångström index (EN)**
+Original: Ångström, A. (1949). Formula I = RH/20 + (27 − T)/10 and classes (> 4.0 unlikely; 4.0–2.5 unfavourable; 2.5–2.0 favourable; ≤ 2.0 very favourable), as given in a 2015 study by Salvati and colleagues (https://iris.uniroma1.it/retrieve/c5623f28-bd28-42d8-acc2-4a294808ebe9/Salvati_Analyzing-Behaviour_2015.pdf) and in the Telavi (Georgia) study (https://openjournals.ge/index.php/mpe/article/view/4538), which uses the day's minimum RH and maximum temperature. Weather-only: it does not use fuel moisture.
+
+**[S27] Clarke, Nolan, Resco De Dios, Bradstock, Griebel, Khanal and Boer (2022), "Forest fire threatens global carbon sinks and population centres under rising atmospheric water demand" (EN)**
+Nature Communications 13:7161, 22 Nov 2022 (https://link.springer.com/10.1038/s41467-022-34966-3). The median daily-maximum VPD above which daily fire probability exceeds 50% varies by biome: 2.7 kPa in tropical and subtropical forests, 2.3 kPa in Mediterranean forests, 1.3 kPa in temperate and boreal forests. We use 2.7 kPa as "high" and 1.3 kPa as "elevated"; no threshold exists for Andean montane grassland, so this is a borrowed reference.
+
+**[S28] WMO Beaufort scale (EN)**
+World Meteorological Organization wind-force scale (Beaufort 6 "strong breeze" = 39–49 km/h). Used to classify the day's maximum wind gust.
+
+Open-Meteo variables for these indices (dew point, vapour pressure deficit, topsoil moisture 0–1 cm, FAO reference evapotranspiration) come from the same API as [S23].
+
 ---
 
 ## Verification notes (read before submitting)

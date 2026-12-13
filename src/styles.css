@@ -505,3 +505,6 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .today-headline .headline-secondary h3 { font-size: .95rem; margin: 0 0 4px; }
 .today-headline .headline-secondary ul { margin: 6px 0 0; padding-left: 18px; }
 .mode-switch { margin-bottom: 12px; }
+.ind-agreement { font-size: 1.1rem; margin: 6px 0; }
+.ind-percentile { margin: 4px 0 10px; padding-left: 18px; }
+.src-chip { display: inline-block; font-size: .8rem; padding: 1px 6px; border: 1px solid var(--line); border-radius: 10px; white-space: nowrap; }

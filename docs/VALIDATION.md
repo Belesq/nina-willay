@@ -66,3 +66,38 @@ All 46 hotspot community-days (100%) had a High or Very high daily maximum. The 
 - FIRMS absence is not a verified no-fire label; a detection is not proof of an escaped fire. The comparison is only a sanity check against satellite detection days.
 - The lookback starts on 15 August. If no >=1 mm rain hour appears in the available history before an evaluated hour, `daysSinceRain` returns a lower bound based on the available lookback, not the true duration since the last rain.
 - This comparison is descriptive and retrospective. It does not establish predictive skill, safety, or a causal relationship. We did not tune the weights to this season.
+
+## v0.2 pre-registered method
+
+**Written on 13 December 2026 at 00:50 Lima time (05:50 UTC), before computing any of the indices below on any data.** This section is committed alone, before the code that computes them. Its purpose is to fix the indices, thresholds and metrics in advance, so that we cannot choose them after seeing the results. The v0.1 formula stays frozen and keeps being shown.
+
+### Indices and published thresholds
+
+Each index gets one daily value per community-day, computed from Open-Meteo hourly data for 06:00–17:00 Lima time (17:00 exclusive, as in v0.1).
+
+| Index | Daily value | "High" category (fixed in advance) | Source of the threshold |
+|---|---|---|---|
+| v0.1 (frozen) | Daily maximum of the hourly score | Engine level High or Very high | Our own unvalidated heuristic (unchanged) |
+| Fosberg Fire Weather Index (FFWI; Fosberg 1978) | Daily maximum of the hourly FFWI from temperature, relative humidity and 10 m wind (converted to °F and mph), capped at 100 | FFWI ≥ 50 | NOAA Storm Prediction Center: values of 50 or more generally appear significant. This is an empirical reference, not a formal category. |
+| Ångström index (Ångström 1949) | I = RH/20 + (27 − T)/10, with the day's minimum RH and maximum T | I ≤ 2.5 ("favourable" or "very favourable" for fire occurrence) | Published classes: > 4.0 unlikely; 2.5–4.0 unfavourable; 2.0–2.5 favourable; ≤ 2.0 very favourable |
+| Vapour pressure deficit (VPD) | Daily maximum hourly VPD (kPa, Open-Meteo `vapour_pressure_deficit`) | VPD ≥ 2.7 kPa | Clarke et al. (2022): median daily-maximum VPD above which fire probability exceeds 50% in tropical and subtropical forests. Bands shown in the app: < 1.3 low, 1.3–2.7 elevated, ≥ 2.7 high (1.3 kPa is the same study's temperate/boreal value). No threshold exists for Andean montane grassland, so this is a borrowed reference. |
+| Wind gusts | Daily maximum hourly gust (km/h) | Beaufort 6 or more (≥ 39 km/h, "strong breeze") | WMO Beaufort scale |
+
+Shown in the app but **not** used in the agreement count or the metrics, because we found no published threshold: topsoil moisture (Open-Meteo `soil_moisture_0_to_1cm` in live mode; the archive only offers 0–7 cm, so it is shown as not available in replay mode) and the 7-day sum of FAO reference evapotranspiration minus rain (mm).
+
+- **Agreement line:** "N of 4 published indices indicate high conditions", counting FFWI, Ångström, VPD and gusts with the thresholds above.
+- **Seasonal percentile (live mode only):** for v0.1 and FFWI, the share of the previous 30 days at the same place whose afternoon maximum (12:00–17:00) is strictly lower than today's. Days without data are skipped and the number of days used is shown.
+
+### Backtest (stage 3)
+
+- Period: 1 September–12 December 2026 (103 days × 5 communities = 515 community-days), Open-Meteo archive API, same five points as v0.1.
+- Event label: unchanged from v0.1 (at least one FIRMS replay detection within 10 km on the same Lima calendar date).
+- Metrics for each index, all reported whatever they show:
+  1. % of community-days in the "high" category;
+  2. mean daily value on hotspot days vs no-hotspot days;
+  3. hit rate = high days among hotspot days / hotspot days;
+  4. false-alarm rate = high days among no-hotspot days / no-hotspot days;
+  5. simple AUC = probability that a random hotspot day has a more fire-prone value than a random no-hotspot day (Mann–Whitney, ties count 0.5; for Ångström, lower is more fire-prone).
+- The same metrics for the agreement count (0–4), with "high" meaning 2 or more.
+- Commitments: no threshold, window or index is changed after seeing these results; no index is added or dropped; missing API values are counted and reported; results go into this file and `backtest_results.json` as they come out.
+- Known limits that apply in advance: one season, five overlapping points, FIRMS detections are mostly the burns themselves (not escaped fires), and absence of a detection is not a verified no-fire label. Any result is descriptive, not a validation.
