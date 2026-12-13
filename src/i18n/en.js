@@ -98,6 +98,13 @@ export default {
     table: 'Show the numbers as a table',
     colWeek: 'Week of',
   },
+  prob: {
+    title: 'Estimated chance of a satellite fire detection (v0.3)',
+    line: 'Estimated probability of a satellite fire detection within 10 km today: <b>{p}%</b> (season average: {base}%).',
+    lineReplay: 'Estimated probability of a satellite fire detection within 10 km on {date}: <b>{p}%</b> (season average: {base}%).',
+    test: 'Tested once on the 2026 season, never used for fitting: AUC {auc}, Brier score {brier}, Brier skill {skill} vs the season average (docs/VALIDATION.md).',
+    caveat: 'Detections mostly reflect burning activity, not whether a fire escapes. Experimental; not a permit and not a fire-escape probability.',
+  },
   mode: {
     label: 'What to show',
     live: 'Live (today, Dec)',

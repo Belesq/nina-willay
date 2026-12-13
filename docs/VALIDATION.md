@@ -124,3 +124,80 @@ AUC: the chance that a random hotspot day has a more fire-prone value than a ran
 - v0.1 flagged all 48 hotspot days but also two thirds of the others. A warning that is "high" on 69% of days is not a useful alarm by itself; this is why the app leads with *hours to avoid within a day* (the afternoon peak vs the early-morning low) rather than with a yes/no for the day.
 - As committed, **we did not change any threshold after seeing these results.** Local thresholds would need a separate pre-registered study with escaped-fire records, which do not exist in FIRMS.
 - Limits: one season, five overlapping 10 km circles (not independent), 48 positive days only, FIRMS detections are mostly intended burns, absence of a detection is not a verified no-fire day, and from 3 November the replay has no Suomi NPP data (fewer satellite passes), while the rainy season also starts. Descriptive only, not a validation.
+
+## v0.3 pre-registered method (calibrated probability of a satellite detection)
+
+**Written on 13 December 2026 at 01:20 Lima time (06:20 UTC), before downloading any training data, fitting anything, or looking at any 2023–2026 numbers.** This section is committed alone, before the scripts that build the data and fit the model. v0.1 stays frozen and shown; v0.2 indices stay as they are.
+
+### Target
+
+For one community point and one America/Lima calendar day: **1 if at least one VIIRS active-fire detection lies within 10 km (haversine) of the community point, otherwise 0**. Detections come from the NASA FIRMS area API for the same bounding box as the replay (west −72.4, south −13.6, east −71.7, north −13.1), from all VIIRS satellites available on that date (Suomi NPP, NOAA-20, NOAA-21). For each satellite and date we use the standard-processing (SP) product where the FIRMS data-availability endpoint lists it, otherwise near-real-time (NRT). All confidence levels are kept. FIRMS UTC acquisition times are converted to Lima time before grouping by day. The target is a **satellite detection of fire activity**, which in this valley is mostly intended burning; it is not an escaped-fire label, and absence of a detection is not a verified no-fire day.
+
+### Data split (fixed now)
+
+- **Training:** 1 August–12 December of 2023, 2024 and 2025, for the five community points (5 × 134 × 3 = 2,010 community-days).
+- **Test:** 1 September–12 December 2026 (5 × 103 = 515 community-days), built with the same script and the same sources. The test set is used **once**, after the model is fixed, and never for fitting, choosing features, choosing the penalty, or choosing bins.
+- Community-days with any missing feature are excluded, and the count is reported.
+
+### Features (exactly five, chosen now)
+
+Computed from Open-Meteo historical archive hourly data at each community point (America/Lima, km/h), with the same formulas as `src/engine/indices.js`:
+
+1. `ffwi_pm`: maximum hourly Fosberg FFWI, 12:00–17:00;
+2. `rh_min`: minimum relative humidity, 06:00–17:00;
+3. `gust_max`: maximum wind gust, 06:00–17:00;
+4. `dry_days`: days since the last hour with ≥ 1 mm precipitation, measured at 12:00, with weather from 1 July of the same year, capped at 60;
+5. `vpd_pm`: maximum vapour pressure deficit, 12:00–17:00.
+
+No community indicator, no interaction terms, no date or season term.
+
+### Model (fixed now, no tuning)
+
+Logistic regression on features standardized with the **training** mean and standard deviation. L2 penalty with **λ = 1** on the standardized coefficients (intercept not penalized); objective = sum of log-loss + (λ/2)·Σw². Fitted by Newton–Raphson until the change in coefficients is below 1e−8. λ is not tuned, and there is no cross-validation search.
+
+### Metrics on the 2026 test set (computed once)
+
+- **AUC** (Mann–Whitney, ties 0.5);
+- **Brier score**;
+- **Brier skill score** BSS = 1 − Brier / Brier_clim, where Brier_clim uses a constant prediction equal to the **training base rate** (all communities pooled);
+- **Reliability in 5 bins:** quintiles of the predicted probability on the test set; for each bin, n, mean predicted probability and observed frequency;
+- **95% intervals** for AUC, Brier and BSS by bootstrap over **dates** (all five communities of a date resampled together, because they share weather and overlapping 10 km circles), 2,000 resamples, fixed seed 2026, percentile method.
+
+### Decision rule (fixed now)
+
+- If the test **BSS point estimate is > 0**, the app shows the model's probability in Today and in the Telegram report, next to the per-community training base rate ("season average") and the test AUC and Brier, with the caveat that detections mostly reflect burning activity, not whether a fire escapes.
+- If the test **BSS is ≤ 0**, the app does **not** show the probability: it keeps v0.2, and we report the result here, in the README and in CANNOT_DO_YET.
+- Results are written here and in `backtest_results.json` whatever they show. Nothing in this section is changed after the test is run. If a bug is found after the test run, we fix it and report both runs.
+
+### Known limits (stated in advance)
+
+Three training seasons; five overlapping points; the satellite mix changes over time (NOAA-21 data begins during the training period; the 2026 test replay has no Suomi NPP after 2 November); gridded weather 5–13 km from the points; and the target measures burning activity, not fire escape. Any skill would be descriptive of this valley and period, not a validated forecast.
+
+## v0.3 results (fitted once on 2023–2025, evaluated once on 2026)
+
+Run on 13 December 2026 with `node scripts/build_training_set.mjs` then `node scripts/train_v03.mjs`, after the pre-registration commit. The data are in [`data/training.csv`](../data/training.csv) (derived features and detection counts only); the model is in [`src/engine/model_v03.json`](../src/engine/model_v03.json); everything is also under `v03PreRegistered` in [backtest_results.json](backtest_results.json).
+
+- Training: 2,010 community-days (2023–2025, 1 Aug–12 Dec), 140 with a detection (base rate 7.0%; 34, 48 and 58 positive days in 2023, 2024 and 2025). Test: 515 community-days in 2026, 48 with a detection (9.3%), the same 48 as in the v0.2 check. No feature was missing.
+- Product rule as pre-registered: SP through 31 August 2026 and NRT after it (Suomi NPP NRT ends on 2 November 2026); NOAA-21 SP starts on 1 March 2023.
+- Fitted coefficients (per training SD, λ = 1): FFWI afternoon max +0.26, minimum RH −1.13, maximum gust +0.07, days since rain −0.21, VPD afternoon max −0.50; intercept −2.95. VPD and minimum RH are strongly related, so individual signs should not be read as causal effects.
+
+| Test metric (2026) | Value | 95% interval (date bootstrap) |
+|---|---:|---:|
+| AUC | 0.797 | 0.735–0.850 |
+| Brier score | 0.0770 | 0.0547–0.1007 |
+| Brier score of climatology (training base rate 7.0%) | 0.0851 | — |
+| **Brier skill score** | **0.095** | **0.037–0.143** |
+
+Reliability on the 2026 test set (quintiles of the predicted probability, 103 community-days each):
+
+| Bin | Mean predicted | Observed |
+|---:|---:|---:|
+| 1 | 2.0% | 0.0% |
+| 2 | 3.6% | 4.9% |
+| 3 | 5.4% | 2.9% |
+| 4 | 8.8% | 12.6% |
+| 5 | 20.9% | 26.2% |
+
+**Decision (per the pre-registered rule):** test skill is above zero, so the app shows the model's probability in Today and in the Telegram report, next to the community's training base rate and these test numbers.
+
+**What this does and does not mean:** the model ranks days by how likely a satellite is to see fire activity near a community about 80% of the time, and it beats a constant season average by about 10% in Brier score. It slightly under-predicts on the driest days of 2026 (observed 26% vs predicted 21% in the top bin), and 2026 had more detection days than the training average. The target is mostly burning that people chose to do, so a high value means "people are likely to burn and conditions allow it", not "a fire will escape". One test season, five overlapping points, with a satellite mix that changed over time.

@@ -18,6 +18,7 @@ import RiskChart from './RiskChart.jsx';
 import ExplanationCard from './ExplanationCard.jsx';
 import TodayHeadline from './TodayHeadline.jsx';
 import IndicatorPanel from './IndicatorPanel.jsx';
+import ProbabilityPanel from './ProbabilityPanel.jsx';
 import SeasonWeeksChart from './SeasonWeeksChart.jsx';
 import { fetchArchiveHourly } from '../engine/weather.js';
 import { limaTime } from '../engine/time.js';
@@ -340,6 +341,7 @@ export default function Dashboard({ tab = 'today', onStatus }) {
         <ChapterIntro id="today-outlook-title" chapter="outlook" lang={lang} />
         {todaySummary && <RiskChart summary={todaySummary} />}
         {todaySummary && <ExplanationCard summary={todaySummary} />}
+        {todaySummary && (season ? replayWeather : weather) && <ProbabilityPanel summary={todaySummary} weather={season ? replayWeather : weather} />}
         {todaySummary && (season ? replayWeather : weather) && <IndicatorPanel summary={todaySummary} weather={season ? replayWeather : weather} />}
         <ChapterIntro id="today-cycle-title" chapter="cycle" lang={lang} />
         <CycleRunner key={`${community.id}-${community.lat}-${community.lon}`} community={community} runOnMount={Boolean(community.temporary)} verifierContext={satellite ? { checks, sourceLabel: lang === 'es' && satellite.range ? t('sat.replayLabel', { range: satellite.range.replace(' to ', ' al ') }) : satellite.label } : undefined} />
