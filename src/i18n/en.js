@@ -180,7 +180,7 @@ export default {
   },
   trust: {
     windSigns: 'Willaq who answered “strong wind” today: {n} (anonymous). It does not change the forecast; it will be used to calibrate it locally.',
-    stationBadge: 'Real station',
+    stationBadge: 'METAR SPZO',
     stationError: 'Could not read the Cusco airport station right now.',
     title: 'Why, and how far to trust it?',
     yesterday: 'Did we get yesterday right?',
