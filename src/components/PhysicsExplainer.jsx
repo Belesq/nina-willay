@@ -1,3 +1,4 @@
+import Glossary from './Glossary.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLang } from '../i18n/index.jsx';
 import { fetchSlope, slopeSpreadFactor } from '../engine/terrain.js';
@@ -83,6 +84,7 @@ export default function PhysicsExplainer({ summary, simple = false, initialHour 
   return (
     <section className={`panel col-12 physics${simple ? ' physics-simple' : ''}${full ? ' physics-full' : ''}`} aria-labelledby="phys-h">
       <h2 id="phys-h">{t('phys.title')} <Badge type="experimental">{t('phys.badge')}</Badge></h2>
+      <Glossary terms={['emc']} />
 
       <label className="phys-slider">
         <span>{t('phys.hour')}: <strong>{hh(hour)}</strong></span>

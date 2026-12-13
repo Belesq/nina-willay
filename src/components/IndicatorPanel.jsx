@@ -1,3 +1,4 @@
+import Glossary from './Glossary.jsx';
 import { useMemo } from 'react';
 import { computeIndicators } from '../engine/indices.js';
 import { limaTime } from '../engine/time.js';
@@ -27,6 +28,7 @@ export default function IndicatorPanel({ summary, weather }) {
       <h2 id="ind-h">
         {t('ind.title', { name: summary.community.name })} <Badge type="experimental" /> <SourceBadge summary={summary} />
       </h2>
+      <Glossary terms={['ffwi', 'angstrom', 'vpd', 'percentile']} />
       <p className="ind-agreement">{rich(t('ind.agreement', { n: r.agreement.high, of: r.agreement.of }))}{r.agreement.available < 4 ? ` ${t('ind.missing', { n: 4 - r.agreement.available })}` : ''}</p>
       {p && (
         <ul className="ind-percentile">

@@ -1,3 +1,4 @@
+import Glossary from './Glossary.jsx';
 import { useMemo } from 'react';
 import { pct, probabilityFor } from '../lib/probability.js';
 import { rich, useLang } from '../i18n/index.jsx';
@@ -12,6 +13,7 @@ export default function ProbabilityPanel({ summary, weather }) {
   return (
     <section className="panel col-12 prob-panel" aria-labelledby="prob-h">
       <h2 id="prob-h">{t('prob.title')} <Badge type="experimental" /></h2>
+      <Glossary terms={['auc', 'brier']} />
       <p className="prob-main">
         {rich(t(summary.replay ? 'prob.lineReplay' : 'prob.line', { p: pct(r.p), base: pct(r.base), date: summary.date, name: summary.community.name }))}
       </p>

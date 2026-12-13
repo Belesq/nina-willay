@@ -177,6 +177,18 @@ export default {
     jury: 'Jurado y técnicos',
     about: 'Acerca de',
   },
+  gloss: {
+    ffwi: { term: 'FFWI', def: 'Índice de Fosberg: junta viento, humedad y temperatura en un número; más alto, más fácil que el fuego se propague.' },
+    angstrom: { term: 'Ångström', def: 'Índice sueco de peligro de fuego que usa humedad y temperatura; un valor bajo indica aire seco y caliente.' },
+    vpd: { term: 'VPD', def: 'Déficit de presión de vapor: cuánta agua «le falta» al aire; más alto, más rápido se secan el pasto y la leña.' },
+    emc: { term: 'EMC', def: 'Humedad de equilibrio: cuánta agua tendría el pasto muerto fino con el aire de esta hora; cuanto más baja, más fácil prende.' },
+    percentile: { term: 'percentil', def: 'Compara hoy con los últimos 30 días: percentil 90 significa que hoy está más seco o ventoso que 9 de cada 10 de esos días.' },
+    auc: { term: 'AUC', def: 'Qué tan bien separa el modelo días con y sin detecciones: 0,5 es azar, 1 es perfecto.' },
+    brier: { term: 'Brier', def: 'Error medio de una probabilidad: 0 es perfecto; más bajo es mejor.' },
+    viirs: { term: 'VIIRS', def: 'Sensor de satélites de la NASA y la NOAA que detecta puntos de calor de unos 375 m; no ve quemas pequeñas o bajo nubes.' },
+    metar: { term: 'METAR', def: 'Reporte del tiempo que publica un aeropuerto cada media hora o cada hora; aquí, el del aeropuerto de Cusco.' },
+    replay: { term: 'replay', def: 'Repetición de datos reales del pasado, mostrada como si fuera hoy para ver cómo habría funcionado.' },
+  },
   jury: {
     title: 'Para el jurado',
     importance: { h: 'Importancia', p: 'Casi todos los incendios forestales del Perú vienen de quemas agrícolas que se escapan (SERFOR, 98 %). En Cusco murieron 7 personas por incendios en 2026 hasta el 16 de octubre; en 2024 INDECI contó 1 754 incendios y 35 muertes. Los afectados son familias campesinas de ladera que usan el fuego porque no tienen otra opción barata.' },

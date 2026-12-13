@@ -1,3 +1,4 @@
+import Glossary from './Glossary.jsx';
 import { stationText } from '../lib/station.js';
 import { useEffect, useState } from 'react';
 import Badge from './Badge.jsx';
@@ -67,6 +68,7 @@ export default function TrustPanel({ summary, weather }) {
   return (
     <section className="panel col-12 trust-panel" aria-labelledby="trust-h">
       <h2 id="trust-h">{t('trust.title')} <Badge type="experimental" /></h2>
+      <Glossary terms={['metar']} />
       <p className="trust-why">{whyLine(summary, lang)}</p>
       <p className="meta trust-wind-signs">{t('trust.windSigns', { n: windYes })}</p>
 

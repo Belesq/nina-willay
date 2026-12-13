@@ -638,3 +638,10 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .jury-card h3 { margin: 0 0 4px; }
 .jury-links { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .jury-links a { min-height: 40px; display: inline-flex; align-items: center; color: #9c3a1f; font-weight: 600; }
+
+/* Glossary */
+.glossary { margin: 2px 0 8px; }
+.glossary-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.glossary-btn { min-height: 40px; padding: 0 10px; border-radius: 20px; border: 1px solid #cdbfa9; background: #fffaf0; font-size: .9rem; cursor: pointer; }
+.glossary-btn span { font-weight: 800; color: #9c3a1f; }
+.glossary-def { background: #fffbe8; border-left: 4px solid #d9b84a; padding: 6px 10px; margin: 6px 0 0; }
