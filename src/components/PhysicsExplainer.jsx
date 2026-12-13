@@ -57,11 +57,11 @@ export default function PhysicsExplainer({ summary, simple = false, initialHour 
   const startHour = initialHour != null && available.includes(initialHour) ? initialHour : available.includes(14) ? 14 : available.at(-1);
   const [hour, setHour] = useState(startHour);
   const [step, setStep] = useState(1);
-  const [auto, setAuto] = useState(() => !reduce); // auto-play once on open (never under reduced motion)
+  const [auto, setAuto] = useState(() => !reduce && !full); // auto-play once on open; on /explica the scroll drives the steps
   const [tick, setTick] = useState(null);
   const [bubble, setBubble] = useState(null);
   const [compare, setCompare] = useState(() => Boolean(reduce)); // reduced motion: show the comparison straight away
-  useEffect(() => { setHour(startHour); setStep(1); setCompare(Boolean(reduce)); setAuto(!reduce); }, [summary.community.id, date]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setHour(startHour); setStep(1); setCompare(Boolean(reduce)); setAuto(!reduce && !full); }, [summary.community.id, date]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [slope, setSlope] = useState({ status: 'loading' });
   useEffect(() => {
@@ -93,6 +93,23 @@ export default function PhysicsExplainer({ summary, simple = false, initialHour 
     return () => clearInterval(id);
   }, [step, fire, reduce]);
 
+  // Scrollytelling on /explica: each caption activates its step as it crosses the middle of the viewport.
+  const stepRefs = useRef([]);
+  useEffect(() => {
+    if (!full || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const n = Number(e.target.dataset.step);
+        setAuto(false);
+        setStep(n);
+        if (n === STEPS) setTimeout(() => setCompare(true), reduce ? 0 : 2200);
+      }
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    stepRefs.current.forEach((el) => el && io.observe(el));
+    return () => io.disconnect();
+  }, [full, reduce]);
+
   const cmp = useMemo(() => (compare ? compareHours(hours, date, slopeDeg, 6, 14) : null), [compare, hours, date, slopeDeg]);
   if (!d) return <section className="panel col-12 physics"><p className="meta">{t('phys.noData')}</p></section>;
 
@@ -108,6 +125,7 @@ export default function PhysicsExplainer({ summary, simple = false, initialHour 
       <h2 id="phys-h">{t('phys.title')} <Badge type="experimental">{t('phys.badge')}</Badge></h2>
       <Glossary terms={['emc']} />
 
+      <div className="phys-stage">
       <label className="phys-slider">
         <span>{t('phys.hour')}: <strong>{hh(hour)}</strong></span>
         <input type="range" min="6" max="18" step="1" value={hour} onChange={(e) => { const v = Number(e.target.value); if (available.includes(v)) setHour(v); }} aria-valuetext={hh(hour)} />
@@ -116,6 +134,7 @@ export default function PhysicsExplainer({ summary, simple = false, initialHour 
       <p className="phys-big" aria-live="polite">{t(`phys.big${step}`)}</p>
       <div
         className="phys-scene"
+        data-step={step}
         role="img"
         aria-label={t('phys.sceneAlt', { hour: hh(hour), gust: d.gust, rh: d.rh })}
         onClick={onScene}
@@ -127,7 +146,15 @@ export default function PhysicsExplainer({ summary, simple = false, initialHour 
           {bubble} <button type="button" className="btn-ghost" onClick={() => setBubble(null)}>{t('phys.closeBubble')}</button>
         </p>
       )}
+      </div>
       <p className="phys-tap meta">{t('phys.tapHint')}</p>
+      {full && (
+        <ol className="phys-scrolly" aria-label={t('phys.stepsLabel')}>
+          {Array.from({ length: STEPS }, (_, i) => i + 1).map((n) => (
+            <li key={n} data-step={n} ref={(el) => { stepRefs.current[n - 1] = el; }} className={n === step ? 'active' : ''}>{t(`phys.big${n}`)}</li>
+          ))}
+        </ol>
+      )}
 
       <div className="phys-steps" role="group" aria-label={t('phys.stepsLabel')}>
         <button type="button" className="btn-ghost" onClick={() => { setAuto(false); setStep((s) => Math.max(1, s - 1)); }} disabled={step === 1}>{t('phys.back')}</button>
