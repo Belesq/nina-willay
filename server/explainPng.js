@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
-import { compareHours, compareSvg, countsLine, DEFAULT_SLOPE_DEG } from '../src/lib/explain.js';
+import { compareHours, countsLine, DEFAULT_SLOPE_DEG } from '../src/lib/explain.js';
 import { PUBLIC_URL } from './report.js';
+import { posterSvg } from '../src/lib/poster.js';
 
 // Bundled DejaVu fonts (free licence, server/fonts/DejaVu-LICENSE.txt): no system fonts, no network.
 const FONTS = ['DejaVuSans.ttf', 'DejaVuSans-Bold.ttf'].map((f) => fileURLToPath(new URL(`./fonts/${f}`, import.meta.url)));
@@ -17,7 +18,7 @@ export function renderPng(svg, width = 1100) {
 export function explainPng(summary, lang = 'es') {
   const cmp = compareHours(summary.hours, summary.date, Number.isFinite(summary.slopeDeg) ? summary.slopeDeg : DEFAULT_SLOPE_DEG);
   if (!cmp) return null;
-  const png = renderPng(compareSvg(cmp, { lang, community: summary.community.name, date: summary.date }));
+  const png = renderPng(posterSvg(summary, cmp, lang), 1080);
   return Object.assign(png, { counts: countsLine(cmp, lang) });
 }
 

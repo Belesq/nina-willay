@@ -153,6 +153,7 @@ export default {
     step4: '4. The grass dries: its estimated moisture is {emc}% (Fosberg’s formula [S32]). Green = moist, yellow = dry.',
     step5: '5. A spark at the foot of the slope: the fire climbs. In this illustrative model {burned} of {total} cells burned. Uphill, on a {deg}° slope, fire moves about {x} times faster (McArthur’s rule [S30]).',
     compare: 'Compare 06:00 vs 14:00',
+    download: '⬇ Download image for WhatsApp',
     compareAlt: 'Same fire at 06:00 ({a} cells burned) and at 14:00 ({b} cells) out of {total}',
     compareText: 'Same spark and same seed, with the real data for each hour. Illustrative model: compare the shape, not the numbers.',
     slopeUsed: 'Slope used: {deg}° (Copernicus GLO-90 via Open-Meteo [S31], Horn’s method [S29]).',

@@ -5,9 +5,31 @@ import { fetchSlope, slopeSpreadFactor } from '../engine/terrain.js';
 import { BUBBLES, DEFAULT_SLOPE_DEG, compareHours, countsLine, compareSvg, hourData, runFire, sceneSvg, spreadProbs } from '../lib/explain.js';
 import Badge from './Badge.jsx';
 import { dec } from '../lib/num.js';
+import { posterSvg } from '../lib/poster.js';
 
 const hh = (h) => `${String(h).padStart(2, '0')}:00`;
 const STEPS = 5;
+
+/** Renders the 1080×1350 poster (same SVG as the Telegram PNG) to a PNG file in the browser. */
+function downloadPoster(summary, cmp, lang) {
+  const svg = posterSvg(summary, cmp, lang);
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = 1080; c.height = 1350;
+    c.getContext('2d').drawImage(img, 0, 0);
+    URL.revokeObjectURL(url);
+    c.toBlob((b) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = `nina-willay-${summary.community.id}-${summary.date}.png`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }, 'image/png');
+  };
+  img.src = url;
+}
 
 function useReducedMotion() {
   const [reduce, setReduce] = useState(() => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
@@ -121,6 +143,10 @@ export default function PhysicsExplainer({ summary, simple = false, initialHour 
           <p><strong>{countsLine(cmp, lang)}</strong></p>
           <p className="meta">{t('phys.compareText')}</p>
         </div>
+      )}
+
+      {full && (
+        <button type="button" className="btn phys-download" onClick={() => downloadPoster(summary, compareHours(hours, date, slopeDeg, 6, 14), lang)}>{t('phys.download')}</button>
       )}
 
       <p className="meta">
