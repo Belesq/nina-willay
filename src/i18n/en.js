@@ -114,6 +114,10 @@ export default {
     running: 'Running…',
     error: 'Cycle stopped: {error}. Nothing was guessed. Press the button to try again.',
     agent: { Forecaster: 'Forecaster', Verifier: 'Verifier', Critic: 'Critic', Communicator: 'Communicator' },
+    autoRunning: 'Running automatically: this is the first time the app is opened today.',
+    autoDone: 'Ran automatically today at {time} (Cusco time) for {name}.',
+    autoHonest: 'In this prototype the cycle runs when the app is opened; a scheduled server-side run (e.g. every morning at 05:00) is a next step.',
+    logAuto: 'Cycle started automatically for {name} (first opening today)',
     logStarted: 'Cycle started for {name}',
     logCompleted: 'Cycle completed: {text}',
     logFailed: 'Cycle failed: {error}',
@@ -455,6 +459,7 @@ export default {
       items: [
         '<b>Declarations, logs, Willaq events and people are demo data</b>, stored only in this browser (localStorage). There is no server, no shared register and no real user accounts.',
         '<b>Willaq (assign, confirm, escalate) is a simulation.</b> No real person is contacted.',
+        '<b>The daily cycle runs when the app is opened.</b> In this prototype the cycle runs when the app is opened; a scheduled server-side run (e.g. every morning at 05:00) is a next step.',
         "<b>SMS and voice calls are simulated</b> in the phone simulator. The web app cannot send any. If the demo video shows a real Twilio message or call, it was a one-time test to the team's own phone.",
         '<b>We did not test delivery</b> with real phones, radios or networks, and offline mode only works after one visit with internet: it shows the last saved alert for a community, not new weather. We cannot show that a warning reached anyone in a community.',
         '<b>No community user research yet.</b> We did not interview farmers or community leaders, and we have not tested the wording or the A5 card with them.',

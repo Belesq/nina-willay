@@ -76,6 +76,7 @@ The web app needs no API keys. Only the scripts in `scripts/` (FIRMS download, T
 
 - **Architecture:** static web app, no backend. Vite + React + react-leaflet, deployed on Vercel from GitHub. Weather is fetched from Open-Meteo in the browser. FIRMS hotspots are a JSON file in the repo (historical replay). Declarations, logs and Willaq events live in localStorage.
 - **No LLM is needed.** Rules and templates produce every message, so the core cannot fail on a quota.
+- **Daily cycle:** it runs by itself once per Cusco calendar day, the first time the app is opened that day, and the **Run today's cycle** button still works at any time. In this prototype the cycle runs when the app is opened; a scheduled server-side run (e.g. every morning at 05:00) is a next step.
 - **Data:** Open-Meteo hourly forecast (CC BY 4.0, non-commercial free tier) [S23]; NASA FIRMS VIIRS 375 m hotspots [S24]; five approximate pilot points in the Sacred Valley / Calca area (Calca, Pisac, Urubamba, Ollantaytambo, Chinchero).
 - **Risk indicator (experimental, weights are unvalidated assumptions):**
 

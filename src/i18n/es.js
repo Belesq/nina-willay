@@ -113,6 +113,10 @@ export default {
     running: 'Ejecutando…',
     error: 'El ciclo se detuvo: {error}. No se adivinó nada. Presione el botón para intentar de nuevo.',
     agent: { Forecaster: 'Pronosticador', Verifier: 'Verificador', Critic: 'Crítico', Communicator: 'Comunicador' },
+    autoRunning: 'Ejecutando automáticamente: es la primera vez que se abre la app hoy.',
+    autoDone: 'Se ejecutó automáticamente hoy a las {time} (hora de Cusco) para {name}.',
+    autoHonest: 'En este prototipo el ciclo corre cuando se abre la app; una ejecución programada en un servidor (por ejemplo, cada mañana a las 05:00) es un siguiente paso.',
+    logAuto: 'Ciclo iniciado automáticamente para {name} (primera apertura de hoy)',
     logStarted: 'Ciclo iniciado para {name}',
     logCompleted: 'Ciclo completado: {text}',
     logFailed: 'Falló el ciclo: {error}',
@@ -454,6 +458,7 @@ export default {
       items: [
         '<b>Las declaraciones, registros, eventos del Willaq y personas son datos demo</b>, guardados solo en este navegador (localStorage). No hay servidor, ni registro compartido, ni cuentas reales.',
         '<b>El Willaq (asignar, confirmar, escalar) es una simulación.</b> No se contacta a ninguna persona real.',
+        '<b>El ciclo diario corre cuando se abre la app.</b> En este prototipo el ciclo corre cuando se abre la app; una ejecución programada en un servidor (por ejemplo, cada mañana a las 05:00) es un siguiente paso.',
         '<b>Los SMS y las llamadas son simulados</b> en el simulador de teléfono. La app web no puede enviarlos. Si el video muestra un SMS o una llamada real de Twilio, fue una prueba única al teléfono del propio equipo.',
         '<b>No probamos la entrega</b> con teléfonos, radios ni redes reales, y el modo sin conexión solo funciona después de abrir la app una vez con internet: muestra la última alerta guardada de una comunidad, no clima nuevo. No podemos mostrar que un aviso llegó a alguien en una comunidad.',
         '<b>Todavía no hay investigación con usuarios de la comunidad.</b> No entrevistamos a agricultores ni a líderes comunales, y no probamos el texto ni la tarjeta A5 con ellos.',
