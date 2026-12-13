@@ -178,6 +178,15 @@ export default {
     jury: 'Judges and specialists',
     about: 'About',
   },
+  jury: {
+    title: 'For the judges',
+    importance: { h: 'Importance', p: 'Almost all forest fires in Peru come from agricultural burns that escape (SERFOR, 98%). Seven people died in Cusco fires in 2026 up to 16 October; in 2024 INDECI counted 1,754 fires and 35 deaths. Those affected are hillside farming families who use fire because they have no cheap alternative.' },
+    neglect: { h: 'Who else works on it', p: 'SENAMHI (forecasts and warnings), SERFOR (monitoring), NASA FIRMS (satellite), IGP (research in Cusco), INDECI (emergencies), CONAF Chile (burn notification, but it needs land titles and an office) and community radios. What is missing: an hourly, per-community warning before the fire is lit, that reaches people without a smartphone and confirms it arrived.' },
+    build: { h: 'It works: try it', p: 'All of this runs on the public URL: Simple mode, the explanation of why the afternoon is dangerous, the live status of every component and the real Telegram bot.' },
+    honesty: { h: 'Honesty', p: 'We pre-registered our checks before computing. v0.2: the published thresholds do not fit this valley (FFWI never reached 50); we did not tune them. v0.3: AUC 0.80 on 2026 (it predicts satellite detections, not fires). Gusts are the weakest part; “Did we get yesterday right?” shows the misses. The field test and what it cannot do yet are written down.' },
+    tiebreak: { h: 'Would this exist without us?', p: 'We found nobody doing this for the Sacred Valley: hourly prevention (not firefighting), a native Quechua speaker’s voice, a trusted Willaq who confirms delivery, and a public record that the warning arrived.' },
+    l: { why: 'why it matters', sources: 'sources', neglect: 'who else (NEGLECT)', search: 'how we searched', validation: 'VALIDATION', cannot: 'what it cannot do', field: 'field test', audit: 'self-audit', neglect7: 'would it exist without us?', recording: 'Quechua voice script' },
+  },
   how: {
     title: 'How it works',
     data: '1. Real data: Open-Meteo, NASA FIRMS and the airport station',

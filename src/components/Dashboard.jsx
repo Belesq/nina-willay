@@ -33,6 +33,7 @@ import TelegramLive from './TelegramLive.jsx';
 import TrustPanel from './TrustPanel.jsx';
 import SimpleView from './SimpleView.jsx';
 import PhysicsExplainer from './PhysicsExplainer.jsx';
+import JuryCards from './JuryCards.jsx';
 import { useLiveLog } from '../lib/liveLog.js';
 import PrintableCard from './PrintableCard.jsx';
 import DeclarationLayer, { MapClickCatcher } from './DeclarationLayer.jsx';
@@ -446,6 +447,7 @@ export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
 
       <TabPanel id="about" active={tab === 'about'}>
         <ValleyCover />
+        <JuryCards />
         <WhyStrip />
         <SeasonWeeksChart />
         <ChapterIntro id="about-notes-title" chapter="notes" lang={lang} />
