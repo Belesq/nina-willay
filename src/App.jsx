@@ -48,8 +48,6 @@ export default function App() {
     <>
       <Header tab={tab} setTab={setTab} status={status} simple={simple} setSimple={setSimple} />
       <main id="content" tabIndex={-1}>
-        {!simple && tab === 'today' && <HowItWorks setTab={setTab} />}
-        {!simple && tab === 'today' && <WhoUses setTab={setTab} openSimple={() => setSimple(true)} />}
         {!simple && tab === 'today' && (
           <section className="field-masthead" aria-labelledby="field-title">
             <div className="field-copy">
@@ -67,6 +65,14 @@ export default function App() {
             </div>
             <figure className="field-illustration">
               <img src="/valley-800.webp" width="800" height="267" alt={lang === 'es' ? 'Ilustración grabada del paisaje del Valle Sagrado' : 'Engraved illustration of the Sacred Valley landscape'} fetchPriority="high" />
+              <svg className="field-signal" viewBox="0 0 800 360" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <path className="field-signal__line field-signal__line--one" d="M86 78 C190 38 276 126 382 100 S564 65 694 112" />
+                <path className="field-signal__line field-signal__line--two" d="M104 105 C214 76 278 155 394 132 S568 102 720 146" />
+                <path className="field-signal__line field-signal__line--three" d="M124 133 C222 110 302 183 416 164 S586 140 744 178" />
+                <circle className="field-signal__point" cx="694" cy="112" r="4" />
+                <circle className="field-signal__point field-signal__point--two" cx="720" cy="146" r="3" />
+                <circle className="field-signal__point field-signal__point--three" cx="744" cy="178" r="3" />
+              </svg>
               <figcaption>{lang === 'es' ? 'Un territorio, muchas señales que revisar.' : 'One landscape, many signals to read.'}</figcaption>
             </figure>
           </section>
@@ -74,6 +80,12 @@ export default function App() {
         <ErrorBoundary name="dashboard">
           <Dashboard tab={tab} setTab={setTab} onStatus={setStatus} simple={simple} />
         </ErrorBoundary>
+        {!simple && tab === 'about' && (
+          <div className="home-navigation home-navigation--about">
+            <HowItWorks setTab={setTab} />
+            <WhoUses setTab={setTab} openSimple={() => setSimple(true)} />
+          </div>
+        )}
       </main>
       <footer className="site-footer">
         <p>
@@ -90,3 +102,4 @@ export default function App() {
     </>
   );
 }
+

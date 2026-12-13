@@ -280,7 +280,7 @@ export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
     </div>
   );
   const communityBar = (headingId, extra) => (
-    <section className="panel col-12" aria-labelledby={headingId}>
+    <section className="panel col-12 today-context__controls" aria-labelledby={headingId}>
       <h2 id={headingId}>
         {t('dash.community')} <Badge type="approx" /> <Badge type="demo">{t('dash.demoCommunities')}</Badge>
       </h2>
@@ -301,28 +301,9 @@ export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
   return (
     <>
       <TabPanel id="today" active={tab === 'today'}>
-        <section className="panel col-12 mode-switch" aria-labelledby="mode-h">
-          <h2 id="mode-h" className="visually-hidden">{t('mode.label')}</h2>
-          <div className="tabs" role="group" aria-label={t('mode.label')} style={{ margin: 0 }}>
-            <button type="button" aria-pressed={!season} onClick={() => setMode('live')}>{t('mode.live')}</button>
-            <button type="button" aria-pressed={season} onClick={() => setMode('season')} disabled={!seasonDay}>
-              {t('mode.season', { date: seasonDay?.date ?? '…' })}
-            </button>
-          </div>
-          {season && (
-            <p className="meta" style={{ marginTop: 8 }}>
-              <Badge type="replay" /> {t('mode.seasonNote')}
-            </p>
-          )}
-          {satellite && !seasonDay && <p className="meta">{t('mode.noDay')}</p>}
-          {season && replayError && <p className="error" role="alert">{t('mode.error', { error: replayError })}</p>}
-          {season && !replayError && !replaySummary && seasonDay && <p className="meta" aria-live="polite">{t('mode.loading', { date: seasonDay.date })}</p>}
-        </section>
-        {todaySummary && <TodayHeadline summary={todaySummary} replayHotspots={season ? seasonDay?.hotspots : null} />}
-        {!season && summary && weather && dayOffset === 0 && <TrustPanel summary={summary} weather={weather} />}
-        {todaySummary && (season || dayOffset === 0) && <PhysicsExplainer key={season ? 'replay' : 'live'} summary={todaySummary} />}
-        {!season && <ChapterIntro id="today-place-title" chapter="setting" lang={lang} />}
-        {!season && communityBar('community-h', (
+        <div className="today-context">
+          {!season && <ChapterIntro id="today-place-title" chapter="setting" lang={lang} />}
+          {!season && communityBar('community-h', (
           <>
             {COMMUNITIES_SOURCE && (
               <p className="meta">
@@ -353,13 +334,43 @@ export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
               {summary?.isForecast && <span className="meta">{t('dash.forecastNote')}</span>}
             </div>
           </>
-        ))}
+          ))}
+          <section className="panel col-12 mode-switch today-context__mode" aria-labelledby="mode-h">
+            <h2 id="mode-h" className="visually-hidden">{t('mode.label')}</h2>
+            <div className="tabs" role="group" aria-label={t('mode.label')} style={{ margin: 0 }}>
+              <button type="button" aria-pressed={!season} onClick={() => setMode('live')}>{t('mode.live')}</button>
+              <button type="button" aria-pressed={season} onClick={() => setMode('season')} disabled={!seasonDay}>
+                {t('mode.season', { date: seasonDay?.date ?? '…' })}
+              </button>
+            </div>
+            {season && (
+              <p className="meta" style={{ marginTop: 8 }}>
+                <Badge type="replay" /> {t('mode.seasonNote')}
+              </p>
+            )}
+            {satellite && !seasonDay && <p className="meta">{t('mode.noDay')}</p>}
+            {season && replayError && <p className="error" role="alert">{t('mode.error', { error: replayError })}</p>}
+            {season && !replayError && !replaySummary && seasonDay && <p className="meta" aria-live="polite">{t('mode.loading', { date: seasonDay.date })}</p>}
+          </section>
+        </div>
         {!season && !summary && weatherNotice}
+        {todaySummary && <TodayHeadline summary={todaySummary} replayHotspots={season ? seasonDay?.hotspots : null} />}
         <ChapterIntro id="today-outlook-title" chapter="outlook" lang={lang} />
-        {todaySummary && <RiskChart summary={todaySummary} />}
-        {todaySummary && <ExplanationCard summary={todaySummary} />}
-        {todaySummary && (season ? replayWeather : weather) && <ProbabilityPanel summary={todaySummary} weather={season ? replayWeather : weather} />}
-        {todaySummary && (season ? replayWeather : weather) && <IndicatorPanel summary={todaySummary} weather={season ? replayWeather : weather} />}
+        <div className="today-outlook-grid">
+          {todaySummary && <RiskChart summary={todaySummary} />}
+          {todaySummary && <ExplanationCard summary={todaySummary} />}
+        </div>
+        <div className="today-evidence-stack">
+          {!season && summary && weather && dayOffset === 0 && <TrustPanel summary={summary} weather={weather} />}
+          {todaySummary && (season ? replayWeather : weather) && <ProbabilityPanel summary={todaySummary} weather={season ? replayWeather : weather} />}
+          {todaySummary && (season ? replayWeather : weather) && <IndicatorPanel summary={todaySummary} weather={season ? replayWeather : weather} />}
+        </div>
+        {todaySummary && (season || dayOffset === 0) && (
+          <details className="physics-details">
+            <summary>{lang === 'es' ? 'Explorar la explicación del valle paso a paso' : 'Explore the valley explanation step by step'}</summary>
+            <PhysicsExplainer key={season ? 'replay' : 'live'} summary={todaySummary} />
+          </details>
+        )}
         <ChapterIntro id="today-cycle-title" chapter="cycle" lang={lang} />
         <CycleRunner key={`${community.id}-${community.lat}-${community.lon}`} community={community} runOnMount={Boolean(community.temporary)} verifierContext={satellite ? { checks, sourceLabel: lang === 'es' && satellite.range ? t('sat.replayLabel', { range: satellite.range.replace(' to ', ' al ') }) : satellite.label } : undefined} />
       </TabPanel>
@@ -457,3 +468,4 @@ export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
     </>
   );
 }
+
