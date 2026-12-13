@@ -101,3 +101,26 @@ Shown in the app but **not** used in the agreement count or the metrics, because
 - The same metrics for the agreement count (0–4), with "high" meaning 2 or more.
 - Commitments: no threshold, window or index is changed after seeing these results; no index is added or dropped; missing API values are counted and reported; results go into this file and `backtest_results.json` as they come out.
 - Known limits that apply in advance: one season, five overlapping points, FIRMS detections are mostly the burns themselves (not escaped fires), and absence of a detection is not a verified no-fire label. Any result is descriptive, not a validation.
+
+## v0.2 results (run on 13 December 2026, exactly as pre-registered)
+
+Run with `node scripts/backtest.mjs` after the pre-registration commit. Period 1 September–12 December 2026, 5 points × 103 days = **515 community-days**, of which **48 are hotspot days** and 467 are not. No API value was missing for any index. Full numbers per community are in [backtest_results.json](backtest_results.json) under `v02PreRegistered`. That file now holds this extended run; the v0.1 tables above describe the earlier 1 September–31 October run.
+
+| Index (high = pre-registered threshold) | % of days high | Mean, hotspot days | Mean, no-hotspot days | Hit rate | False-alarm rate | AUC |
+|---|---:|---:|---:|---:|---:|---:|
+| v0.1 (High or Very high) | 69.1% | 65.83 | 51.16 | 100% (48/48) | 66.0% | 0.81 |
+| Fosberg FFWI (≥ 50) | 0.0% | 22.07 | 15.79 | 0% | 0% | 0.79 |
+| Ångström (≤ 2.5) | 80.2% | 1.36 | 1.92 | 95.8% | 78.6% | 0.72 |
+| VPD (≥ 2.7 kPa) | 14.4% | 2.31 | 1.98 | 29.2% | 12.9% | 0.67 |
+| Gust (Beaufort ≥ 6) | 48.2% | 45.44 | 38.41 | 77.1% | 45.2% | 0.72 |
+| Agreement (≥ 2 of 4) | 45.0% | 2.02 | 1.37 | 79.2% | 41.5% | 0.72 |
+
+AUC: the chance that a random hotspot day has a more fire-prone value than a random no-hotspot day (0.5 = no better than chance). For Ångström, lower counts as more fire-prone.
+
+**What this shows, honestly:**
+
+- Every index is, on average, more fire-prone on hotspot days than on other days (AUC 0.67–0.81). Most hotspots in this valley are the burns themselves, and people choose dry, sunny afternoons to burn, so this partly measures *when people burn*, not *when fires escape*.
+- **None of the published thresholds fits this place.** FFWI never reached 50 on any of the 515 days: the threshold is calibrated for US conditions. Ångström called 80% of days "favourable for fire", so it barely separates days. The VPD threshold is borrowed from tropical forests and is high on only 14% of days, missing most hotspot days.
+- v0.1 flagged all 48 hotspot days but also two thirds of the others. A warning that is "high" on 69% of days is not a useful alarm by itself; this is why the app leads with *hours to avoid within a day* (the afternoon peak vs the early-morning low) rather than with a yes/no for the day.
+- As committed, **we did not change any threshold after seeing these results.** Local thresholds would need a separate pre-registered study with escaped-fire records, which do not exist in FIRMS.
+- Limits: one season, five overlapping 10 km circles (not independent), 48 positive days only, FIRMS detections are mostly intended burns, absence of a detection is not a verified no-fire day, and from 3 November the replay has no Suomi NPP data (fewer satellite passes), while the rainy season also starts. Descriptive only, not a validation.

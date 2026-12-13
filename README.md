@@ -63,6 +63,7 @@ Only what was built in the 24 hours is judged, so here is what the app does. ✅
 | Installable app; offline it shows the last saved alert, labelled as not live | ✅ |
 | "What Nina Willay cannot do yet" page, privacy note, REAL/DEMO badges | ✅ |
 | Exploratory backtest against the FIRMS replay (not a validation; see below) | ✅ |
+| Four published fire-weather indices beside v0.1, thresholds pre-registered before the backtest | ✅ |
 
 Rough but working beats polished but fake: every screen is labelled **REAL DATA**, **HISTORICAL REPLAY**, **DEMO PEOPLE / DEMO DATA**, **TEMP AUDIO**, **EXPERIMENTAL** or **ILLUSTRATIVE SIMULATION**.
 
@@ -121,6 +122,8 @@ score = 0.45 * min(100, wind_kmh / 30 * 100)
 - **Bayesian view:** illustrative, editable assumptions, *not calibrated values*.
 
 **Exploratory check (not a validation).** We compared the indicator with the historical NASA FIRMS replay for the five prototype locations, 1 September–31 October 2026 (305 community-days). On the 46 community-days with a FIRMS hotspot within 10 km, the mean daily maximum indicator was 66.2, versus 58.3 on the 259 days without one (+7.9). All 46 hotspot days were High or Very high, but so were 222 of the 259 no-hotspot days (87.9% of all days were High or Very high). The indicator is too broad and needs calibration; a hotspot is not an escaped-fire label. Method, limitations and per-community numbers: [`docs/VALIDATION.md`](docs/VALIDATION.md).
+
+**Pre-registered v0.2 check (1 September–12 December 2026, 515 community-days, 48 hotspot days).** Before computing anything we committed four published indices and their thresholds (Fosberg FFWI ≥ 50, Ångström ≤ 2.5, VPD ≥ 2.7 kPa, gusts ≥ Beaufort 6). Every index was on average more fire-prone on hotspot days (AUC 0.67–0.81; v0.1 0.81), but none of the borrowed thresholds fits this valley: FFWI never reached 50, Ångström was "high" on 80% of days, and v0.1 flagged all 48 hotspot days but also 66% of the others. We did not tune any threshold. Hotspots here are mostly the burns themselves, so this partly measures when people burn, not when fires escape. Full table: [`docs/VALIDATION.md`](docs/VALIDATION.md).
 
 Weather data by [Open-Meteo.com](https://open-meteo.com/).
 
