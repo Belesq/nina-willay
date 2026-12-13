@@ -71,7 +71,7 @@ export function loadExampleDeclarations(kind) {
         const near = nearest({ lat: +d.lat, lon: +d.lon }, COMMUNITIES);
         return {
           id: d.id ?? `example-${i}`,
-          type: 'Planned burn',
+          type: 'Crop residue', // default only; every example sets its own type
           communityId: near?.item.id,
           communityName: near?.item.name ?? 'Unknown',
           ...d,

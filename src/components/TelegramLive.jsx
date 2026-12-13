@@ -1,3 +1,4 @@
+import { fieldN } from '../lib/fieldTest.js';
 import { useEffect, useState } from 'react';
 import Badge from './Badge.jsx';
 import { COMMUNITIES } from '../lib/communities.js';
@@ -45,7 +46,7 @@ export default function TelegramLive() {
       <h2 id="tglive-h">
         {t('live.title')} <Badge type="real">{t('live.badge')}</Badge>
       </h2>
-      <p className="sub">{rich(t('live.sub'))}</p>
+      <p className="sub">{rich(t('live.sub', { n: fieldN() }))}</p>
 
       {loading && <p className="meta" role="status">{t('live.loading')}</p>}
       {error && (

@@ -54,10 +54,10 @@ export default function App() {
           <section className="field-masthead" aria-labelledby="field-title">
             <div className="field-copy">
               <p className="field-kicker">{lang === 'es' ? '01 · VALLE SAGRADO, CUSCO' : '01 · SACRED VALLEY, CUSCO'}</p>
-              <h2 id="field-title">{lang === 'es' ? 'Lee el día. Comparte la señal.' : 'Read the day. Share the signal.'}</h2>
+              <h2 id="field-title">{lang === 'es' ? 'Prevenir empieza antes del primer fósforo.' : 'Prevention starts before the first match.'}</h2>
               <p>{lang === 'es'
-                ? 'Clima, declaraciones comunales y detecciones satelitales, reunidos para la revisión local.'
-                : 'Weather, community declarations and satellite detections—brought together for local review.'}</p>
+                ? 'Cada mañana: qué horas evitar el fuego, por qué, y la confirmación de que el aviso llegó.'
+                : 'Every morning: which hours to avoid fire, why, and confirmation that the alert arrived.'}</p>
               <div className="field-actions">
                 <button className="field-primary" type="button" onClick={() => setTab('map')}>{lang === 'es' ? 'Abrir el mapa' : 'Open the map'} <span aria-hidden="true">↗</span></button>
                 <button className="field-secondary" type="button" onClick={() => setTab('communicate')}>{lang === 'es' ? 'Preparar un mensaje' : 'Prepare a message'} <span aria-hidden="true">→</span></button>

@@ -50,7 +50,7 @@ Only what was built in the 24 hours is judged, so here is what the app does. ✅
 | The cycle runs by itself once per Cusco day when the app is opened (not a scheduled server job) | ✅ |
 | Explanation card (status, variables, why, source and time, uncertainty, advice) | ✅ |
 | Radio script (EN/ES) and SMS text | ✅ |
-| Phone simulator (SMS and voice call with transcript): **simulated**, TEMP audio, nothing is sent | ✅ |
+| Phone simulator: the judges' preview of the real SMS and voice call (same text and script; TEMP audio; nothing is sent from this screen) | ✅ |
 | Willaq panel in the web app (assign, confirm, escalate): **simulated**, demo people | ✅ |
 | **Real** Willaq channel on Telegram: 05:00 alert, ✅ confirmation and 📢 relayed buttons, reminder at 2 h and escalation at 4 h, anonymous /aviso notices (max 3 per chat per day), public anonymous log in the app — tested by the team; field test with volunteers on Dec 13 | ✅ |
 | Printable A5 card (SVG download) | ✅ |
@@ -147,7 +147,7 @@ Weather data by [Open-Meteo.com](https://open-meteo.com/).
 
 ## 8. What Nina Willay cannot do yet
 
-It is an experiment. The indicator is unvalidated and is not a fire probability (a first exploratory check found it too broad: see [`docs/VALIDATION.md`](docs/VALIDATION.md)), it never says it guarantees anything, hotspots are a historical replay, people and declarations are demo data, Quechua audio is a placeholder unless a native speaker recorded it, only the Telegram channel was tested on real phones, by the team (field test with volunteers on Dec 13, results in [`docs/FIELD_TEST.md`](docs/FIELD_TEST.md)), SMS and voice calls are still simulated, and it does not replace authorities or firefighters. Burning agrarian waste is prohibited in Peru, and this tool is not a permit system. See [`docs/CANNOT_DO_YET.md`](docs/CANNOT_DO_YET.md) and [`docs/PRIVACY.md`](docs/PRIVACY.md).
+It is an experiment. The indicator is unvalidated and is not a fire probability (a first exploratory check found it too broad: see [`docs/VALIDATION.md`](docs/VALIDATION.md)), it never says it guarantees anything, hotspots are a historical replay, people and declarations are demo data, Quechua audio is a placeholder unless a native speaker recorded it, delivery was tested on real phones by the team and N volunteers on 13 Dec (Telegram; see [`docs/FIELD_TEST.md`](docs/FIELD_TEST.md)), SMS and voice calls are real but on a Twilio trial account (verified numbers only), and it does not replace authorities or firefighters. Burning agrarian waste is prohibited in Peru, and this tool is not a permit system. See [`docs/CANNOT_DO_YET.md`](docs/CANNOT_DO_YET.md) and [`docs/PRIVACY.md`](docs/PRIVACY.md).
 
 ## 9. Next steps and sustainability
 

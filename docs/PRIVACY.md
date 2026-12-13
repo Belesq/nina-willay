@@ -36,7 +36,7 @@ The Willaq channel is a real Telegram bot. Its data is stored in an **Upstash Re
 - **Weather requests go to Open-Meteo** with the coordinates of the selected demo community or, only if you chose "Use my location", your position rounded to about 1 km. As with any web request, Open-Meteo can see the visitor's IP address. Open-Meteo states that its API has no tracking or cookies.
 - **Fire hotspots** come from a file in our repository (a historical replay of NASA FIRMS data), not from a live request.
 - **Hosting:** the site is served by Vercel, which may keep standard request logs. We added no analytics or tracking scripts.
-- **SMS and voice are simulated.** The web app does not send messages or place calls. If the demo video shows a real Twilio message or call, it was sent once, from a local script, to the team's own phone, and no secrets are in the repository.
+- **SMS and voice calls are real, on a Twilio trial account.** They go only to numbers registered with consent (Telegram /llamada or a CLI script) and verified in Twilio. The web app's phone simulator sends nothing; it is a preview. No secrets are in the repository.
 
 ## Rules we keep
 
@@ -50,7 +50,7 @@ The Willaq channel is a real Telegram bot. Its data is stored in an **Upstash Re
 
 ## A legal risk we want to be upfront about
 
-Burning agrarian waste is prohibited in Peru (see `docs/SOURCES.md` [S19, S20]). A system that records planned burns could expose the people who declare them. For that reason a real version would need:
+Burning agrarian waste is prohibited in Peru (see `docs/SOURCES.md` [S19, S20]). A system that records community burn notices could expose the people who declare them. For that reason a real version would need:
 
 - minimal, coarse data and short retention,
 - a clear agreement with local authorities about how declarations may and may not be used, and

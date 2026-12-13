@@ -33,7 +33,7 @@ export default function SatellitePanel({ satellite, checks, selectedId, onSelect
       </h2>
       <Glossary terms={['viirs', 'replay']} />
       <p className="sub">
-        {rich(t('sat.sub', { n: checks.length, d: declared, u: checks.length - declared, source: satellite.source }))}
+        {rich(t('sat.sub', { n: checks.length, d: declared, u: checks.length - declared, source: satellite.source }))} <Badge type="demo" />
       </p>
       <ul className="levels" aria-label={t('sat.levels')}>
         {CONFIDENCE_LEVELS.map((l) => (
@@ -48,6 +48,7 @@ export default function SatellitePanel({ satellite, checks, selectedId, onSelect
           {near.length
             ? t('sat.near', { n: near.length, km: NEAR_KM, name: community.name, d: near.length - nearUndeclared, u: nearUndeclared })
             : t('sat.noneNear', { km: NEAR_KM, name: community.name })}
+          {near.length ? <> <Badge type="demo" /></> : null}
         </p>
       )}
       {checks.length === 0 ? (

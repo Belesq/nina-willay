@@ -34,7 +34,7 @@ export function crossCheck(hotspots = [], declarations = [], { radiusKm = 2 } = 
     const reasons = [];
     if (declared) {
       const m = matches[0];
-      reasons.push(`Matches a declared ${m.d.type.toLowerCase()} (${m.d.communityName}, ${pad(m.d.start)}:00–${pad(m.d.end)}:00) ${m.dist.toFixed(1)} km away.`);
+      reasons.push(`Matches a community notice (DEMO): ${m.d.type.toLowerCase()} (${m.d.communityName}, ${pad(m.d.start)}:00–${pad(m.d.end)}:00) ${m.dist.toFixed(1)} km away.`);
     } else {
       reasons.push(`No declaration within ${radiusKm} km and inside its time window.`);
       reasons.push('This does not mean anyone did something wrong: many burns are not declared yet, and satellites also make false detections.');

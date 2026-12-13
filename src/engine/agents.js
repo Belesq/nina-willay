@@ -32,8 +32,8 @@ function verifierSteps(community, ctx, es) {
     {
       agent: 'Verifier', status: 'info',
       text: es
-        ? `${near.length} punto(s) de calor satelitales a menos de ${radius} km de ${community.name}${src}: ${declared} planificados (declarados), ${undeclared} sin declarar.`
-        : `${near.length} satellite hotspot(s) within ${radius} km of ${community.name}${src}: ${declared} planned (declared), ${undeclared} undeclared.`,
+        ? `${near.length} punto(s) de calor satelitales a menos de ${radius} km de ${community.name}${src}: ${declared} coinciden con aviso comunitario DEMO, ${undeclared} sin declarar.`
+        : `${near.length} satellite hotspot(s) within ${radius} km of ${community.name}${src}: ${declared} match a community notice (DEMO), ${undeclared} undeclared.`,
     },
   ];
   if (undeclared) {

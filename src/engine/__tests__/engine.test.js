@@ -149,6 +149,6 @@ describe('cross-check and Bayes', () => {
     const checks = crossCheck([at(15)], [decl]);
     const steps = await run(community, { checks, sourceLabel: 'MOCK HOTSPOTS' });
     expect(steps[0].text).toContain('Open-Meteo');
-    expect(steps.find((s) => s.agent === 'Verifier').text).toContain('1 satellite hotspot(s) within 15 km of Calca (MOCK HOTSPOTS): 0 planned (declared), 1 undeclared');
+    expect(steps.find((s) => s.agent === 'Verifier').text).toContain('1 satellite hotspot(s) within 15 km of Calca (MOCK HOTSPOTS): 0 match a community notice (DEMO), 1 undeclared');
   });
 });
