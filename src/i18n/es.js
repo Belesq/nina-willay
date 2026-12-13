@@ -97,6 +97,13 @@ export default {
     table: 'Ver los números en una tabla',
     colWeek: 'Semana del',
   },
+  prob: {
+    title: 'Probabilidad estimada de detección satelital de fuego (v0.3)',
+    line: 'Probabilidad estimada de detección satelital de fuego a ≤10 km hoy: <b>{p} %</b> (promedio de temporada: {base} %).',
+    lineReplay: 'Probabilidad estimada de detección satelital de fuego a ≤10 km el {date}: <b>{p} %</b> (promedio de temporada: {base} %).',
+    test: 'Probado una sola vez en la temporada 2026, nunca usada para ajustar: AUC {auc}, Brier {brier}, mejora de Brier {skill} frente al promedio de temporada (docs/VALIDATION.md).',
+    caveat: 'Las detecciones reflejan sobre todo actividad de quema, no si el fuego se escapa; experimental. No es un permiso ni una probabilidad de que el fuego se escape.',
+  },
   mode: {
     label: 'Qué mostrar',
     live: 'En vivo (hoy, dic)',

@@ -520,3 +520,5 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .wk-annot line { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 3; }
 .wk-annot text { font-size: 14px; fill: var(--ink); }
 .wk-tooltip { margin: 4px 0 0; font-size: .9rem; color: var(--ink); }
+.prob-main { font-size: 1.15rem; margin: 6px 0; }
+.prob-caveat { font-size: .9rem; color: var(--muted); margin: 4px 0 0; }

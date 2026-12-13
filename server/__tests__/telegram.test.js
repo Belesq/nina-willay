@@ -4,6 +4,7 @@ import { createStore, TTL_S } from '../store.js';
 import { parseCallback, parseCommand, handleUpdate } from '../bot.js';
 import { avoidRanges, formatReport, todaySummary, COMMUNITIES } from '../report.js';
 import { computeIndicators } from '../../src/engine/indices.js';
+import { pct, probabilityFor } from '../../src/lib/probability.js';
 import { buildLog, dailyHandler, escalateHandler, logHandler, telegramHandler } from '../handlers.js';
 import { redisConfig } from '../redis.js';
 import { dailySummary } from '../../src/engine/risk.js';
@@ -72,6 +73,10 @@ describe('report formatting', () => {
     const web = computeIndicators(COMMUNITIES.find((c) => c.id === 'calca'), { ...w, history: w.hours }, NOW);
     expect(s.indicators.vpd).toEqual(web.vpd);
     expect(s.indicators.agreement).toEqual(web.agreement);
+    const webP = probabilityFor(COMMUNITIES.find((c) => c.id === 'calca'), { ...w, history: w.hours }, s.date);
+    expect(s.probability.p).toBeCloseTo(webP.p, 12);
+    expect(formatReport(s, 'es')).toContain(`fuego a ≤10 km hoy: ${pct(webP.p)} %`);
+    expect(formatReport(s, 'en')).toContain('not whether a fire escapes');
     for (const lang of ['es', 'en']) {
       const text = formatReport(s, lang);
       expect(text).toContain(`VPD: ${web.vpd.value} kPa`);

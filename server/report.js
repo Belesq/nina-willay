@@ -4,6 +4,7 @@ import { buildCard } from '../src/engine/messages.js';
 import { COMMUNITIES } from '../src/data/communities.js';
 import { avoidRanges } from '../src/lib/prevention.js';
 import { computeIndicators } from '../src/engine/indices.js';
+import { pct, probabilityFor } from '../src/lib/probability.js';
 
 // Same engine and same community coordinates as the web app, so the bot and the web show identical numbers.
 export const COMMUNITY_IDS = COMMUNITIES.map((c) => c.id);
@@ -31,6 +32,7 @@ const T = {
     agreement: (n) => `• ${n} de 4 índices publicados indican condiciones altas.`,
     pct: (name, p, d) => `• Pico de la tarde ${name}: más seco que el ${p}% de los últimos ${d} días aquí.`,
     hi: (h) => (h == null ? 'sin datos' : h ? 'alto' : 'no alto'),
+    prob: (p, b, auc, brier) => `🛰️ Probabilidad estimada de detección satelital de fuego a ≤10 km hoy: ${p} % (promedio de temporada: ${b} %). Prueba 2026: AUC ${auc}, Brier ${brier}. Las detecciones reflejan sobre todo actividad de quema, no si el fuego se escapa; experimental.`,
     label: '⚠️ Indicador experimental — no es un permiso. Quemar residuos agrarios está prohibido (DS 011-2026-MIDAGRI).',
   },
   en: {
@@ -46,6 +48,7 @@ const T = {
     agreement: (n) => `• ${n} of 4 published indices indicate high conditions.`,
     pct: (name, p, d) => `• ${name} afternoon peak: drier than ${p}% of the last ${d} days here.`,
     hi: (h) => (h == null ? 'no data' : h ? 'high' : 'not high'),
+    prob: (p, b, auc, brier) => `🛰️ Estimated probability of a satellite fire detection within 10 km today: ${p}% (season average: ${b}%). 2026 test: AUC ${auc}, Brier ${brier}. Detections mostly reflect burning activity, not whether a fire escapes; experimental.`,
     label: '⚠️ Experimental indicator — not a permit. Burning agricultural waste is prohibited in Peru (DS 011-2026-MIDAGRI).',
   },
 };
@@ -61,6 +64,8 @@ export function formatReport(summary, lang = 'es') {
   lines.push(summary.postpone ? s.noWindows : s.windows(summary.windows.map(span).join(', ')));
   lines.push(...s.precautions, '', s.values);
   lines.push(...card.variables.map((v) => `• ${v.label}: ${v.value}`));
+  const pr = summary.probability;
+  if (pr) lines.push('', s.prob(pct(pr.p), pct(pr.base), pr.test.auc.toFixed(2), pr.test.brier.toFixed(3)));
   const ind = summary.indicators;
   if (ind) {
     const v = (x) => (x == null ? '—' : x);
@@ -84,5 +89,6 @@ export async function todaySummary(cid, { fetchImpl = fetch, now = Date.now() } 
   if (!c) throw new Error('unknown community');
   const weather = await fetchHourly(c.lat, c.lon, fetchImpl);
   // Same indicator numbers as the web panel (src/engine/indices.js).
-  return { ...dailySummary(c, weather, 0, now), indicators: computeIndicators(c, weather, now) };
+  const summary = dailySummary(c, weather, 0, now);
+  return { ...summary, indicators: computeIndicators(c, weather, now), probability: probabilityFor(c, weather, summary.date) };
 }
