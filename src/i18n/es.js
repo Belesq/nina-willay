@@ -98,9 +98,10 @@ export default {
     colWeek: 'Semana del',
   },
   prob: {
-    title: 'Probabilidad estimada de detección satelital de fuego (v0.3)',
-    line: 'Probabilidad estimada de detección satelital de fuego a ≤10 km hoy: <b>{p} %</b> (promedio de temporada: {base} %).',
-    lineReplay: 'Probabilidad estimada de detección satelital de fuego a ≤10 km el {date}: <b>{p} %</b> (promedio de temporada: {base} %).',
+    title: '¿Hubo fuego en días como hoy? (v0.3)',
+    line: 'En días con un clima como hoy, el satélite vio fuego cerca en <b>{x} de cada 100</b> (lo normal en temporada: {y} de cada 100). Hoy el riesgo es <b>{cmp}</b>.',
+    lineReplay: 'En días con un clima como el {date}, el satélite vio fuego cerca en <b>{x} de cada 100</b> (lo normal en temporada: {y} de cada 100). Ese día el riesgo fue <b>{cmp}</b>.',
+    cmp: { lower: 'MENOR que lo normal', same: 'IGUAL que lo normal', higher: 'MAYOR que lo normal' },
     test: 'Probado una sola vez en la temporada 2026, nunca usada para ajustar: AUC {auc} (IC 95 % 0,73–0,85) para días con al menos una detección satelital VIIRS a ≤10 km — sobre todo actividad de quema, no incendios que se escapan; Brier {brier}, mejora de Brier {skill} frente al promedio de temporada (docs/VALIDATION.md).',
     caveat: 'Las detecciones reflejan sobre todo actividad de quema, no si el fuego se escapa; experimental. No es un permiso ni una probabilidad de que el fuego se escape.',
   },
