@@ -111,10 +111,20 @@ describe('honest dry-day count', () => {
     expect(s.dryDaysAtLeast).toBe(true);
     expect(buildCard(s).variables[0].value).toMatch(/^≥ \d+ \(lookback limit\)$/);
   });
-  it('requests 14 past days from Open-Meteo', async () => {
-    const fetchImpl = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ hourly: { time: [], temperature_2m: [] } }) });
-    await fetchHourly(0, 0, fetchImpl);
-    expect(new URL(fetchImpl.mock.calls[0][0]).searchParams.get('past_days')).toBe('14');
+  it('requests 31 past days but gives v0.1 exactly the old 14-day lookback', async () => {
+    // 31 past days + today + 2 forecast days = 34 local days of hourly data.
+    const start = Date.parse('2026-11-12T00:00:00-05:00');
+    const time = Array.from({ length: 34 * 24 }, (_, i) => new Date(start + i * 3600000 - 5 * 3600000).toISOString().slice(0, 16));
+    const fill = (v) => time.map(() => v);
+    const fetchImpl = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ hourly: { time, temperature_2m: fill(15), relative_humidity_2m: fill(50), precipitation: fill(0), wind_speed_10m: fill(5), vapour_pressure_deficit: fill(1.1) } }) });
+    const w = await fetchHourly(0, 0, fetchImpl);
+    const url = new URL(fetchImpl.mock.calls[0][0]);
+    expect(url.searchParams.get('past_days')).toBe('31');
+    expect(url.searchParams.get('hourly')).toContain('vapour_pressure_deficit');
+    expect(w.history).toHaveLength(34 * 24);
+    expect(w.hours).toHaveLength(17 * 24); // 14 past days + today + 2 forecast days, as before
+    expect(w.hours[0].time).toBe('2026-11-29T05:00:00.000Z'); // 00:00 Lima, 14 days before 13 Dec
+    expect(w.hours[0].vpd).toBe(1.1);
   });
 });
 
