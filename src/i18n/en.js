@@ -99,9 +99,10 @@ export default {
     colWeek: 'Week of',
   },
   prob: {
-    title: 'Estimated chance of a satellite fire detection (v0.3)',
-    line: 'Estimated probability of a satellite fire detection within 10 km today: <b>{p}%</b> (season average: {base}%).',
-    lineReplay: 'Estimated probability of a satellite fire detection within 10 km on {date}: <b>{p}%</b> (season average: {base}%).',
+    title: 'Was there fire on days like today? (v0.3)',
+    cmp: { lower: 'LOWER than normal', same: 'about the SAME as normal', higher: 'HIGHER than normal' },
+    line: 'On days with weather like today, the satellite saw fire nearby on <b>{x} in 100</b> (normal in the season: {y} in 100). Today the risk is <b>{cmp}</b>.',
+    lineReplay: 'On days with weather like {date}, the satellite saw fire nearby on <b>{x} in 100</b> (normal in the season: {y} in 100). That day the risk was <b>{cmp}</b>.',
     test: 'Tested once on the 2026 season, never used for fitting: AUC {auc} (95% CI 0.73–0.85) for days with at least one VIIRS satellite detection within 10 km — mostly burning activity, not escaped fires; Brier score {brier}, Brier skill {skill} vs the season average (docs/VALIDATION.md).',
     caveat: 'Detections mostly reflect burning activity, not whether a fire escapes. Experimental; not a permit and not a fire-escape probability.',
   },
