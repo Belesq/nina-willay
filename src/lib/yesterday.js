@@ -70,3 +70,22 @@ export function verifyDays(community, { history, prev1 = [], stored = {}, firms 
   }
   return { days: out, hits: out.filter((x) => x.hit).length, total: out.length, yesterday: out.find((x) => x.date === addDays(today, -1)) ?? null };
 }
+
+const avoidTxt = (v, lang) => (v === 'all' ? (lang === 'es' ? 'todo el día' : 'all day') : v);
+/** "¿Acertamos ayer? Anunciamos … ; pasó … ✔/✘. Récord: N de M días (fallos incluidos)." Same text on web and Telegram. */
+export function yesterdayText(rec, lang = 'es') {
+  const y = rec?.yesterday;
+  if (!y) return null;
+  const es = lang === 'es';
+  const failed = ['gust', 'rh', 'avoid'].filter((k) => !y[k].hit).map((k) => (es ? { gust: 'ráfaga', rh: 'humedad', avoid: 'horas' } : { gust: 'gust', rh: 'humidity', avoid: 'hours' })[k]);
+  const said = es
+    ? `ráfagas de ${y.gust.fc} km/h, humedad mínima ${y.rh.fc} %, evitar fuego ${avoidTxt(y.avoid.fc, lang)}`
+    : `gusts of ${y.gust.fc} km/h, minimum humidity ${y.rh.fc}%, avoid fire ${avoidTxt(y.avoid.fc, lang)}`;
+  const was = es
+    ? `${y.gust.obs} km/h, ${y.rh.obs} %, ${avoidTxt(y.avoid.obs, lang)}`
+    : `${y.gust.obs} km/h, ${y.rh.obs}%, ${avoidTxt(y.avoid.obs, lang)}`;
+  const mark = y.hit ? '✔' : `✘ (${es ? 'falló' : 'missed'}: ${failed.join(', ')})`;
+  return es
+    ? `¿Acertamos ayer? Anunciamos ${said}; pasó ${was} ${mark}. Récord: ${rec.hits} de ${rec.total} días (fallos incluidos).`
+    : `Did we get yesterday right? We said ${said}; it was ${was} ${mark}. Record: ${rec.hits} of ${rec.total} days (misses included).`;
+}

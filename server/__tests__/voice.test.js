@@ -156,3 +156,34 @@ describe('phone registration and delivery', () => {
     expect(sent.some((s) => s.method === 'sendMessage')).toBe(true);
   });
 });
+
+describe('local signs from the Willaq', () => {
+  it('daily alert to the Willaq carries the three sign questions; answers are anonymous counts, once per chat', async () => {
+    const { deps, sent, redis } = setup();
+    await handleUpdate(msg('/start'), deps);
+    await handleUpdate(tap('wq:calca'), deps);
+    await dailyHandler({ method: 'GET', headers: auth(deps), query: {} }, deps);
+    const ask = sent.find((s) => /qué ve ahora/.test(s.payload.text ?? ''));
+    expect(ask.payload.reply_markup.inline_keyboard.flat().map((b) => b.callback_data)).toContain('sg:calca:pasto:y');
+    expect(await handleUpdate(tap('sg:calca:pasto:y'), deps)).toBe('sign');
+    expect(await handleUpdate(tap('sg:calca:pasto:n'), deps)).toBe('sign_already');
+    expect(await handleUpdate(tap('sg:calca:humo:n'), deps)).toBe('sign');
+    const log = await logHandler({ method: 'GET' }, deps);
+    const row = log.body.rows.find((r) => r.community === 'calca');
+    expect(row.signs).toEqual({ pasto: { yes: 1, no: 0 }, viento: { yes: 0, no: 0 }, humo: { yes: 0, no: 1 } });
+    const signKey = [...redis.data.keys()].find((k) => k.includes(':signs:'));
+    expect(JSON.stringify(redis.data.get(signKey))).not.toContain(String(CHAT));
+    await handleUpdate(msg('/stop'), deps);
+    expect([...redis.data.keys()].some((k) => k.includes(':sgd:'))).toBe(false);
+  });
+  it('the daily cron stores the 05:00 forecast facts per community (no personal data, 30-day TTL)', async () => {
+    const { deps, store, redis } = setup();
+    await dailyHandler({ method: 'GET', headers: auth(deps), query: {} }, deps);
+    const key = `nw:fc:${store.today()}:calca`;
+    const facts = redis.data.get(key);
+    expect(facts).toMatchObject({ gust: 41, rh: 22 });
+    expect(Object.keys(facts).sort()).toEqual(['allDay', 'avoid', 'gust', 'rh']);
+    expect(redis.ttl.get(key)).toBe(30 * 24 * 3600);
+  });
+
+});

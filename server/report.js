@@ -2,7 +2,10 @@ import { fetchHourly } from '../src/engine/weather.js';
 import { dailySummary } from '../src/engine/risk.js';
 import { buildCard } from '../src/engine/messages.js';
 import { COMMUNITIES } from '../src/data/communities.js';
-import { avoidRanges } from '../src/lib/prevention.js';
+import { avoidRanges, whyLine } from '../src/lib/prevention.js';
+import { yesterdayText } from '../src/lib/yesterday.js';
+import { similarDay, similarText } from '../src/lib/similar.js';
+import similarData from '../src/data/similar_days.json' with { type: 'json' };
 import { computeIndicators } from '../src/engine/indices.js';
 import { pct, probabilityFor } from '../src/lib/probability.js';
 import { RECORDED } from '../src/engine/messages.js';
@@ -81,12 +84,17 @@ export function formatReport(summary, lang = 'es') {
   const avoid = avoidRanges(summary);
   const lines = [`🔥 Nina Willay · ${summary.community.name} · ${summary.date}`, ''];
   lines.push(summary.postpone || avoid.length === 12 ? s.avoidAll : s.avoid(avoid.map(span).join(', ')));
+  lines.push(`💬 ${whyLine(summary, lang === 'en' ? 'en' : 'es')}`);
   lines.push('', s.ifFire);
   lines.push(summary.postpone ? s.noWindows : s.windows(summary.windows.map(span).join(', ')));
   lines.push(...s.precautions, '', s.values);
   lines.push(...card.variables.map((v) => `• ${v.label}: ${v.value}`));
   const pr = summary.probability;
   if (pr) lines.push('', s.prob(pct(pr.p), pct(pr.base), pr.test.auc.toFixed(2), pr.test.brier.toFixed(3)));
+  const yt = summary.yesterday && yesterdayText(summary.yesterday, lang === 'en' ? 'en' : 'es');
+  if (yt) lines.push('', `🎯 ${yt}`);
+  const st = similarText(summary.similar, lang === 'en' ? 'en' : 'es');
+  if (st) lines.push('', `📜 ${st} ${lang === 'en' ? '(historical)' : '(histórico)'}`);
   const ind = summary.indicators;
   if (ind) {
     const v = (x) => (x == null ? '—' : x);
@@ -111,5 +119,17 @@ export async function todaySummary(cid, { fetchImpl = fetch, now = Date.now() } 
   const weather = await fetchHourly(c.lat, c.lon, fetchImpl);
   // Same indicator numbers as the web panel (src/engine/indices.js).
   const summary = dailySummary(c, weather, 0, now);
-  return { ...summary, indicators: computeIndicators(c, weather, now), probability: probabilityFor(c, weather, summary.date) };
+  const probability = probabilityFor(c, weather, summary.date);
+  let yesterday = null;
+  try {
+    const { yesterdayRecord } = await import('./yesterday.js'); // dynamic: avoids an import cycle
+    yesterday = await yesterdayRecord(cid, { fetchImpl, now: () => now });
+  } catch { /* the record is optional; the alert never waits on it failing */ }
+  return {
+    ...summary,
+    indicators: computeIndicators(c, weather, now),
+    probability,
+    yesterday,
+    similar: probability ? similarDay(cid, probability.features, similarData, summary.date) : null,
+  };
 }

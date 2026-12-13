@@ -27,6 +27,7 @@ export const K = {
   call: (callId) => `${P}call:${callId}`,
   fc: (date, cid) => `${P}fc:${date}:${cid}`,
   signs: (date, cid) => `${P}signs:${date}:${cid}`,
+  signOnce: (date, id, sign) => `${P}sgd:${date}:${id}:${sign}`,
 };
 
 export const CHANNELS = ['telegram', 'voz', 'sms'];
@@ -97,7 +98,7 @@ export function createStore(r, now = () => Date.now()) {
       if (alerts.length) await r.srem(K.pending(), ...alerts);
       const today = this.today();
       const days = Array.from({ length: 31 }, (_, i) => addDays(today, -i));
-      const sentKeys = days.flatMap((d) => [K.sent(d, id), K.noticeCount(d, id)]);
+      const sentKeys = days.flatMap((d) => [K.sent(d, id), K.noticeCount(d, id), ...['pasto', 'viento', 'humo'].map((k) => K.signOnce(d, id, k))]);
       await r.del(K.chat(id), K.chatAlerts(id), ...alerts.map(K.alert), ...sentKeys);
       await this.deletePhone(`tg:${id}`, communityIds);
     },
@@ -261,6 +262,14 @@ export function createStore(r, now = () => Date.now()) {
     async addSign(date, cid, sign, answer) {
       await r.hincrby(K.signs(date, cid), `${sign}_${answer}`, 1);
       await exp(K.signs(date, cid));
+    },
+
+    /** True the first time this chat answers this sign today (flag expires in 2 days, /stop deletes it). */
+    async signOnce(date, chatId, sign) {
+      const key = K.signOnce(date, chatId, sign);
+      const n = await r.incr(key);
+      await exp(key, 2 * 86400);
+      return n === 1;
     },
 
     async countFailed(date, cid, channel) {

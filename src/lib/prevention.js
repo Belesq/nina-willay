@@ -131,6 +131,7 @@ export function radioScript(summary, lang = 'en') {
   } else {
     const avoid = list(avoidRanges(summary), lang);
     parts.push(es ? `${cap(day(summary, 'es'))} evite todo uso de fuego de ${avoid.replace(/–/g, ' a ')}.` : `${cap(day(summary, 'en'))} avoid any fire use from ${avoid.replace(/–/g, ' to ')}.`);
+    if (whyFacts(summary)) parts.push(whyLine(summary, lang));
     const w = list(summary.windows, lang);
     parts.push(
       es
