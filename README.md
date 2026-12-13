@@ -65,6 +65,8 @@ Only what was built in the 24 hours is judged, so here is what the app does. ✅
 | Exploratory backtest against the FIRMS replay (not a validation; see below) | ✅ |
 | Four published fire-weather indices beside v0.1, thresholds pre-registered before the backtest | ✅ |
 | Probability of a satellite fire detection within 10 km (v0.3), pre-registered, trained 2023–2025, tested once on 2026 | ✅ |
+| Live NASA FIRMS detections (last 48 h) on the map, through a server-side proxy that keeps the key secret | ✅ |
+| Tap any point on the map (for example a field): weather, hours to avoid fire, indices, slope and estimated dry-grass moisture, rounded to 0.01° and never stored | ✅ |
 
 Rough but working beats polished but fake: every screen is labelled **REAL DATA**, **HISTORICAL REPLAY**, **DEMO PEOPLE / DEMO DATA**, **TEMP AUDIO**, **EXPERIMENTAL** or **ILLUSTRATIVE SIMULATION**.
 
@@ -109,7 +111,7 @@ The web app needs no API keys. Only the scripts in `scripts/` (FIRMS download, T
 - **Architecture:** Vite + React + react-leaflet web app, deployed on Vercel from GitHub. Weather is fetched from Open-Meteo in the browser. FIRMS hotspots are a JSON file in the repo (historical replay). The web app keeps declarations and logs in localStorage. The Telegram channel runs as Vercel functions in `/api` (`telegram`, `daily`, `escalate`, `log`) with an Upstash Redis store; they import the same `src/engine` code, so the bot and the web show identical numbers.
 - **No LLM is needed.** Rules and templates produce every message, so the core cannot fail on a quota.
 - **Daily cycle:** in the web app it runs by itself once per Cusco calendar day, the first time the app is opened, and the **Run today's cycle** button works at any time. The Telegram alert is computed on the server every morning: a Vercel cron calls `/api/daily` at 10:00 UTC (05:00 Lima). On the Hobby plan, Vercel runs crons once a day and may fire them any time within that hour. A GitHub Actions workflow calls `/api/escalate` every 30 minutes (scheduled runs can be delayed).
-- **Data:** Open-Meteo hourly forecast (CC BY 4.0, non-commercial free tier) [S23]; NASA FIRMS VIIRS 375 m hotspots, historical replay 1 Sep–12 Dec 2026 (671 detections) [S24]. The replay was last refreshed on 12 Dec 2026; `scripts/fetch_firms.mjs` and `.github/workflows/firms.yml` can refresh it with a NASA FIRMS MAP_KEY (not configured in this repo); five prototype locations (approximate district coordinates) in the Sacred Valley / Calca area (Calca, Pisac, Urubamba, Ollantaytambo, Chinchero).
+- **Data:** Open-Meteo hourly forecast (CC BY 4.0, non-commercial free tier) [S23]; NASA FIRMS VIIRS 375 m hotspots, historical replay 1 Sep–12 Dec 2026 (671 detections) [S24]. Live detections from the last 48 h also come from FIRMS through `api/firms.js` (VIIRS NRT, cached 3 h; only position, time and confidence reach the browser). The replay was last refreshed on 12 Dec 2026; `scripts/fetch_firms.mjs` and `.github/workflows/firms.yml` can refresh it with a NASA FIRMS MAP_KEY (not configured in this repo; the live layer uses a key stored only in the Vercel server environment); five prototype locations (approximate district coordinates) in the Sacred Valley / Calca area (Calca, Pisac, Urubamba, Ollantaytambo, Chinchero).
 - **Risk indicator (experimental, weights are unvalidated assumptions):**
 
 ```
