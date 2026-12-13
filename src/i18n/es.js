@@ -136,6 +136,12 @@ export default {
     disclaimer: 'Indicador experimental. No garantiza seguridad. Siga las normas y a las autoridades locales.',
   },
   phys: {
+    big1: "1. El sol calienta la ladera",
+    big2: "2. El aire caliente sube: viento",
+    big3: "3. El aire se seca",
+    big4: "4. El pasto se seca",
+    big5: "5. Una chispa corre ladera arriba",
+    bigCompare: "A la misma chispa, en la tarde el fuego avanza mucho más",
     title: '¿Por qué la tarde es peligrosa?',
     badge: 'Explicación ilustrativa con datos reales de hoy',
     hour: 'Hora',

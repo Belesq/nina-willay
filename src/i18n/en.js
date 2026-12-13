@@ -137,6 +137,12 @@ export default {
     disclaimer: 'Experimental indicator. Does not guarantee safety. Follow local rules and authorities.',
   },
   phys: {
+    big1: "1. The sun heats the slope",
+    big2: "2. Warm air rises: wind",
+    big3: "3. The air dries out",
+    big4: "4. The grass dries out",
+    big5: "5. A spark runs up the slope",
+    bigCompare: "Same spark: in the afternoon the fire goes much further",
     title: 'Why is the afternoon dangerous?',
     badge: 'Illustrative explanation with today’s real data',
     hour: 'Hour',

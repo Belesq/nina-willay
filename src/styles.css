@@ -583,8 +583,11 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .phys-bar span { display: block; height: 100%; background: #c8892a; }
 .phys-gust { animation: phys-blow 1.6s ease-in-out infinite alternate; }
 .phys-flame { animation: phys-flicker .9s ease-in-out infinite alternate; transform-box: fill-box; }
-@keyframes phys-blow { from { transform: translate(30px, 40px); } to { transform: translate(38px, 40px); } }
-@keyframes phys-flicker { from { opacity: .75; } to { opacity: 1; } }
+@keyframes phys-blow { from { transform: translate(24px, 44px); } to { transform: translate(46px, 32px); } }
+@keyframes phys-flicker { from { opacity: .6; transform: scale(1); } to { opacity: 1; transform: scale(1.35); } }
+.phys-big { font-size: clamp(1.35rem, 5.2vw, 2rem); font-weight: 800; line-height: 1.2; color: #3a1d06; margin: 10px 0 8px; }
+.phys-compare .phys-big { color: #8a1c00; }
+.phys-scene svg { filter: saturate(1.4) contrast(1.12); }
 @media (prefers-reduced-motion: reduce) { .phys-gust, .phys-flame { animation: none; } }
 .physics-simple { margin-top: 16px; font-size: 18px; }
 
