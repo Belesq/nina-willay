@@ -6,15 +6,17 @@ Built for the Blind Spot Hackathon 2026 (24 hours, team of four).
 
 ## 1. One-line pitch
 
-A community fire-prevention early-warning system that turns weather, satellite and community information into localized, explainable and accessible alerts for rural Andean communities, and checks that they were delivered.
+Community-level fire **prevention before ignition** for rural Andean communities: it turns weather, satellite and community information into localized, explainable alerts that say first when to avoid any fire use, and it records when a Willaq confirms the warning — live via Telegram; field test with volunteers on Dec 13 (results in [`docs/FIELD_TEST.md`](docs/FIELD_TEST.md)).
 
-*We don't fight the tradition. We make it safer, coordinated and verifiable.*
+*We don't ignore rural reality: we make fire-weather legible, warnings verifiable, and coordination possible before the first match.*
 
 ## 2. Why it matters
 
-- In Peru, agricultural burning is an everyday farming tool for clearing fields and renewing pastures. SERFOR told Congress that **98% of forest fires come from agricultural burns that get out of control** [S1]. MINAM and IGP phrase it as 98% human-caused, mostly agricultural [S4, S5].
+- In Peru, agricultural burning is an everyday farming tool for clearing fields and renewing pastures. SERFOR told Congress that **98% of forest fires come from uncontrolled agricultural burns** [S1]. The Ministry of Environment (MINAM) words it differently: 98% are caused by **human action** [S4].
 - Fires are deadly in the same region we are building for. Media reported **seven deaths from forest fires in Cusco in 2026** as of 16 Oct, including the first death of the season in Yanatile, Calca [S18]. INDECI counted **1,754 fires and 35 deaths** in 2024 up to 25 Nov [S15].
-- Bans have not worked. Burning agrarian waste is prohibited (DS 011-2026-MIDAGRI, Art. 28, which replaced DS 016-2012-AG) [S19], yet researchers in Cusco find that farmers keep using fire because it is fast, cheap and has few alternatives, and that policy relies on prohibition [S5, S6]. Studies recommend community-based fire management and legal recognition of controlled burns [S7].
+- Research documents continued fire use despite restrictions. Burning agrarian waste is prohibited (DS 011-2026-MIDAGRI, Art. 28, which replaced DS 016-2012-AG) [S19], yet researchers in Cusco find that farmers keep using fire because it is fast, cheap and has few alternatives, and that policy relies on prohibition [S5, S6]. Studies recommend community-based fire management and legal recognition of controlled burns [S7].
+
+**Harm reduction, not permission.** Burning agrarian waste is prohibited in Peru (DS 011-2026-MIDAGRI, Art. 28) [S19], yet field research in Cusco (Luna-Celino et al., 2025 [S7]; see also IGP/UNSAAC [S5] and Alvarez et al. [S6]) documents that fire use continues because smallholders lack affordable alternatives. Nina Willay does not promote or authorize burning: it warns when NOT to use fire and, where fire is used anyway, shares the conditions that reduce the chance a burn becomes a wildfire.
 - Many farmers say they lack guidance on timing and conditions that make a fire controllable [S5].
 
 Sources are in [`docs/SOURCES.md`](docs/SOURCES.md). The IDs in brackets refer to that file.
@@ -25,7 +27,9 @@ Every dry season Peru's wildfires make headlines; then the rains come, the camer
 
 ## 4. Who else is working on it
 
-Detection, warnings and response already have many actors: SENAMHI (regional fire-weather advisories), SERFOR and NASA FIRMS (detection), IGP (research and indicators), INDECI (emergency response). We use them as **data sources, not competitors**. We did not find a Peruvian public tool for coordinating burns **before** ignition, which is our hypothesis. Chile has a burn-notice system, but it requires registered property documents.
+Detection, warnings and response already have many actors: SENAMHI (regional fire-weather advisories), SERFOR and NASA FIRMS (detection), IGP (research and indicators), INDECI (emergency response). We use them as **data sources, not competitors**. In our search we found no documented public tool combining hourly local prevention alerts, offline relay and delivery confirmation (our hypothesis). Chile has a burn-notice system, but it requires registered property documents.
+
+**What already exists in the communities.** Communities already warn each other — community radio, loudspeakers, assemblies, WhatsApp groups, rondas. Nina Willay does not replace them; it feeds them: the Willaq gets a verifiable hourly forecast at 05:00 and the system records that the warning arrived. What is missing is not a channel, it is hourly information and proof of delivery.
 
 Full audit with search terms, what we found and what would prove us wrong: [`docs/NEGLECT.md`](docs/NEGLECT.md).
 
@@ -39,14 +43,14 @@ Only what was built in the 24 hours is judged, so here is what the app does. ✅
 | Full English / Spanish interface switch (Spanish written with AI help, not yet reviewed by community leaders) | ✅ |
 | Hourly weather from Open-Meteo with source and time | ✅ |
 | Experimental hourly risk indicator with reasons and missing-data list | ✅ |
-| "Lower relative risk" hours, or "Postpone burning today" | ✅ |
+| Hours to avoid any fire use first; "lowest-spread hours (information, not authorization)" only as secondary information | ✅ |
 | "Run today's cycle" button showing the pipeline live (Forecaster, Verifier, Critic, Communicator) | ✅ |
 | The cycle runs by itself once per Cusco day when the app is opened (not a scheduled server job) | ✅ |
 | Explanation card (status, variables, why, source and time, uncertainty, advice) | ✅ |
 | Radio script (EN/ES) and SMS text | ✅ |
-| Phone simulator (SMS and voice call with transcript; TEMP audio, real calls not sent) | ✅ |
-| Willaq messenger (assign, confirm, escalate), demo people | ✅ |
-| Real Willaq channel on Telegram (05:00 alert, ✅ / 📢 buttons, reminder at 2 h, escalation at 4 h, anonymous notices, public counts in the app) — tested by the team only | ✅ |
+| Phone simulator (SMS and voice call with transcript): **simulated**, TEMP audio, nothing is sent | ✅ |
+| Willaq panel in the web app (assign, confirm, escalate): **simulated**, demo people | ✅ |
+| **Real** Willaq channel on Telegram: 05:00 alert, ✅ confirmation and 📢 relayed buttons, reminder at 2 h and escalation at 4 h, anonymous /aviso notices (max 3 per chat per day), public anonymous log in the app — tested by the team; field test with volunteers on Dec 13 | ✅ |
 | Printable A5 card (SVG download) | ✅ |
 | Audit log (localStorage, labelled demo) | ✅ |
 | Burn declaration on the map | ✅ |
@@ -103,7 +107,7 @@ The web app needs no API keys. Only the scripts in `scripts/` (FIRMS download, T
 - **Architecture:** Vite + React + react-leaflet web app, deployed on Vercel from GitHub. Weather is fetched from Open-Meteo in the browser. FIRMS hotspots are a JSON file in the repo (historical replay). The web app keeps declarations and logs in localStorage. The Telegram channel runs as Vercel functions in `/api` (`telegram`, `daily`, `escalate`, `log`) with an Upstash Redis store; they import the same `src/engine` code, so the bot and the web show identical numbers.
 - **No LLM is needed.** Rules and templates produce every message, so the core cannot fail on a quota.
 - **Daily cycle:** in the web app it runs by itself once per Cusco calendar day, the first time the app is opened, and the **Run today's cycle** button works at any time. The Telegram alert is computed on the server every morning: a Vercel cron calls `/api/daily` at 10:00 UTC (05:00 Lima). On the Hobby plan, Vercel runs crons once a day and may fire them any time within that hour. A GitHub Actions workflow calls `/api/escalate` every 30 minutes (scheduled runs can be delayed).
-- **Data:** Open-Meteo hourly forecast (CC BY 4.0, non-commercial free tier) [S23]; NASA FIRMS VIIRS 375 m hotspots [S24]; five approximate pilot points in the Sacred Valley / Calca area (Calca, Pisac, Urubamba, Ollantaytambo, Chinchero).
+- **Data:** Open-Meteo hourly forecast (CC BY 4.0, non-commercial free tier) [S23]; NASA FIRMS VIIRS 375 m hotspots [S24]; five prototype locations (approximate district coordinates) in the Sacred Valley / Calca area (Calca, Pisac, Urubamba, Ollantaytambo, Chinchero).
 - **Risk indicator (experimental, weights are unvalidated assumptions):**
 
 ```
@@ -112,17 +116,17 @@ score = 0.45 * min(100, wind_kmh / 30 * 100)
       + 0.20 * min(100, dry_days / 15 * 100)
 ```
 
-  Levels: Low, Moderate, High, Very high. A "lower relative risk" window is a block of at least 2 hours between 06:00 and 17:00 Cusco time (UTC−5) with score below 45 and wind below 15 km/h. If none exists, the app says **Postpone burning today**. The idea of using dry days comes from IGP's monitoring [S14].
+  Levels: Low, Moderate, High, Very high. A "lowest-spread hours" window (information, not authorization) is a block of at least 2 hours between 06:00 and 17:00 Cusco time (UTC−5) with score below 45 and wind below 15 km/h. Every message shows the daytime hours outside that window first, as **hours to avoid any fire use**; if no window exists, it says **Avoid any fire use today**. The idea of using dry days comes from IGP's monitoring [S14].
 - **Confidence levels** for information: satellite unverified, community report received, corroborated by a second source, confirmed by authority. A hotspot is never presented as a confirmed fire.
 - **Bayesian view:** illustrative, editable assumptions, *not calibrated values*.
 
-**Exploratory check (not a validation).** We compared the indicator with the NASA FIRMS replay for the five pilot points, 1 September–31 October 2026 (305 community-days). On the 46 community-days with a FIRMS hotspot within 10 km, the mean daily maximum indicator was 66.2, versus 58.3 on the 259 days without one (+7.9). All 46 hotspot days were High or Very high, but so were 222 of the 259 no-hotspot days (87.9% of all days were High or Very high). The indicator is too broad and needs calibration; a hotspot is not an escaped-fire label. Method, limitations and per-community numbers: [`docs/VALIDATION.md`](docs/VALIDATION.md).
+**Exploratory check (not a validation).** We compared the indicator with the historical NASA FIRMS replay for the five prototype locations, 1 September–31 October 2026 (305 community-days). On the 46 community-days with a FIRMS hotspot within 10 km, the mean daily maximum indicator was 66.2, versus 58.3 on the 259 days without one (+7.9). All 46 hotspot days were High or Very high, but so were 222 of the 259 no-hotspot days (87.9% of all days were High or Very high). The indicator is too broad and needs calibration; a hotspot is not an escaped-fire label. Method, limitations and per-community numbers: [`docs/VALIDATION.md`](docs/VALIDATION.md).
 
 Weather data by [Open-Meteo.com](https://open-meteo.com/).
 
 ## 8. What Nina Willay cannot do yet
 
-It is an experiment. The indicator is unvalidated and is not a fire probability (a first exploratory check found it too broad: see [`docs/VALIDATION.md`](docs/VALIDATION.md)), it never says it guarantees anything, hotspots are a historical replay, people and declarations are demo data, Quechua audio is a placeholder unless a native speaker recorded it, nothing was tested with real phones or communities, and it does not replace authorities or firefighters. Burning agrarian waste is prohibited in Peru, and this tool is not a permit system. See [`docs/CANNOT_DO_YET.md`](docs/CANNOT_DO_YET.md) and [`docs/PRIVACY.md`](docs/PRIVACY.md).
+It is an experiment. The indicator is unvalidated and is not a fire probability (a first exploratory check found it too broad: see [`docs/VALIDATION.md`](docs/VALIDATION.md)), it never says it guarantees anything, hotspots are a historical replay, people and declarations are demo data, Quechua audio is a placeholder unless a native speaker recorded it, only the Telegram channel was tested on real phones, by the team (field test with volunteers on Dec 13, results in [`docs/FIELD_TEST.md`](docs/FIELD_TEST.md)), SMS and voice calls are still simulated, and it does not replace authorities or firefighters. Burning agrarian waste is prohibited in Peru, and this tool is not a permit system. See [`docs/CANNOT_DO_YET.md`](docs/CANNOT_DO_YET.md) and [`docs/PRIVACY.md`](docs/PRIVACY.md).
 
 ## 9. Next steps and sustainability
 

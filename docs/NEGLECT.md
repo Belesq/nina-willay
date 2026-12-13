@@ -4,10 +4,10 @@ This is a record of what we searched and found, not a claim that nothing exists.
 
 ## 1. Research question
 
-> Before a community in the Cusco highlands lights an agricultural burn, is there any system that
-> (a) tells people, in plain language, which hours today are relatively better or worse,
-> (b) lets the community coordinate and record the burn, and
-> (c) checks that the warning actually reached someone?
+> For community-level fire **prevention before ignition** in the Cusco highlands, is there any system that
+> (a) tells people, in plain language and by the hour, when to avoid any fire use today,
+> (b) reaches people without internet through the channels communities already use, and
+> (c) records that the warning actually reached someone?
 
 ## 2. What already exists
 
@@ -19,16 +19,20 @@ This is a record of what we searched and found, not a claim that nothing exists.
 | **NASA FIRMS** [S24] | Near-real-time heat spots (MODIS, VIIRS 375 m), free. | Global map and data feeds | NASA advises against using it for tactical or local-scale decisions, and small or short burns can be missed. We use it as a data source, not as proof of a fire. |
 | **IGP** vegetation indicators and research [S5, S6, S9, S14] | Dry-day and vegetation hazard indicators; studies of community fire use in Cusco; evidence on the limits of satellites for small burns; recommendation of hybrid satellite plus local reporting. | Monthly bulletins, papers | Analysis and recommendations, not a tool communities use day to day. |
 | **INDECI / COEN** [S15] | Emergency reports, damage counts, response coordination. | National and regional operations centres | Reports fires *after* they happen. |
-| **Cusco Regional Government / COER** [S18] | Alerts and public calls to avoid fire use during high-risk periods. | Press releases, regional operations centre | Messaging to stop burning, not a way to coordinate burns that will happen anyway. |
+| **Cusco Regional Government / COER** [S18] | Alerts and public calls to avoid fire use during high-risk periods. | Press releases, regional operations centre | Messaging to stop burning, but not hourly, community-level information or a record that the warning arrived. |
 | **Chile: CONAF burn notice** [S21] | Notice of controlled burns, a burn calendar, suspension on windy days. | Offices and online with login | Requires registration of a rural property with proof of ownership or lease, an ID, a roll number and a photo. This may not fit communities that manage land collectively (see 5.4). |
 | **Spain: Control Foc; US: Burn Permits** [S22] | Municipal burn authorizations, permitted dates, live map of active burns. | Mobile apps and web | Built around a permit-issuing authority and registered smartphone users. |
+
+### What communities already do
+
+Communities already warn each other — community radio, loudspeakers, assemblies, WhatsApp groups, rondas. Nina Willay does not replace them; it feeds them: the Willaq gets a verifiable hourly forecast at 05:00 and the system records that the warning arrived. What is missing is not a channel, it is hourly information and proof of delivery.
 
 ## 3. Search methodology
 
 - **Date and who:** 12 Dec 2026, by Person 4 using an AI assistant's web search. One pass of roughly a dozen search rounds in the time available.
 - **Search terms (Spanish and English):** "SERFOR 98% incendios forestales quemas agrícolas"; "IGP satélites no detectan quemas pequeñas Cusco"; "University of East Anglia Quechua farmers fire Andes"; "SENAMHI Tambos avisos rediseño"; "CONAF aviso de quemas requisitos"; "DS 016-2012-AG quema residuos agrícolas"; "incendio forestal Calca fallecidos 2026"; "incendios forestales 2024 estado de emergencia INDECI"; "NASA FIRMS VIIRS 375 m"; "Open-Meteo terms"; "Perú aplicativo registro aviso de quemas comunidades Cusco"; "SENAMHI aviso condiciones favorables incendios forestales 2026".
 - **Sites reached:** gob.pe (SENAMHI, SERFOR, INDECI, IGP, Presidency, Cusco Regional Government), SINIA/MINAM, IGP repository, Peruvian Congress documents, El Peruano, Andina, El Búho, La República, RPP, Correo, Infobae, Mongabay, ChileAtiende and Chilean press, NASA Earthdata, UEA research portal, app stores.
-- **What counted as a "match":** a public tool or process that lets a community or farmer declare, schedule or coordinate an agricultural burn in Peru before ignition, or that delivers hourly burn-timing guidance to a community.
+- **What counted as a "match":** a public tool or process in Peru that delivers hourly, community-level fire-prevention warnings before ignition, relays them offline, or records that they were received.
 
 ## 4. What we found
 
@@ -38,7 +42,7 @@ Peru has strong actors for detection (SERFOR, FIRMS), regional weather warnings 
 
 We phrase these as things that **may** be true, and we say what would show us we are wrong.
 
-1. **H1: Pre-ignition coordination.** In the sources we searched, we did not find a Peruvian public tool where a community can declare or coordinate an agricultural burn before it happens. *We would be wrong if* a municipality, SERFOR office or NGO already runs a burn register or burn-hour guidance in the Sacred Valley.
+1. **H1: Prevention before ignition.** In our search we found no documented public tool combining hourly local prevention alerts, offline relay and delivery confirmation. *We would be wrong if* a municipality, SERFOR office or NGO already sends hourly, community-level fire-weather warnings in the Sacred Valley and records that they arrived.
 2. **H2: Scale of the warning.** SENAMHI's fire advisories are regional and cover several days [S12]. We did not find hourly, community-level guidance in plain language through radio or SMS. *We would be wrong if* SENAMHI or the regional government already sends community-level fire-weather messages by radio, SMS or Tambo boards.
 3. **H3: Satellites alone are not enough.** An IGP study reports omission errors of about 90% for small (1–5 ha) burned areas, and recommends hybrid monitoring with local reports [S9]. A community declaration is a second source that can corroborate or question a hotspot. *This is not a validated detection method.* Our cross-check only runs on a historical replay.
 4. **H4: Registration models may exclude communal land.** CONAF's system asks for ownership or lease documents and a property roll number [S21]. Researchers note that much land in the southern Peruvian Andes is collectively owned by Quechua communities [S7]. We therefore *hypothesize* that a Chile-style registration may not fit these communities, but we have not tested this with community members.
@@ -55,4 +59,4 @@ We phrase these as things that **may** be true, and we say what would show us we
 
 ## 7. Would this exist if we hadn't built it?
 
-We believe the *components* exist (weather data, satellite detection, plain-language warning design, and burn registers in other countries). We did not find them combined as a pre-ignition, community-level loop for Andean communities in Peru. We hold that as a hypothesis, and we would update it if the checks in section 5 show otherwise.
+We believe the *components* exist (weather data, satellite detection, plain-language warning design, and burn registers in other countries). We did not find them combined as a community-level prevention loop before ignition (hourly alert, offline relay, delivery confirmation) for Andean communities in Peru. We hold that as a hypothesis, and we would update it if the checks in section 5 show otherwise.
