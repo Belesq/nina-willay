@@ -173,6 +173,18 @@ Nature Communications 13:7161, 22 Nov 2022 (https://link.springer.com/10.1038/s4
 **[S28] WMO Beaufort scale (EN)**
 World Meteorological Organization wind-force scale (Beaufort 6 "strong breeze" = 39–49 km/h). Used to classify the day's maximum wind gust.
 
+**[S29] Horn, B. K. P. (1981), "Hill shading and the reflectance map" (EN)**
+Proceedings of the IEEE 69(1): 14–47, doi:10.1109/PROC.1981.11918 (https://people.csail.mit.edu/bkph/papers/Hill-Shading.pdf). The standard 3×3 finite-difference slope estimate used by GIS software; we apply it to 9 elevation samples 90 m apart.
+
+**[S30] Noble, I. R., Bary, G. A. V. and Gill, A. M. (1980), "McArthur's fire-danger meters expressed as equations" (EN)**
+Australian Journal of Ecology 5: 201–203. McArthur's rule of thumb that rate of spread roughly doubles for every 10° of upslope, as described by CSIRO (https://research.csiro.au/spark/resources/model-library/slope-effects), which notes it has not been fully validated. We did not read the 1980 paper itself; the factor 2^(slope/10) is taken from the CSIRO description.
+
+**[S31] Open-Meteo Elevation API, Copernicus DEM GLO-90 (EN)**
+https://open-meteo.com/en/docs/elevation-api. 90 m global digital elevation model (Copernicus DEM 2021 release, GLO-90), a surface model that includes buildings and vegetation. Open-Meteo asks users to credit the Copernicus programme and Open-Meteo; the app does so under the slope.
+
+**[S32] NWCG, "Dead fuel moisture content", Fire Behavior Field Reference Guide, PMS 437 (EN)**
+https://www.nwcg.gov/publications/pms437/fuel-moisture/dead-fuel-moisture-content. Fine dead fuels (1-hour timelag class) respond to air temperature and humidity within about an hour; we estimate their moisture with Fosberg's equilibrium moisture content [S25].
+
 Open-Meteo variables for these indices (dew point, vapour pressure deficit, topsoil moisture 0–1 cm, FAO reference evapotranspiration) come from the same API as [S23].
 
 ---

@@ -52,7 +52,7 @@ export function LiveFiresStatus({ state }) {
     <div className="firms-live" aria-live="polite">
       <Badge type="real">{t('firmsLive.badge')}</Badge>{' '}
       <span className="live-swatch" aria-hidden="true" />{' '}
-      {state.status === 'ready' && t(state.data.detections.length ? 'firmsLive.count' : 'firmsLive.none', { n: state.data.detections.length, at: fmtShort(state.data.fetchedAt) })}
+      {state.status === 'ready' && t(state.data.detections.length === 1 ? 'firmsLive.countOne' : state.data.detections.length ? 'firmsLive.count' : 'firmsLive.none', { n: state.data.detections.length, at: fmtShort(state.data.fetchedAt) })}
       {(state.status === 'loading' || state.status === 'idle') && t('firmsLive.loading')}
       {state.status === 'error' && <span className="error" role="alert">{t('firmsLive.error', { error: state.error })}</span>}
       <span className="meta"> {t('firmsLive.note')}</span>
