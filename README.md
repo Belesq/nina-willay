@@ -10,7 +10,7 @@ Community-level fire **prevention before ignition** for rural Andean communities
 
 *We don't ignore rural reality: we make fire-weather legible, warnings confirmable by the Willaq, and coordination possible before the first match.*
 
-**No chatbot, no machine translation: readable rules, a model tested on unseen data, native-speaker voice, a trusted human messenger and proof of delivery — by app, Telegram, SMS or a voice call to a basic phone.**
+**No generative AI in how the system runs (we used AI assistants to write the code, declared in [section 11](#11-ai-tools-used)), no machine translation: readable rules, a model tested on unseen data, a native-speaker voice (recording in progress), a trusted human messenger who confirms receiving (✅) and relaying (📢) the warning — by app, Telegram, SMS or a voice call to a basic phone. It does not verify that every household was reached.**
 
 ## 2. Why it matters
 

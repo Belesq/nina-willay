@@ -218,7 +218,7 @@ export default {
     evStatus: 'live status', evMap: 'map', evValidation: 'validation', evExplain: 'why the afternoon',
     evLive: 'Telegram live', evPhone: 'call and SMS', evRadio: 'radio script', evCard: 'A5 card',
     evLog: 'public log', evYesterday: 'did we get yesterday right?',
-    line: 'No chatbot, no generative AI: every number has a source.',
+    line: 'No generative AI in how the system runs (we used AI assistants to write the code, declared in the README): every number has a source.',
   },
   status: {
     link: '● Status',

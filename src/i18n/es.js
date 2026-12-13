@@ -217,7 +217,7 @@ export default {
     evStatus: 'estado en vivo', evMap: 'mapa', evValidation: 'validación', evExplain: 'por qué la tarde',
     evLive: 'Telegram en vivo', evPhone: 'llamada y SMS', evRadio: 'guion de radio', evCard: 'tarjeta A5',
     evLog: 'registro público', evYesterday: '¿acertamos ayer?',
-    line: 'Sin chatbot ni IA generativa: cada número tiene fuente.',
+    line: 'Sin IA generativa en el funcionamiento del sistema (usamos asistentes de IA para programar, declarado en README): cada número tiene fuente.',
   },
   status: {
     link: '● Estado',
