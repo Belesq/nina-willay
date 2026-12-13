@@ -172,3 +172,32 @@ Logistic regression on features standardized with the **training** mean and stan
 ### Known limits (stated in advance)
 
 Three training seasons; five overlapping points; the satellite mix changes over time (NOAA-21 data begins during the training period; the 2026 test replay has no Suomi NPP after 2 November); gridded weather 5–13 km from the points; and the target measures burning activity, not fire escape. Any skill would be descriptive of this valley and period, not a validated forecast.
+
+## v0.3 results (fitted once on 2023–2025, evaluated once on 2026)
+
+Run on 13 December 2026 with `node scripts/build_training_set.mjs` then `node scripts/train_v03.mjs`, after the pre-registration commit. The data are in [`data/training.csv`](../data/training.csv) (derived features and detection counts only); the model is in [`src/engine/model_v03.json`](../src/engine/model_v03.json); everything is also under `v03PreRegistered` in [backtest_results.json](backtest_results.json).
+
+- Training: 2,010 community-days (2023–2025, 1 Aug–12 Dec), 140 with a detection (base rate 7.0%; 34, 48 and 58 positive days in 2023, 2024 and 2025). Test: 515 community-days in 2026, 48 with a detection (9.3%), the same 48 as in the v0.2 check. No feature was missing.
+- Product rule as pre-registered: SP through 31 August 2026 and NRT after it (Suomi NPP NRT ends on 2 November 2026); NOAA-21 SP starts on 1 March 2023.
+- Fitted coefficients (per training SD, λ = 1): FFWI afternoon max +0.26, minimum RH −1.13, maximum gust +0.07, days since rain −0.21, VPD afternoon max −0.50; intercept −2.95. VPD and minimum RH are strongly related, so individual signs should not be read as causal effects.
+
+| Test metric (2026) | Value | 95% interval (date bootstrap) |
+|---|---:|---:|
+| AUC | 0.797 | 0.735–0.850 |
+| Brier score | 0.0770 | 0.0547–0.1007 |
+| Brier score of climatology (training base rate 7.0%) | 0.0851 | — |
+| **Brier skill score** | **0.095** | **0.037–0.143** |
+
+Reliability on the 2026 test set (quintiles of the predicted probability, 103 community-days each):
+
+| Bin | Mean predicted | Observed |
+|---:|---:|---:|
+| 1 | 2.0% | 0.0% |
+| 2 | 3.6% | 4.9% |
+| 3 | 5.4% | 2.9% |
+| 4 | 8.8% | 12.6% |
+| 5 | 20.9% | 26.2% |
+
+**Decision (per the pre-registered rule):** test skill is above zero, so the app shows the model's probability in Today and in the Telegram report, next to the community's training base rate and these test numbers.
+
+**What this does and does not mean:** the model ranks days by how likely a satellite is to see fire activity near a community about 80% of the time, and it beats a constant season average by about 10% in Brier score. It slightly under-predicts on the driest days of 2026 (observed 26% vs predicted 21% in the top bin), and 2026 had more detection days than the training average. The target is mostly burning that people chose to do, so a high value means "people are likely to burn and conditions allow it", not "a fire will escape". One test season, five overlapping points, with a satellite mix that changed over time.
