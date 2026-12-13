@@ -8,7 +8,7 @@ Built for the Blind Spot Hackathon 2026 (24 hours, team of four).
 
 Community-level fire **prevention before ignition** for rural Andean communities: it turns weather, satellite and community information into localized, explainable alerts that say first when to avoid any fire use, and it records when a Willaq confirms the warning — live via Telegram; field test with volunteers on Dec 13 (results in [`docs/FIELD_TEST.md`](docs/FIELD_TEST.md)).
 
-*We don't ignore rural reality: we make fire-weather legible, warnings verifiable, and coordination possible before the first match.*
+*We don't ignore rural reality: we make fire-weather legible, warnings confirmable by the Willaq, and coordination possible before the first match.*
 
 **No chatbot, no machine translation: readable rules, a model tested on unseen data, native-speaker voice, a trusted human messenger and proof of delivery — by app, Telegram, SMS or a voice call to a basic phone.**
 
@@ -29,9 +29,9 @@ Every dry season Peru's wildfires make headlines; then the rains come, the camer
 
 ## 4. Who else is working on it
 
-Detection, warnings and response already have many actors: SENAMHI (regional fire-weather advisories), SERFOR and NASA FIRMS (detection), IGP (research and indicators), INDECI (emergency response). We use them as **data sources, not competitors**. In our search we found no documented public tool combining hourly local prevention alerts, offline relay and delivery confirmation (our hypothesis). Chile has a burn-notice system, but it requires registered property documents.
+Detection, warnings and response already have many actors: SENAMHI (regional fire-weather advisories), SERFOR and NASA FIRMS (detection), IGP (research and indicators), INDECI (emergency response). We use them as **data sources, not competitors**. In our search we found no documented public tool combining hourly local prevention alerts, offline relay and a Willaq confirmation of receipt and relay (our hypothesis). Chile has a burn-notice system, but it requires registered property documents.
 
-**What already exists in the communities.** Communities already warn each other — community radio, loudspeakers, assemblies, WhatsApp groups, rondas. Nina Willay does not replace them; it feeds them: the Willaq gets a verifiable hourly forecast at 05:00 and the system records that the warning arrived. What is missing is not a channel, it is hourly information and proof of delivery.
+**What already exists in the communities.** Communities already warn each other — community radio, loudspeakers, assemblies, WhatsApp groups, rondas. Nina Willay does not replace them; it feeds them: the Willaq gets an hourly forecast at 05:00, confirms receiving the warning (✅) and states whether they relayed it (📢); this does not verify that it reached every household. What is missing is not a channel, it is hourly information and a record of what the Willaq received and relayed.
 
 Full audit with search terms, what we found and what would prove us wrong: [`docs/NEGLECT.md`](docs/NEGLECT.md).
 
@@ -70,7 +70,7 @@ Only what was built in the 24 hours is judged, so here is what the app does. ✅
 | Live NASA FIRMS detections (last 48 h) on the map, through a server-side proxy that keeps the key secret | ✅ |
 | Tap any point on the map (for example a field): weather, hours to avoid fire, indices, slope and estimated dry-grass moisture, rounded to 0.01° and never stored | ✅ |
 | **Real voice call and SMS** (Twilio trial): consented numbers only (Telegram /llamada 📞 button or a CLI script), Quechua recording or short Spanish speech, "press 1 if you heard it" recorded as ✅ with a validated Twilio signature | ✅ (trial: verified numbers only) |
-| Delivery proof per channel (Telegram / voice / SMS) in the public log, counts only | ✅ |
+| Willaq confirmations (✅ received / 📢 relayed) per channel (Telegram / voice / SMS) in the public log, counts only; does not verify that every household was reached | ✅ |
 | "Did we get yesterday right?": yesterday's forecast vs what happened, pre-registered rule, running record with misses included | ✅ |
 | "Why" line (hour, gust, humidity in plain words) in every message: web, Telegram, radio, SMS and voice | ✅ |
 | "A similar day" from the 2023–2026 seasons (historical context) and "What the community sees" (anonymous Willaq signs from Telegram) | ✅ |
