@@ -7,6 +7,7 @@ import { yesterdayText } from '../src/lib/yesterday.js';
 import { similarDay, similarText } from '../src/lib/similar.js';
 import similarData from '../src/data/similar_days.json' with { type: 'json' };
 import { computeIndicators } from '../src/engine/indices.js';
+import { fetchSlope } from '../src/engine/terrain.js';
 import { pct, probabilityFor } from '../src/lib/probability.js';
 import { RECORDED } from '../src/engine/messages.js';
 
@@ -125,8 +126,13 @@ export async function todaySummary(cid, { fetchImpl = fetch, now = Date.now() } 
     const { yesterdayRecord } = await import('./yesterday.js'); // dynamic: avoids an import cycle
     yesterday = await yesterdayRecord(cid, { fetchImpl, now: () => now });
   } catch { /* the record is optional; the alert never waits on it failing */ }
+  let slopeDeg = null;
+  try {
+    slopeDeg = (await fetchSlope(c.lat, c.lon, fetchImpl)).slope;
+  } catch { /* the explainer then uses its labelled default slope */ }
   return {
     ...summary,
+    slopeDeg,
     indicators: computeIndicators(c, weather, now),
     probability,
     yesterday,

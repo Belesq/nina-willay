@@ -2,6 +2,7 @@ import { COMMUNITY_IDS, findCommunity, formatReport, sendQuechuaAlert, todaySumm
 import { BLOCKS, TX, langOf } from './texts.js';
 import { NOTICES_PER_CHAT_PER_DAY, RATE_LIMIT_PER_MIN } from './store.js';
 import { normalizePhone } from './twilio.js';
+import { sendExplain } from './explainPng.js';
 
 const COMMANDS = new Set(['start', 'hoy', 'willaq', 'aviso', 'llamada', 'stop', 'help', ...COMMUNITY_IDS]);
 const ALERT_ID = /^[a-f0-9]{12}$/;
@@ -69,6 +70,7 @@ export async function handleUpdate(update, deps) {
       const summary = await summaryFor(cid);
       await say(formatReport(summary, lang));
       await sendQuechuaAlert(tg, chatId, summary, deps.recordedAudio);
+      if (deps.explainImage !== false) await sendExplain(tg, chatId, summary, lang);
       return 'report';
     } catch {
       await say(t.weatherError);

@@ -592,3 +592,21 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
   .simple-toggle { font-size: .72rem; padding-inline: 8px; white-space: nowrap; }
   .header-actions { flex-wrap: wrap; justify-content: flex-end; }
 }
+
+/* Explainer v2 */
+.phys-scene { width: 100%; max-width: 640px; cursor: pointer; }
+.phys-scene svg { width: 100%; height: auto; display: block; border-radius: 10px; }
+.phys-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.phys-steps button { min-height: 40px; }
+.phys-step-count { font-weight: 700; }
+.phys-caption { font-size: 1.02rem; min-height: 3em; }
+.phys-bubble { background: #fffbe8; border: 1px solid #d9b84a; border-radius: 10px; padding: 8px 10px; max-width: 640px; }
+.phys-compare-btn { min-height: 44px; margin: 6px 0; }
+.phys-compare svg { width: 100%; height: auto; max-width: 730px; display: block; }
+.physics-full { max-width: 760px; margin: 0 auto; }
+
+.explain-page { padding: 8px 12px 24px; }
+.explain-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 760px; margin: 0 auto 8px; }
+.explain-top button, .explain-home { min-height: 40px; display: inline-flex; align-items: center; }
+.explain-home { font-weight: 800; color: inherit; }
+.explain-disclaimer { max-width: 760px; margin: 0 auto 8px; font-size: .95rem; background: #fff4d6; border-radius: 8px; padding: 8px 10px; }

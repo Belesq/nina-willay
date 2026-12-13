@@ -189,6 +189,7 @@ export const FRAGMENT_CATALOG = [
   { key: 'day_tomorrow', es: 'Mañana.', en: 'Tomorrow.' },
   { key: 'alert_high', es: 'Hoy hay condiciones de mucho peligro de fuego. Escuche al Willaq.', en: 'Today there are conditions of high fire danger. Listen to the Willaq.' },
   { key: 'alert_low', es: 'Hoy el peligro de fuego es menor, pero tenga cuidado.', en: 'Today the fire danger is lower, but be careful.' },
+  { key: 'why_afternoon', es: 'En la tarde el viento sube por la ladera y el pasto se seca; por eso el fuego se escapa más fácil.', en: 'In the afternoon the wind climbs the slope and the grass dries; that is why fire escapes more easily.' },
   { key: 'avoid_all', es: 'Hoy evite todo uso de fuego.', en: 'Today avoid any fire use.' },
   { key: 'avoid_from', es: 'Evite el fuego desde', en: 'Avoid fire from' },
   { key: 'to', es: 'hasta', en: 'to' },
@@ -230,6 +231,6 @@ export function quechuaFragments(summary) {
   } else {
     for (const r of avoid) out.push(frag('avoid_from'), frag(`hour_${String(r.start).padStart(2, '0')}`), frag('to'), frag(`hour_${String(r.end).padStart(2, '0')}`));
   }
-  out.push(frag('if_fire'), frag('precautions'), frag('not_permit'), frag('closing'));
+  out.push(frag('why_afternoon'), frag('if_fire'), frag('precautions'), frag('not_permit'), frag('closing'));
   return out;
 }
