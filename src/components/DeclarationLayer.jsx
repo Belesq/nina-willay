@@ -22,20 +22,27 @@ export function MapClickCatcher({ active, onPick }) {
 }
 
 export default function DeclarationLayer({ declarations, draft }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   return (
     <>
-      {declarations.map((d) => (
-        <Marker key={d.id} position={[d.lat, d.lon]} icon={declIcon(d.seed)} keyboard={false}>
+      {declarations.map((d) => {
+        const source = d.telegram
+          ? (lang === 'es' ? 'Aviso de Telegram' : 'Telegram notice')
+          : (lang === 'es' ? 'Declaración demo local' : 'Local demo declaration');
+        const accessibleName = `${source} · ${d.communityName} · ${d.date} · ${pad(d.start)}–${pad(d.end)}`;
+        return (
+        <Marker key={d.id} position={[d.lat, d.lon]} icon={declIcon(d.seed)} keyboard alt={accessibleName}>
           <Tooltip direction="top" offset={[0, -10]}>
-            {d.telegram ? t('decl.telegram') : <>{t('decl.tooltip')}{d.seed ? t('decl.example') : ''}</>}
+            {d.telegram ? t('decl.telegram') : <>{d.seed
+              ? (t('decl.example') || (lang === 'es' ? ' Declaración de demostración.' : ' Demo declaration.'))
+              : (lang === 'es' ? 'Declaración demo local.' : 'Local demo declaration.')}</>}
             <br />
             {d.communityName} · {d.date} · {pad(d.start)}–{pad(d.end)}
             <br />
             {t(`burnType.${d.type}`)}
           </Tooltip>
         </Marker>
-      ))}
+      );})}
       {draft && (
         <CircleMarker center={[draft.lat, draft.lon]} radius={9} pathOptions={{ color: '#1d5fbf', dashArray: '3 3', weight: 2, fillOpacity: 0.15 }}>
           <Tooltip permanent direction="top" offset={[0, -8]}>{t('decl.new')}</Tooltip>

@@ -1,19 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLang } from '../i18n/index.jsx';
 
-const STEP_MS = 6500;
-// Where each stop points; the title and text come from the dictionary (tour.stops, same order).
 const STOPS = [
-  { tab: 'about', sel: '.why' },
-  { tab: 'today', sel: '.mode-switch' },
-  { tab: 'today', sel: '.today-headline, .trust-panel' },
-  { tab: 'today', sel: '.prob-panel, section:has(#ind-h)' },
-  { tab: 'communicate', sel: 'section:has(#msg-h), section:has(#phone-h)' },
-  { tab: 'communicate', sel: 'section:has(#tglive-h)' },
-  { tab: 'today', sel: '.who-uses, .simple-toggle' },
-  { tab: 'map', sel: 'section:has(#map-h), .firms-live' },
-  { tab: 'map', sel: '.point-hint, .point-panel' },
-  { tab: 'about', sel: 'article:has(#cdy-h), section:has(#check-h)' },
+  { tab: 'today', sel: '.field-masthead', seconds: 10 },
+  { tab: 'today', sel: '.today-headline', seconds: 15 },
+  { tab: 'communicate', sel: 'section:has(#willaq-h)', seconds: 20 },
+  { tab: 'about', sel: '.evidence-brief', seconds: 15 },
 ];
 
 export default function Tour({ setTab }) {
@@ -54,15 +46,23 @@ export default function Tour({ setTab }) {
 
     // Only elements in the visible tab count (hidden tabs stay mounted).
     const focusTarget = () => {
-      const els = [...document.querySelectorAll(STOPS[step].sel)].filter((el) => el.offsetParent !== null);
+      const targets = [...document.querySelectorAll(STOPS[step].sel)];
+      for (const target of targets) {
+        const group = target.closest('details');
+        if (group && !group.closest('[hidden]')) group.open = true;
+      }
+      const els = targets.filter((el) => el.offsetParent !== null);
       if (!els.length) return false;
 
       els.forEach((el) => el.classList.add('tour-focus'));
       marked.current = els;
-      els[0].scrollIntoView({
+      const anchor = STOPS[step].tab === 'communicate' && window.innerWidth < 960
+        ? els[0].querySelector('.willaq-status') ?? els[0]
+        : els[0];
+      anchor.scrollIntoView({
         behavior: reduce ? 'auto' : 'smooth',
         // On phones the tour card sits at the bottom, so put the highlighted part at the top of the screen.
-        block: window.innerWidth <= 520 || els[0].offsetHeight > window.innerHeight * 0.7 ? 'start' : 'center',
+        block: anchor !== els[0] || window.innerWidth <= 520 || els[0].offsetHeight > window.innerHeight * 0.7 ? 'start' : 'center',
       });
       setTargetReady(true);
       return true;
@@ -85,7 +85,7 @@ export default function Tour({ setTab }) {
 
   useEffect(() => {
     if (step < 0 || paused || !targetReady || reduce) return undefined;
-    const timer = setTimeout(() => go(step + 1), STEP_MS);
+    const timer = setTimeout(() => go(step + 1), STOPS[step].seconds * 1000);
     return () => clearTimeout(timer);
   }, [step, paused, targetReady, reduce, go]);
 
@@ -122,7 +122,7 @@ export default function Tour({ setTab }) {
         : t('tour.auto');
 
   return (
-    <div className="tour-box" role="dialog" aria-modal="false" aria-labelledby="tour-title" aria-live="polite">
+    <div className="tour-box" data-stage={STOPS[step].tab} role="dialog" aria-modal="false" aria-labelledby="tour-title" aria-live="polite">
       <div className="tour-header">
         <span className="tour-kicker">{t('tour.kicker')}</span>
         <button type="button" className="tour-close" onClick={stop} aria-label={t('tour.close')}>×</button>

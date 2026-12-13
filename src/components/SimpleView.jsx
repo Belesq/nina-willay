@@ -42,19 +42,19 @@ function useSpeaker(summary) {
       a.play().catch(() => setState('idle'));
       return;
     }
-    if (!window.speechSynthesis) return setState('idle');
+    if (!window.speechSynthesis) return setState('unavailable');
     const u = new SpeechSynthesisUtterance(voiceSpanish(summary));
     u.lang = 'es-ES';
     u.rate = 0.9;
     u.onend = () => setState('idle');
-    u.onerror = () => setState('idle');
+    u.onerror = () => setState('unavailable');
     window.speechSynthesis.speak(u);
   };
   return { play, state, recorded };
 }
 
 /** Big, plain view for the Willaq and the community: what to do today, why, and how far to trust it. */
-export default function SimpleView({ summary, communities, selectedId, onSelect, error, children }) {
+export default function SimpleView({ summary, communities, selectedId, onSelect, error, onPrepare, children }) {
   const { t, lang } = useLang();
   const y = useYesterday(summary?.community?.id && communities.some((c) => c.id === summary.community.id) ? summary.community.id : communities[0].id);
   const speaker = useSpeaker(summary ?? { peak: null });
@@ -62,13 +62,22 @@ export default function SimpleView({ summary, communities, selectedId, onSelect,
   const ranges = summary ? avoidRanges(summary).map((r) => t('simple.range', { a: hh(r.start), b: hh(r.end) })).join(t('simple.and')) : '';
   return (
     <section className="simple-view" aria-labelledby="simple-h">
-      <h2 id="simple-h">{t('simple.title')}</h2>
+      <h2 id="simple-h">{t('simple.title')} · {communities.find(c => c.id === selectedId)?.name ?? summary?.community.name}</h2>
+      <details className="simple-place">
+        <summary>{lang === 'es' ? 'Cambiar comunidad' : 'Change community'}</summary>
       <div className="simple-communities" role="group" aria-label={t('simple.choose')}>
         {communities.map((c) => (
-          <button key={c.id} type="button" aria-pressed={c.id === selectedId} onClick={() => onSelect(c.id)}>{c.name}</button>
+          <button key={c.id} type="button" aria-pressed={c.id === selectedId} onClick={event => {
+            const group = event.currentTarget.closest('details');
+            group.open = false;
+            group.querySelector('summary').focus();
+            window.speechSynthesis?.cancel();
+            onSelect(c.id);
+          }}>{c.name}</button>
         ))}
       </div>
 
+      </details>
       {error && <p className="simple-error" role="alert">{t('simple.error')}</p>}
       {!summary && !error && <p className="simple-big" role="status">{t('simple.loading')}</p>}
 
@@ -85,8 +94,13 @@ export default function SimpleView({ summary, communities, selectedId, onSelect,
             </p>
           </div>
 
+          <p className="simple-permit">{t('simple.notPermit')}</p>
           <button type="button" className="simple-play" onClick={speaker.play} disabled={speaker.state === 'playing'}>
             <span aria-hidden="true">▶</span> {speaker.recorded ? t('simple.playQu') : t('simple.playEs')}
+          </button>
+          {speaker.state === 'unavailable' && <p role="status" className="simple-note">{lang === 'es' ? 'Este dispositivo no pudo leer el aviso. El texto está disponible arriba.' : 'This device could not read the alert. The text is available above.'}</p>}
+          <button type="button" className="simple-prepare" onClick={onPrepare}>
+            {lang === 'es' ? 'Preparar aviso con Willaq' : 'Prepare a Willaq warning'} →
           </button>
           {!speaker.recorded && <p className="simple-note"><Badge type="temp">{t('phone.tempShort')}</Badge> {t('simple.tempNote')}</p>}
 
@@ -95,14 +109,14 @@ export default function SimpleView({ summary, communities, selectedId, onSelect,
             <p>{whyLine(summary, lang).replace(/^(Por qué|Why): /, '')}</p>
           </div>
 
-          <div className="simple-block">
-            <h3>{t('trust.yesterday')}</h3>
+          <details className="simple-block">
+            <summary>{t('trust.yesterday')}</summary>
             <p>
               {y.status === 'ok'
                 ? (yesterdayText(y.data, lang) ?? t('trust.noYesterday')).replace(/^(¿Acertamos ayer\?|Did we get yesterday right\?) /, '')
                 : y.status === 'error' ? t('trust.error') : t('trust.loading')}
             </p>
-          </div>
+          </details>
 
           <ul className="simple-pictos">
             {['firebreak', 'water', 'never', 'willaq'].map((k) => (
@@ -110,7 +124,6 @@ export default function SimpleView({ summary, communities, selectedId, onSelect,
             ))}
           </ul>
 
-          <p className="simple-permit">{t('simple.notPermit')}</p>
           {children}
           <p className="simple-disclaimer">{t('simple.disclaimer')}</p>
         </>

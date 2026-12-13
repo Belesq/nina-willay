@@ -25,7 +25,8 @@ function storedLang() {
 export function isSimplePath() {
   try {
     const p = window.location.pathname.replace(/\/+$/, '');
-    return p === '/simple' || p === '/explica' || window.location.hash === '#simple';
+    const mobileHome = !p && !window.location.hash && !window.location.search && window.matchMedia?.('(max-width: 600px)').matches;
+    return mobileHome || p === '/simple' || p === '/explica' || window.location.hash === '#simple';
   } catch {
     return false;
   }

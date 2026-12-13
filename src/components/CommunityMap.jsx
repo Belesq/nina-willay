@@ -48,6 +48,7 @@ function Framing({ points, selected, visible }) {
 export default function CommunityMap({ communities, selectedId, onSelect, picking = false, extraPoints = NO_POINTS, visible = true, children }) {
   const { t } = useLang();
   const selected = communities.find((c) => c.id === selectedId);
+  const lang = document.documentElement.lang === 'es' ? 'es' : 'en';
   // Always includes all communities; extra points (hotspots) widen the frame if needed.
   const points = useMemo(() => [...boundsOf(communities), ...boundsOf(extraPoints)], [communities, extraPoints]);
   return (
@@ -59,8 +60,27 @@ export default function CommunityMap({ communities, selectedId, onSelect, pickin
         />
         {communities.map((c) => {
           const active = c.id === selectedId;
+          const label = lang === 'es'
+            ? `${c.name}, comunidad del prototipo${c.approx ? ', ubicación aproximada' : ''}${active ? ', seleccionada' : ''}.`
+            : `${c.name}, prototype community${c.approx ? ', approximate location' : ''}${active ? ', selected' : ''}.`;
+          const setMarkerRef = (layer) => {
+            const marker = layer?.getElement();
+            if (!marker) return;
+            marker.setAttribute('tabindex', '0');
+            marker.setAttribute('role', 'button');
+            marker.setAttribute('aria-label', label);
+            marker.setAttribute('aria-pressed', String(active));
+            marker.setAttribute('title', label);
+            marker.onkeydown = (event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                onSelect(c.id);
+              }
+            };
+          };
           return (
             <CircleMarker
+              ref={setMarkerRef}
               key={c.id}
               center={[c.lat, c.lon]}
               radius={active ? 11 : 8}

@@ -12,12 +12,13 @@ async function load(force = false) {
   if (!inflight) {
     inflight = fetch('/api/log', { headers: { accept: 'application/json' } })
       .then(async (r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        if (!r.headers.get('content-type')?.includes('application/json')) throw new Error();
         const data = await r.json();
-        if (!data?.ok || !Array.isArray(data.rows)) throw new Error('unexpected response');
+        if (data?.scope === 'local') return { at: Date.now(), data: null, error: 'local' };
+        if (!r.ok || !data?.ok || !Array.isArray(data.rows)) throw new Error('unexpected response');
         return { at: Date.now(), data, error: null };
       })
-      .catch((e) => ({ at: Date.now(), data: null, error: e.message || 'request failed' }))
+      .catch(() => ({ at: Date.now(), data: null, error: 'unavailable' }))
       .then((res) => {
         cache = res;
         inflight = null;

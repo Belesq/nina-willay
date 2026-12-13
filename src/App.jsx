@@ -43,6 +43,13 @@ export default function App() {
     window.history.replaceState(null, '', on ? '/simple' : `/#${tab}`);
     window.scrollTo(0, 0);
   }, [tab]);
+  const prepare = () => {
+    setSimpleState(false);
+    window.history.replaceState(null, '', '/#communicate');
+    setTab('communicate');
+    window.scrollTo(0, 0);
+    requestAnimationFrame(() => document.getElementById('communicate-prep-title')?.focus({ preventScroll: true }));
+  };
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);
   return (
     <>
@@ -51,20 +58,18 @@ export default function App() {
         {!simple && tab === 'today' && (
           <section className="field-masthead" aria-labelledby="field-title">
             <div className="field-copy">
-              <p className="field-kicker">{lang === 'es' ? '01 · VALLE SAGRADO, CUSCO' : '01 · SACRED VALLEY, CUSCO'}</p>
-              <h2 id="field-title">{lang === 'es' ? 'Lee el día. Comparte la señal.' : 'Read the day. Share the signal.'}</h2>
+              <p className="field-kicker">{lang === 'es' ? 'VALLE SAGRADO, CUSCO' : 'SACRED VALLEY, CUSCO'}</p>
+              <h2 id="field-title">{lang === 'es' ? 'Prevenir incendios empieza con un aviso.' : 'Fire prevention starts with a message.'}</h2>
               <p>{lang === 'es'
-                ? 'Clima, declaraciones comunales y detecciones satelitales, reunidos para la revisión local.'
-                : 'Weather, community declarations and satellite detections—brought together for local review.'}</p>
+                ? 'El pronóstico se convierte en un aviso de radio. Simula cómo el Willaq confirma la entrega o pasa el aviso a un suplente.'
+                : 'Turn a forecast into a radio warning. Simulate a Willaq confirming delivery or a backup taking over.'}</p>
               <div className="field-actions">
-                <button className="field-primary" type="button" onClick={() => setTab('map')}>{lang === 'es' ? 'Abrir el mapa' : 'Open the map'} <span aria-hidden="true">↗</span></button>
-                <button className="field-secondary" type="button" onClick={() => setTab('communicate')}>{lang === 'es' ? 'Preparar un mensaje' : 'Prepare a message'} <span aria-hidden="true">→</span></button>
+                <a className="field-primary" href="#bulletin">{lang === 'es' ? 'Probar el aviso' : 'Try the warning'} <span aria-hidden="true">↓</span></a>
+                <button className="field-secondary" type="button" onClick={() => setTab('map')}>{lang === 'es' ? 'Abrir el mapa' : 'Open map'} <span aria-hidden="true">↗</span></button>
               </div>
-              <a className="field-outlook-link" href="#today-outlook-title">{lang === 'es' ? 'Ver el panorama de hoy ↓' : 'Jump to today’s outlook ↓'}</a>
-              <p className="field-index">{lang === 'es' ? 'CLIMA / TERRITORIO / COMUNIDAD' : 'WEATHER / TERRITORY / COMMUNITY'}</p>
             </div>
             <figure className="field-illustration">
-              <img src="/valley-800.webp" width="800" height="267" alt={lang === 'es' ? 'Ilustración grabada del paisaje del Valle Sagrado' : 'Engraved illustration of the Sacred Valley landscape'} fetchPriority="high" />
+              <img src="/valley-1600.webp" srcSet="/valley-800.webp 800w, /valley-1600.webp 1600w" sizes="(max-width: 760px) 100vw, 1320px" width="800" height="267" alt={lang === 'es' ? 'Ilustración grabada del paisaje del Valle Sagrado' : 'Engraved illustration of the Sacred Valley landscape'} fetchPriority="high" />
               <svg className="field-signal" viewBox="0 0 800 360" preserveAspectRatio="none" aria-hidden="true" focusable="false">
                 <path className="field-signal__line field-signal__line--one" d="M86 78 C190 38 276 126 382 100 S564 65 694 112" />
                 <path className="field-signal__line field-signal__line--two" d="M104 105 C214 76 278 155 394 132 S568 102 720 146" />
@@ -78,7 +83,7 @@ export default function App() {
           </section>
         )}
         <ErrorBoundary name="dashboard">
-          <Dashboard tab={tab} setTab={setTab} onStatus={setStatus} simple={simple} />
+          <Dashboard prepare={prepare} tab={tab} setTab={setTab} onStatus={setStatus} simple={simple} />
         </ErrorBoundary>
         {!simple && tab === 'about' && (
           <div className="home-navigation home-navigation--about">
@@ -89,7 +94,7 @@ export default function App() {
       </main>
       <footer className="site-footer">
         <p>
-          {t('footer.text', { weather: IS_MOCK ? t('footer.mock') : t('footer.live') })}
+          {t('footer.text', { weather: status?.summary?.replay ? t('badge.replaySource', { provider: 'Open-Meteo', date: status.summary.date }) : IS_MOCK ? t('footer.mock') : t('footer.live') })}
         </p>
         <p className="attribution">
           <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">{t('footer.openMeteo')}</a>

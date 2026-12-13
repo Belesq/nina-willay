@@ -13,6 +13,8 @@ export default function MessagesPanel({ summary }) {
   const [copied, setCopied] = useState(null);
   const script = radioScript(summary, lang);
   const sms = smsText(summary, lang);
+  // Conservative single-segment estimate for GSM basic text vs Unicode.
+  const limit = /^[A-Za-z0-9 .,():!?#%-]+$/.test(sms) ? 160 : 70;
   const words = script.split(/\s+/).length;
 
   async function copy(kind, text) {
@@ -53,7 +55,7 @@ export default function MessagesPanel({ summary }) {
       <p className="sms" lang={lang}>{sms}</p>
       <div className="row">
         <button className="btn-ghost" type="button" onClick={() => copy('sms', sms)}>{t('msg.copySms')}</button>
-        <span className="meta">{t('msg.chars', { n: sms.length })}{sms.length > 160 ? t('msg.moreSms') : t('msg.oneSms')}</span>
+        <span className="meta">{t('msg.chars', { n: sms.length })}{sms.length > limit ? t('msg.moreSms') : t('msg.oneSms')}</span>
       </div>
       <p className="meta" aria-live="polite">{copied === 'error' ? t('msg.copyFailed') : copied ? t('msg.copied', { what: copied }) : ''}</p>
       <p className="meta">{t('msg.consent')}</p>

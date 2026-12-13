@@ -2,9 +2,29 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// Plain Vite serves api/*.js as source files. Never mistake those for serverless responses.
+function localReadOnlyApi(server) {
+  server.middlewares.use((req, res, next) => {
+    const path = req.url.split('?')[0];
+    if (!/^\/api\/(status|log|firms|station|yesterday)\/?$/.test(path)) return next();
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Cache-Control', 'no-store');
+    const status = path.replace(/\/$/, '') === '/api/status';
+    res.statusCode = status ? 200 : 503;
+    res.end(JSON.stringify({ ok: status, scope: 'local', serverless: false }));
+  });
+}
+
 export default defineConfig({
+  // Cache the mapping library independently of changes to the bulletin.
+  build: {
+    rolldownOptions: {
+      output: { codeSplitting: { groups: [{ name: 'leaflet', test: /node_modules[\\/]leaflet[\\/]/ }] } },
+    },
+  },
   plugins: [
     react(),
+    { name: 'local-api-scope', configureServer: localReadOnlyApi, configurePreviewServer: localReadOnlyApi },
     // Installable app for low connectivity. Only the app shell and our own static files are precached.
     // Weather (api.open-meteo.com) and map tiles are NOT cached by the service worker: offline, the app shows the
     // last saved alert with its date and time (localStorage), never cached weather presented as live.

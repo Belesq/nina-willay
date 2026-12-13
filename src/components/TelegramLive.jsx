@@ -35,7 +35,8 @@ function channelText(ch, t) {
 }
 
 export default function TelegramLive() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const es = lang === 'es';
   const { data, error, loading, refresh } = useLiveLog();
   const rows = data?.rows ?? [];
   const link = BOT_USERNAME ? `https://t.me/${BOT_USERNAME}` : null;
@@ -43,15 +44,19 @@ export default function TelegramLive() {
   return (
     <section className="panel col-12" aria-labelledby="tglive-h">
       <h2 id="tglive-h">
-        {t('live.title')} <Badge type="real">{t('live.badge')}</Badge>
+        {t('live.title')} {data && <Badge type="real">{t('live.badge')}</Badge>}
+        {error && <Badge type="demo">{es ? 'Registro sin conexión' : 'Log disconnected'}</Badge>}
       </h2>
-      <p className="sub">{rich(t('live.sub'))}</p>
+      {data && <p className="sub">{rich(t('live.sub'))}</p>}
 
       {loading && <p className="meta" role="status">{t('live.loading')}</p>}
       {error && (
-        <p className="error" role="alert">
-          {t('live.error', { error })}
-        </p>
+        <div role="status">
+          <p>{error === 'local'
+            ? (es ? 'Esta vista local no tiene acceso al registro de Telegram. La simulación Willaq funciona aquí y no envía mensajes.' : 'This local preview has no Telegram log connection. The Willaq simulation runs here without sending messages.')
+            : (es ? 'El registro de Telegram no está disponible. No se pueden verificar las entregas.' : 'The Telegram log is unavailable. Deliveries cannot be verified.')}</p>
+          <button type="button" className="btn-ghost" onClick={refresh}>{t('live.refresh')}</button>
+        </div>
       )}
       {data && rows.length === 0 && <p className="meta">{t('live.empty')}</p>}
       {rows.length > 0 && (

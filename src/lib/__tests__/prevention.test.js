@@ -22,6 +22,19 @@ function weather(calm = true) {
 const summary = (calm) => dailySummary(COMMUNITIES[0], weather(calm), 0, NOW);
 
 describe('prevention framing', () => {
+  it('keeps every demo SMS short without cutting warnings or authorization limits', () => {
+    for (const community of COMMUNITIES) for (const lang of ['es', 'en']) {
+      const s = { ...summary(true), community };
+      const text = smsText(s, lang);
+      expect(text.length).toBeLessThanOrEqual(160);
+      expect(text).toContain('10-18 h');
+      expect(text).toMatch(/no es permiso|not a permit/);
+      expect(text).toContain('Experimental');
+      const split = smsText({ ...s, windows: [{start:7,end:9},{start:10,end:12},{start:13,end:15}] }, lang);
+      expect(split.length).toBeLessThanOrEqual(160);
+      expect(split).toContain('06-07,09-10,12-13,15-18 h');
+    }
+  });
   it('computes the daytime hours to avoid', () => {
     expect(avoidRanges(summary(true))).toEqual([{ start: 10, end: 18 }]);
   });
@@ -36,7 +49,7 @@ describe('prevention framing', () => {
       const sms = smsText(s, lang);
       for (const text of [radio, sms]) {
         const avoidAt = text.search(lang === 'es' ? /[Ee]vite|EVITE/ : /[Aa]void|AVOID/);
-        const lowAt = text.search(lang === 'es' ? /menor propagación/ : /lowest[- ]spread/);
+        const lowAt = text.search(lang === 'es' ? /menor propagación|menor avance del fuego/i : /lowest[- ]spread/i);
         expect(avoidAt).toBeGreaterThan(-1);
         expect(avoidAt).toBeLessThan(lowAt);
       }

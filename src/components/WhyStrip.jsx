@@ -29,7 +29,7 @@ const LINKS = Object.fromEntries(Object.entries(S).map(([k, href]) => [k, (c) =>
 export default function WhyStrip() {
   const { t } = useLang();
   return (
-    <details className="why col-12" open>
+    <details className="why col-12">
       <summary><h2 className="why-title">{t('why.title')}</h2></summary>
       <div className="why-grid">
         <div>

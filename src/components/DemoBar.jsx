@@ -20,6 +20,13 @@ export const demoActive = () => {
   }
 };
 
+function reveal(anchor) {
+  const target = document.getElementById(anchor);
+  const group = target?.closest('details');
+  if (group) group.open = true;
+  target?.scrollIntoView({ block: 'start' });
+}
+
 function show(step) {
   const s = DEMO_STEPS[step];
   const target = new URL(s.url, window.location.origin);
@@ -32,7 +39,7 @@ function show(step) {
     window.location.assign(s.url);
     return;
   }
-  setTimeout(() => (s.anchor ? document.getElementById(s.anchor)?.scrollIntoView({ block: 'start' }) : window.scrollTo(0, 0)), 900);
+  setTimeout(() => (s.anchor ? reveal(s.anchor) : window.scrollTo(0, 0)), 900);
 }
 
 export default function DemoBar() {
@@ -46,7 +53,7 @@ export default function DemoBar() {
     const s = DEMO_STEPS[step];
     if (!s) return undefined;
     // After a full page load, scroll to this step's part once it has rendered.
-    const id = setTimeout(() => (s.anchor ? document.getElementById(s.anchor)?.scrollIntoView({ block: 'start' }) : null), 2500);
+    const id = setTimeout(() => (s.anchor ? reveal(s.anchor) : null), 2500);
     return () => clearTimeout(id);
   }, [step]);
   if (step < 0 || !DEMO_STEPS[step]) return null;

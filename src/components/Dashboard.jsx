@@ -42,6 +42,8 @@ import { useDeclarations } from '../lib/declarations.js';
 import { loadSatellite, loadExampleDeclarations, SATELLITE_KIND } from '../lib/satellite.js';
 import HotspotLayer from './HotspotLayer.jsx';
 import SatellitePanel from './SatellitePanel.jsx';
+import MapSignalGuide, { MapSignalLegendControl } from './MapSignalGuide.jsx';
+import SourceBadge from './SourceBadge.jsx';
 import BayesView from './BayesView.jsx';
 import CannotDoYet from './CannotDoYet.jsx';
 import { ExploratoryCheck, Credits, ValleyCover } from './AboutPanels.jsx';
@@ -75,8 +77,8 @@ const CHAPTER_COPY = {
   },
   outlook: {
     number: '02',
-    en: ['FORECAST & EXPLANATION', 'Today’s outlook', 'An experimental weather-based indicator, with its source and uncertainty beside it.'],
-    es: ['PRONÓSTICO Y EXPLICACIÓN', 'Panorama de hoy', 'Un indicador experimental basado en el clima, con su fuente e incertidumbre a la vista.'],
+    en: ['FORECAST & EXPLANATION', 'Hourly outlook', 'An experimental weather-based indicator, with its source and uncertainty beside it.'],
+    es: ['PRONÓSTICO Y EXPLICACIÓN', 'Detalle por hora', 'Un indicador experimental basado en el clima, con su fuente e incertidumbre a la vista.'],
   },
   cycle: {
     number: '03',
@@ -85,8 +87,8 @@ const CHAPTER_COPY = {
   },
   communicate: {
     number: '04',
-    en: ['RADIO, SMS & CALL', 'Prepare to share', 'Choose a channel and review the wording before it reaches a community.'],
-    es: ['RADIO, SMS Y LLAMADA', 'Prepara la comunicación', 'Elige un canal y revisa el texto antes de compartirlo con la comunidad.'],
+    en: ['RADIO, SMS & CALL', 'From warning to confirmation', 'Review the script and assign it to the Willaq. After 45 seconds without confirmation, the demo alerts the backup.'],
+    es: ['RADIO, SMS Y LLAMADA', 'Del aviso a la confirmación', 'Revisa el guion y asigna el aviso al Willaq. Si no responde en 45 segundos, la demo lo pasa al suplente.'],
   },
   delivery: {
     number: '05',
@@ -115,13 +117,25 @@ function ChapterIntro({ id, chapter, lang }) {
   return (
     <header className={`chapter-intro col-12 chapter-${chapter}`} aria-labelledby={id}>
       <p className="chapter-eyebrow"><span>{CHAPTER_COPY[chapter].number}</span><span>{eyebrow}</span></p>
-      <h2 id={id}>{title}</h2>
+      <h2 id={id} tabIndex={-1}>{title}</h2>
       <p>{description}</p>
     </header>
   );
 }
 
-export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
+// Keep the tab hash when jumping to a heading, including from the keyboard.
+function Jump({ to, children }) {
+  function move() {
+    const target = document.getElementById(to);
+    if (!target) return;
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'start' });
+  }
+  return <button type="button" onClick={move}>{children}</button>;
+}
+
+export default function Dashboard({ tab = 'today', prepare, onStatus, simple = false }) {
   const { t, lang } = useLang();
   const [selectedId, setSelectedId] = useState(COMMUNITIES[0].id);
   // Optional "Use my location": rounded position, in memory only (never stored), shown as a temporary point.
@@ -170,6 +184,7 @@ export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
   const frameHotspots = useMemo(() => nearPilot(hotspots), [hotspots]);
   const checks = useMemo(() => crossCheck(hotspots, declarations), [hotspots, declarations]);
   const [hotspotId, setHotspotId] = useState(null);
+  const [visibleHotspotIds, setVisibleHotspotIds] = useState(null);
   const [spread, setSpread] = useState(null);
   const [observed, setObserved] = useState(null); // last community-observations result
   useEffect(() => setObserved(null), [community.id, community.lat, dayOffset]);
@@ -253,14 +268,22 @@ export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
     const s = dailySummary(seasonCommunity, replayWeather, 0, limaTime(seasonDay.date, 12));
     return s.hours.length ? { ...s, replay: true } : null;
   }, [replayWeather, seasonDay, seasonCommunity]);
+  useEffect(() => {
+    if (simple) { setDayOffset(0); setMode('live'); }
+  }, [simple]);
   const season = mode === 'season';
+  const es = lang === 'es';
   const todaySummary = season ? replaySummary : summary;
 
   // Weather source and time for the header badge (visible on every tab).
   useEffect(() => {
+    if (season && tab === 'today' && !simple) {
+      onStatus?.({ summary: replaySummary, error: replayError, online });
+      return;
+    }
     const base = error ? { error } : weather ? { summary: { source: weather.source, fetchedAt: weather.fetchedAt, isDemo: Boolean(engine.IS_MOCK), saved: Boolean(weather.saved) } } : null;
     onStatus?.(base || !online ? { ...base, online } : null);
-  }, [weather, error, online, onStatus]);
+  }, [weather, error, online, onStatus, season, replaySummary, replayError, tab, simple]);
 
   const retry = () => setAttempt((n) => n + 1);
   // Shown on tabs that need the weather when it is not there (never fake numbers).
@@ -293,7 +316,7 @@ export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
 
   if (simple) {
     return (
-      <SimpleView summary={dayOffset === 0 ? summary : null} communities={COMMUNITIES} selectedId={community.id} onSelect={(id) => { setDayOffset(0); setSelectedId(id); }} error={error && !weather}>
+      <SimpleView onPrepare={prepare} summary={dayOffset === 0 ? summary : null} communities={COMMUNITIES} selectedId={community.id} onSelect={(id) => { setDayOffset(0); setSelectedId(id); }} error={error && !weather}>
         {summary && weather && <PhysicsExplainer summary={summary} simple />}
       </SimpleView>
     );
@@ -302,7 +325,12 @@ export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
   return (
     <>
       <TabPanel id="today" active={tab === 'today'}>
-        <div className="today-context">
+        <div className="col-12" id="bulletin" tabIndex={-1}>
+          {!season && !summary && weatherNotice}
+          {todaySummary && <TodayHeadline summary={todaySummary} replayHotspots={season ? seasonDay?.hotspots : null}
+            onPrepare={season ? null : prepare} />}
+        </div>
+        <div id="place" tabIndex={-1} className="today-context">
           {!season && <ChapterIntro id="today-place-title" chapter="setting" lang={lang} />}
           {!season && communityBar('community-h', (
           <>
@@ -352,20 +380,22 @@ export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
             {satellite && !seasonDay && <p className="meta">{t('mode.noDay')}</p>}
             {season && replayError && <p className="error" role="alert">{t('mode.error', { error: replayError })}</p>}
             {season && !replayError && !replaySummary && seasonDay && <p className="meta" aria-live="polite">{t('mode.loading', { date: seasonDay.date })}</p>}
+            {todaySummary && <Jump to="bulletin">{es ? 'Ver aviso' : 'View warning'} · {todaySummary.community.name} ↑</Jump>}
           </section>
         </div>
-        {!season && !summary && weatherNotice}
-        {todaySummary && <TodayHeadline summary={todaySummary} replayHotspots={season ? seasonDay?.hotspots : null} />}
         <ChapterIntro id="today-outlook-title" chapter="outlook" lang={lang} />
         <div className="today-outlook-grid">
           {todaySummary && <RiskChart summary={todaySummary} />}
           {todaySummary && <ExplanationCard summary={todaySummary} />}
         </div>
-        <div className="today-evidence-stack">
-          {!season && summary && weather && dayOffset === 0 && <TrustPanel summary={summary} weather={weather} />}
-          {todaySummary && (season ? replayWeather : weather) && <ProbabilityPanel summary={todaySummary} weather={season ? replayWeather : weather} />}
-          {todaySummary && (season ? replayWeather : weather) && <IndicatorPanel summary={todaySummary} weather={season ? replayWeather : weather} />}
-        </div>
+        {todaySummary && <details className="folio">
+          <summary>{es ? 'Evidencia, incertidumbre e índices meteorológicos' : 'Evidence, uncertainty and weather indices'}</summary>
+          <div className="today-evidence-stack">
+            {!season && summary && weather && dayOffset === 0 && <TrustPanel summary={summary} weather={weather} />}
+            {todaySummary && (season ? replayWeather : weather) && <ProbabilityPanel summary={todaySummary} weather={season ? replayWeather : weather} />}
+            {todaySummary && (season ? replayWeather : weather) && <IndicatorPanel summary={todaySummary} weather={season ? replayWeather : weather} />}
+          </div>
+        </details>}
         {todaySummary && (season || dayOffset === 0) && (
           <details className="physics-details">
             <summary>{lang === 'es' ? 'Explorar la explicación del valle paso a paso' : 'Explore the valley explanation step by step'}</summary>
@@ -373,6 +403,9 @@ export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
           </details>
         )}
         <ChapterIntro id="today-cycle-title" chapter="cycle" lang={lang} />
+        {season && <p className="col-12 meta">{es
+          ? 'La reproducción histórica termina aquí. El ciclo usa el pronóstico actual de ' + community.name + '.'
+          : 'The historical replay ends here. The cycle uses the current forecast for ' + community.name + '.'}</p>}
         <CycleRunner key={`${community.id}-${community.lat}-${community.lon}`} community={community} runOnMount={Boolean(community.temporary)} verifierContext={satellite ? { checks, sourceLabel: lang === 'es' && satellite.range ? t('sat.replayLabel', { range: satellite.range.replace(' to ', ' al ') }) : satellite.label } : undefined} />
       </TabPanel>
 
@@ -384,34 +417,70 @@ export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
             {rich(t('dash.tabContext', { name: community.name, day: t(summary.dayOffset === 1 ? 'dayWord.tomorrow' : 'dayWord.today'), date: summary.date }))}
           </p>
         )}
+        {summary && <nav className="waypoints col-12" aria-label={es ? 'Canales' : 'Channels'}>
+          <Jump to="msg-h">{es ? 'Radio y SMS' : 'Radio & SMS'}</Jump>
+          <Jump to="willaq-h">{es ? 'Probar Willaq' : 'Try Willaq'}</Jump>
+          <Jump to="phone-h">{es ? 'Teléfono' : 'Phone'}</Jump>
+          <Jump to="tglive-h">Telegram</Jump><Jump to="a5-h">{es ? 'Imprimir' : 'Print'}</Jump>
+        </nav>}
         {summary && <MessagesPanel summary={summary} />}
-        {summary && <PhoneSimulator summary={summary} />}
-        <ChapterIntro id="communicate-delivery-title" chapter="delivery" lang={lang} />
         {summary && <WillaqPanel summary={summary} />}
+        <ChapterIntro id="communicate-delivery-title" chapter="delivery" lang={lang} />
+        {summary && <PhoneSimulator summary={summary} />}
         <TelegramLive />
         {summary && <PrintableCard summary={summary} />}
       </TabPanel>
 
       <TabPanel id="map" active={tab === 'map'}>
         <ChapterIntro id="map-place-title" chapter="map" lang={lang} />
+        <nav className="waypoints col-12" aria-label={es ? 'Explorar' : 'Explore'}>
+          <Jump to="map-h">{es ? 'Mapa' : 'Map'}</Jump><Jump to="layers">{es ? 'Ver áreas protegidas' : 'View protected areas'}</Jump>
+          <Jump to="sat-h">{es ? 'Ver historial FIRMS' : 'View FIRMS history'}</Jump><Jump to="bayes-h">Bayes</Jump>
+          {summary && simulateSpread && <Jump to="spread-h">{es ? 'Simulación' : 'Simulation'}</Jump>}
+        </nav>
         <section className="panel col-12 map-workspace" aria-labelledby="map-h">
           <h2 id="map-h">
             {t('dash.mapTitle')} <Badge type="approx" /> <Badge type="demo">{t('dash.demoCommunities')}</Badge>
           </h2>
           <p className="sub">{t('dash.mapSub')}</p>
           <CommunitySelector communities={allCommunities} selectedId={community.id} onSelect={setSelectedId} />
+          <div className="map-data-context" role="group" aria-label={es ? 'Estado y origen de los datos del mapa' : 'Map data status and sources'}>
+            <section>
+              <h3>{es ? 'Pronóstico meteorológico' : 'Weather forecast'}</h3>
+              {weather
+                ? <SourceBadge summary={{ ...weather, isDemo: Boolean(engine.IS_MOCK) }} />
+                : <p role="status" className="meta">{error ? (es ? 'Clima no disponible' : 'Weather unavailable') : (es ? 'Consultando pronóstico…' : 'Checking forecast…')}</p>}
+              <p className="meta">{weather?.saved ? (es ? 'Copia guardada; no es un dato en vivo.' : 'Saved copy; this is not live data.') : (es ? 'Para la comunidad seleccionada.' : 'For the selected community.')}</p>
+            </section>
+            <section>
+              <h3>{es ? 'NASA FIRMS · últimas 48 h' : 'NASA FIRMS · last 48 h'}</h3>
+              <LiveFiresStatus state={liveFires} />
+            </section>
+            <section>
+              <h3>{es ? 'Archivo FIRMS histórico' : 'Historical FIRMS archive'}</h3>
+              {satellite?.kind === 'replay'
+                ? <><Badge type="replay">{satellite.range}</Badge><p className="meta">{hotspots.length} {es ? 'detecciones archivadas. No son observaciones actuales ni incendios confirmados.' : 'archived detections. These are not current observations or confirmed fires.'}</p></>
+                : <p className="meta">{satellite ? (es ? 'Replay de demostración' : 'Demo replay') : (es ? 'Cargando archivo…' : 'Loading archive…')}</p>}
+            </section>
+            <section>
+              <h3>{es ? 'Declaraciones locales' : 'Local declarations'}</h3>
+              <p><Badge type="demo">{es ? 'DATOS DEMO' : 'DEMO DATA'}</Badge></p>
+              <p className="meta">{es ? 'Las D locales y sus coincidencias son ejemplos guardados en este navegador. Los avisos de Telegram se identifican por separado.' : 'Local D markers and their matches are examples stored in this browser. Telegram notices are identified separately.'}</p>
+            </section>
+          </div>
           <CommunityMap communities={allCommunities} selectedId={community.id} onSelect={setSelectedId} picking={declaring} extraPoints={frameHotspots} visible={tab === 'map'}>
             <MapClickCatcher active={declaring} onPick={(p) => { setDraft(p); setDeclaring(false); }} />
             <PointPicker active={!declaring} onPick={setPoint} />
             <PointMarker point={point} />
             <DeclarationLayer declarations={declarations} draft={draft} />
-            <HotspotLayer checks={checks} selectedId={hotspotId} onSelect={setHotspotId} />
+            <HotspotLayer checks={checks} selectedId={hotspotId} onSelect={setHotspotId} visibleIds={visibleHotspotIds} />
+            <MapSignalLegendControl replayRange={satellite?.range} liveState={liveFires.status} />
             {liveFires.status === 'ready' && <LiveFiresLayer detections={liveFires.data.detections} />}
             {spread?.grid && <SpreadLayer result={spread} />}
             {showProtected && <ProtectedAreaLayer areas={protectedAreas} communities={COMMUNITIES} />}
           </CommunityMap>
+          <MapSignalGuide checks={checks} selectedId={hotspotId} onSelect={setHotspotId} onVisibleChange={setVisibleHotspotIds} />
           <PointPanel point={point} onClear={() => setPoint(null)} />
-          <LiveFiresStatus state={liveFires} />
           <DeclareForm
             communities={COMMUNITIES}
             draft={draft}
@@ -422,7 +491,7 @@ export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
             suggestedWindow={summary && summary.dayOffset === 0 ? summary.windows[0] : null}
             onDone={() => { setDraft(null); setDeclaring(false); }}
           />
-          <div className="layer-toggles">
+          <div id="layers" className="layer-toggles">
             <label>
               <input type="checkbox" checked={showProtected} onChange={(e) => setShowProtected(e.target.checked)} /> {t('dash.protectedToggle')}
             </label>
@@ -458,14 +527,54 @@ export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
 
       <TabPanel id="about" active={tab === 'about'}>
         <ValleyCover />
+        <nav className="waypoints col-12" aria-label={es ? 'Proyecto' : 'Project'}>
+          <Jump to="validation-h">{es ? 'Evidencia' : 'Evidence'}</Jump>
+          <Jump to="cdy-h">{es ? 'Límites' : 'Limitations'}</Jump>
+          <Jump to="credits-h">{es ? 'Fuentes y equipo' : 'Sources and team'}</Jump>
+          <Jump to="next-steps">{es ? 'Próximos pasos' : 'Next steps'}</Jump>
+        </nav>
+        <section className="col-12 evidence-brief" aria-labelledby="validation-h">
+          <h2 id="validation-h">{es ? '¿Qué respalda este aviso?' : 'What supports this warning?'}</h2>
+          <div>
+            <article>
+              <h3>{es ? 'El aviso · Reglas v0.1' : 'Warning · v0.1 rules'}</h3>
+              <p>{es ? 'El puntaje combina viento (45 %), sequedad del aire (35 %) y días sin lluvia (20 %). Los pesos son supuestos. La ventana exige al menos dos horas seguidas con puntaje inferior a 45 y viento menor a 15 km/h. Si se prevén ráfagas de 39 km/h o más, se excluye esa hora.' : 'The hourly score combines wind (45%), air dryness (35%) and days without rain (20%). Weights are assumptions. A window requires at least two consecutive hours below 45 points with wind below 15 km/h. Forecast gusts of 39 km/h or more exclude an hour.'}</p>
+              <strong>{es ? '268 de 305 días-comunidad' : '268 of 305 community-days'}</strong>
+              <p>{es ? 'En septiembre y octubre de 2026, el máximo diario fue alto o muy alto el 87,9 % de las veces. Falsas alarmas frente a FIRMS: 222 de 259 días sin detección (85,7 %) también marcaron alto o muy alto. El satélite puede omitir quemas.' : 'In September and October 2026, 87.9% peaked at high or very high. The false-alarm rate against FIRMS was 85.7% (222 of 259 days without a detection also scored that high). Satellites can miss burns.'}</p>
+            </article>
+            <article>
+              <h3>{es ? 'Detecciones · Modelo v0.3' : 'Detections · v0.3 model'}</h3>
+              <p>{es ? 'Este modelo aparte usa humedad, ráfagas, días secos, índice de Fosberg y déficit de presión de vapor. Se entrenó con 2023–2025 y se probó del 1 de septiembre al 12 de diciembre de 2026 en cinco comunidades.' : 'This separate model uses humidity, gusts, dry days, the Fosberg index and vapour pressure deficit. Trained on 2023–2025, it was tested across five communities from 1 September to 12 December 2026.'}</p>
+              <strong>{es ? 'AUC 0,797 · 515 días-comunidad' : 'AUC 0.797 · 515 community-days'}</strong>
+              <p>{es ? 'Al comparar un día con detección FIRMS a 10 km o menos y otro sin detección, el modelo suele dar mayor puntuación al primero. El AUC mide ese orden. No mide aciertos al predecir incendios ni decide el aviso.' : 'For a pair of days with and without a FIRMS detection within 10 km, the model tends to rank the detection day higher. AUC measures that ranking. It does not measure wildfire prediction accuracy or determine the warning.'}</p>
+            </article>
+          </div>
+          <p>{es ? 'Validación comunitaria pendiente. La confirmación simulada no demuestra comprensión ni cambios de conducta. Falta revisar y grabar el quechua con hablantes nativos.' : 'Community validation pending. A simulated confirmation cannot establish comprehension or behaviour change. Native Quechua review and recording are pending.'}</p>
+          <a href="https://github.com/Belesq/nina-willay/blob/87f9255/docs/VALIDATION.md">{es ? 'Consultar métodos y resultados' : 'Review methods and results'} ↗</a>
+        </section>
         <JuryCards />
         <WhyStrip />
-        <SeasonWeeksChart />
+        <details className="folio">
+          <summary>{es ? 'Historial de detecciones por semana · NASA FIRMS' : 'Weekly detection history · NASA FIRMS'}</summary>
+          <SeasonWeeksChart />
+        </details>
         <ChapterIntro id="about-notes-title" chapter="notes" lang={lang} />
         <CannotDoYet />
-        <ExploratoryCheck />
-        <AuditLog />
+        <details className="folio">
+          <summary>{es ? 'Metodología y revisión histórica' : 'Method and historical review'}</summary>
+          <ExploratoryCheck />
+        </details>
+        <details className="folio">
+          <summary>{es ? 'Registro local de acciones · Demo' : 'Local activity log · Demo'}</summary>
+          <AuditLog />
+        </details>
         <Credits />
+        <section className="panel col-12" aria-labelledby="next-steps">
+          <h2 id="next-steps">{es ? 'Próximos pasos' : 'Next steps'}</h2>
+          <p>{es
+            ? 'Proponemos contrastar el indicador con observaciones locales, probar la comprensión de los avisos con las comunidades y revisar el quechua con hablantes nativos antes de usarlo en campo.'
+            : 'We propose comparing the indicator with local observations, testing whether communities understand the warnings and reviewing Quechua with native speakers before field use.'}</p>
+        </section>
       </TabPanel>
     </>
   );

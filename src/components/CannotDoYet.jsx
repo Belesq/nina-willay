@@ -11,13 +11,13 @@ export default function CannotDoYet() {
       <h2 id="cdy-h" style={{ marginTop: 0 }}>{t('cdy.title')}</h2>
       <p>{t('cdy.intro')}</p>
       {SECTIONS.map((s) => (
-        <div key={s}>
-          <h3>{t(`cdy.${s}.h`)}</h3>
+        <details className="limit-topic" key={s} open={s === 'risk'}>
+          <summary><h3>{t(`cdy.${s}.h`)}</h3></summary>
           {s === 'legal' && <LegalNote />}
           <ul>
             {t(`cdy.${s}.items`).map((x) => <li key={x}>{rich(x)}</li>)}
           </ul>
-        </div>
+        </details>
       ))}
     </article>
   );

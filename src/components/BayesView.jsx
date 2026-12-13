@@ -26,6 +26,9 @@ function Slider({ id, label, help, value, onChange }) {
 function Reasoning({ check }) {
   const { t, lang } = useLang();
   const key = check.declared ? 'declared' : 'undeclared';
+  const matchSource = check.declared
+    ? t(check.declaration?.telegram ? 'bayes.telegramMatch' : 'bayes.demoMatch')
+    : t('bayes.noMatch');
   const [v, setV] = useState(DEFAULTS[key]);
   const evidence = check.declared ? t('bayes.found') : t('bayes.notFound');
   const num = v.pE1 * v.prior;
@@ -37,9 +40,9 @@ function Reasoning({ check }) {
     <>
       <p>
         {t('bayes.selected')} <strong>{fmtDateTime(check.hotspot.time)}</strong> ({t('time')}) ·{' '}
-        {check.declared ? t('hotspot.planned') : t('hotspot.undeclared')} · <i className="swatch" style={{ background: lvl.color }} /> {t(`conf.${lvl.id}.label`)}
+        {matchSource} · <i className="swatch" style={{ background: lvl.color }} /> {t(`conf.${lvl.id}.label`)}
       </p>
-      <ul className="meta">{reasonsFor(check, t, lang).map((r) => <li key={r}>{r}</li>)}</ul>
+      <ul className="meta">{check.declared && <li>{matchSource}</li>}{reasonsFor(check, t, lang).slice(check.declared ? 1 : 0).map((r) => <li key={r}>{r}</li>)}</ul>
       <p>
         {rich(t('bayes.hyp', { e: evidence }))}
       </p>

@@ -153,11 +153,17 @@ export function smsText(summary, lang = 'en') {
       ? `${head} EVITE todo uso de fuego ${day(summary, 'es')}. Experimental, no garantiza seguridad.`
       : `${head} AVOID any fire use ${day(summary, 'en')}. Experimental, not a safety guarantee.`;
   }
-  const avoid = avoidRanges(summary).map(span).join(', ');
-  const w = summary.windows.map(span).join(', ');
-  return es
-    ? `${head} EVITE usar fuego ${avoid}. Si se usa igual: menor propagación ${w} (no es permiso). Cortafuego, agua, avise al Willaq. Experimental.`
-    : `${head} AVOID fire use ${avoid}. If used anyway: lowest spread ${w} (not a permit). Firebreak, water, tell the Willaq. Experimental.`;
+  // Whole hours in Cusco. Plain hyphens avoid switching to Unicode SMS for a dash.
+  const hours = ranges => ranges.map(r => pad(r.start).slice(0, 2) + '-' + pad(r.end).slice(0, 2)).join(',') + ' h';
+  const avoid = hours(avoidRanges(summary));
+  const w = hours(summary.windows);
+  const short = es
+    ? head + ' EVITE fuego ' + avoid + '. Experimental. No es permiso. Avise al Willaq.'
+    : head + ' AVOID fire ' + avoid + '. Experimental. Not a permit. Tell the Willaq.';
+  const full = es
+    ? head + ' EVITE fuego ' + avoid + '. Menor avance del fuego ' + w + ' (no es permiso). Avise al Willaq. Experimental.'
+    : head + ' AVOID fire ' + avoid + '. Lowest spread ' + w + ' (not a permit). Tell the Willaq. Experimental.';
+  return full.length <= 160 ? full : short;
 }
 
 /** Voice-call fragments: the engine's fixed recording set (src/engine/messages.js FRAGMENT_CATALOG). */
