@@ -1,8 +1,12 @@
 # Quechua audio recording guide
 
-These are the reusable audio fragment keys returned by `quechuaFragments()` in `src/engine/messages.js`. Record one clean MP3 per key and save it here as `{key}.mp3`. The Quechua (`qu`) text is intentionally unset; a native speaker must supply and approve it. The Spanish and English text below is the intended meaning, not a script to translate word-for-word.
+These are the fragment keys returned by `quechuaFragments()` in `src/engine/messages.js` (`FRAGMENT_CATALOG`). A native speaker records each key once; the app assembles any day's voice message from them. Save one file per key as `{key}.mp3` in this folder (or run `node scripts/import_audio.mjs <folder>` on the phone recordings). Keys without a file keep the **TEMP AUDIO** label in the app.
 
-| Key / file name | Spanish text | English text |
+The Quechua text is intentionally not written here: the speaker says it in their own words. The Spanish and English text is the meaning, not a script to translate word for word. The printable version for the recording session is [`docs/RECORDING_SCRIPT.md`](../../docs/RECORDING_SCRIPT.md).
+
+How a message is assembled: `greeting` → community → `day_today`/`day_tomorrow` → `alert_high` or `alert_low` → `avoid_all`, or for each range `avoid_from` + hour + `to` + hour → `if_fire` → `precautions` → `not_permit` → `closing`.
+
+| Key / file name | Spanish meaning | English meaning |
 |---|---|---|
 | `greeting` | Atención, comunidad. | Attention, community. |
 | `community_calca` | Calca | Calca |
@@ -10,11 +14,13 @@ These are the reusable audio fragment keys returned by `quechuaFragments()` in `
 | `community_urubamba` | Urubamba | Urubamba |
 | `community_ollantaytambo` | Ollantaytambo | Ollantaytambo |
 | `community_chinchero` | Chinchero | Chinchero |
-| `day_today` | Hoy: | Today: |
-| `day_tomorrow` | Mañana: | Tomorrow: |
-| `status_postpone` | No queme. Posponga la quema. | Do not burn. Postpone burning. |
-| `status_window` | Horas de menor riesgo relativo: | Lower relative risk hours: |
-| `from` | desde | from |
+| `day_today` | Hoy. | Today. |
+| `day_tomorrow` | Mañana. | Tomorrow. |
+| `alert_high` | Hoy hay condiciones de mucho peligro de fuego. Escuche al Willaq. | Today there are conditions of high fire danger. Listen to the Willaq. |
+| `alert_low` | Hoy el peligro de fuego es menor, pero tenga cuidado. | Today the fire danger is lower, but be careful. |
+| `avoid_all` | Hoy evite todo uso de fuego. | Today avoid any fire use. |
+| `avoid_from` | Evite el fuego desde | Avoid fire from |
+| `to` | hasta | to |
 | `hour_06` | 06:00 | 06:00 |
 | `hour_07` | 07:00 | 07:00 |
 | `hour_08` | 08:00 | 08:00 |
@@ -27,11 +33,12 @@ These are the reusable audio fragment keys returned by `quechuaFragments()` in `
 | `hour_15` | 15:00 | 15:00 |
 | `hour_16` | 16:00 | 16:00 |
 | `hour_17` | 17:00 | 17:00 |
-| `to` | hasta | to |
-| `afternoon_rises` | En la tarde sube el riesgo. No queme en la tarde. | Risk rises in the afternoon. Do not burn in the afternoon. |
-| `advice` | Avise a sus vecinos y al Willaq. Haga cortafuego. Tenga agua lista. | Tell your neighbours and the Willaq. Make a firebreak. Keep water ready. |
-| `disclaimer` | Es un indicador experimental. No garantiza seguridad. Siga a sus autoridades. | This is an experimental indicator. It does not guarantee safety. Follow your authorities. |
+| `hour_18` | 18:00 | 18:00 |
+| `if_fire` | Si en su comunidad se usa fuego de todos modos: | If your community uses fire anyway: |
+| `precautions` | Haga cortafuego, tenga agua, nunca deje el fuego solo, avise al Willaq. | Make a firebreak, keep water, never leave the fire alone, tell the Willaq. |
+| `not_permit` | Esto no es un permiso para quemar. | This is not a permit to burn. |
+| `closing` | Gracias. Cuidemos nuestra comunidad. | Thank you. Let us look after our community. |
 
 ## Speaker consent
 
-Participation is voluntary. Before recording, explain that these clips are for the Nina Willay project and may be included in its public website and demo video. The speaker should review and approve the Quechua wording and final recordings, choose whether to be credited or remain anonymous, and may decline any phrase. Do not publish or share a recording without the speaker's informed permission for that use.
+Participation is voluntary. See [`docs/CONSENT.md`](../../docs/CONSENT.md) and the consent sentence in `docs/RECORDING_SCRIPT.md`. Do not publish a recording without the speaker's informed permission.

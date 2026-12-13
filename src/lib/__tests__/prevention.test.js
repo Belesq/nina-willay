@@ -51,13 +51,32 @@ describe('prevention framing', () => {
     expect(preventionCard(s, 'es').status).toBe('Evite todo uso de fuego hoy (06:00–18:00).');
     expect(smsText(s, 'en')).toContain('AVOID any fire use today');
     expect(radioScript(s, 'en')).not.toMatch(/lowest-spread hours are/);
-    expect(voiceFragments(s).some((f) => f.key === 'status_avoid_all')).toBe(true);
+    expect(voiceFragments(s).some((f) => f.key === 'avoid_all')).toBe(true);
   });
 
   it('keeps the voice fragments TEMP with no machine-translated Quechua', () => {
     for (const f of voiceFragments(summary(true))) {
       expect(f.temp).toBe(true);
       expect(f.qu).toBeNull();
+    }
+  });
+});
+
+describe('Quechua recording set (prevention framing)', () => {
+  it('uses only catalogued keys, speaks the avoid ranges, and never the old framing', async () => {
+    const { FRAGMENT_CATALOG } = await import('../../engine/messages.js');
+    const keys = new Set(FRAGMENT_CATALOG.map((f) => f.key));
+    expect(keys.size).toBe(FRAGMENT_CATALOG.length);
+    for (const old of ['status_window', 'status_postpone', 'afternoon_rises', 'disclaimer', 'advice']) expect(keys.has(old)).toBe(false);
+    for (const calm of [true, false]) {
+      const s = summary(calm);
+      const f = voiceFragments(s);
+      expect(f.every((x) => keys.has(x.key) && x.qu === null && x.file === `/audio/${x.key}.mp3`)).toBe(true);
+      expect(f.slice(-4).map((x) => x.key)).toEqual(['if_fire', 'precautions', 'not_permit', 'closing']);
+      const spoken = f.filter((x) => x.key.startsWith('hour_')).map((x) => Number(x.key.slice(5)));
+      if (!f.some((x) => x.key === 'avoid_all')) expect(spoken).toEqual(avoidRanges(s).flatMap((r) => [r.start, r.end]));
+      const all = f.map((x) => `${x.es} ${x.en}`).join(' ');
+      expect(all).not.toMatch(/\bsafe\b|segur|posponga|menor riesgo relativo|lower relative risk/i);
     }
   });
 });

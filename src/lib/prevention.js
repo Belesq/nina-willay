@@ -1,4 +1,4 @@
-import { buildCard } from '../engine/messages.js';
+import { buildCard, quechuaFragments } from '../engine/messages.js';
 
 // Prevention framing for every message (card, radio, SMS, voice fragments, bot, A5 card).
 // Order is always: hours to AVOID any fire use first; the lowest-spread hours only as secondary
@@ -158,33 +158,5 @@ export function smsText(summary, lang = 'en') {
     : `${head} AVOID fire use ${avoid}. If used anyway: lowest spread ${w} (not a permit). Firebreak, water, tell the Willaq. Experimental.`;
 }
 
-/**
- * Voice-call fragments (same shape as the engine's quechuaFragments). TEMP: no native recording yet,
- * and the Quechua text stays empty until a native speaker provides it (no machine translation).
- */
-export function voiceFragments(summary) {
-  const frag = (key, es, en) => ({ key, file: `/audio/${key}.mp3`, qu: null, es, en, temp: true });
-  const hourFrags = (r) => [
-    frag('from', 'desde', 'from'),
-    frag(`hour_${String(r.start).padStart(2, '0')}`, pad(r.start), pad(r.start)),
-    frag('to', 'hasta', 'to'),
-    frag(`hour_${String(r.end).padStart(2, '0')}`, pad(r.end), pad(r.end)),
-  ];
-  const tomorrow = summary.dayOffset === 1;
-  const out = [
-    frag('greeting', 'Atención, comunidad.', 'Attention, community.'),
-    frag(`community_${summary.community.id}`, summary.community.name, summary.community.name),
-    frag(tomorrow ? 'day_tomorrow' : 'day_today', tomorrow ? 'Mañana:' : 'Hoy:', tomorrow ? 'Tomorrow:' : 'Today:'),
-  ];
-  if (avoidAllDay(summary)) {
-    out.push(frag('status_avoid_all', 'Evite todo uso de fuego todo el día.', 'Avoid any fire use all day.'));
-  } else {
-    out.push(frag('status_avoid', 'Evite todo uso de fuego:', 'Avoid any fire use:'));
-    for (const r of avoidRanges(summary)) out.push(...hourFrags(r));
-    out.push(frag('if_fire_anyway', 'Si se usa fuego de todos modos, horas de menor propagación, solo como información:', 'If fire is used anyway, lowest-spread hours, as information only:'));
-    for (const w of summary.windows) out.push(...hourFrags(w));
-    out.push(frag('advice', 'Haga cortafuego. Tenga agua lista. Nunca deje el fuego solo. Avise al Willaq.', 'Make a firebreak. Keep water ready. Never leave a fire alone. Tell the Willaq.'));
-  }
-  out.push(frag('disclaimer', 'Es un indicador experimental. No garantiza seguridad. Siga a sus autoridades.', 'This is an experimental indicator. It does not guarantee safety. Follow your authorities.'));
-  return out;
-}
+/** Voice-call fragments: the engine's fixed recording set (src/engine/messages.js FRAGMENT_CATALOG). */
+export const voiceFragments = (summary) => quechuaFragments(summary);

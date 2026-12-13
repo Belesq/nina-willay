@@ -171,31 +171,62 @@ export function buildSMS(summary, lang = 'en') {
     : `NINA WILLAY ${name} ${summary.date}: lower relative risk ${w}.${summary.afternoon.rises ? ' Avoid afternoon burning.' : ''} Warn neighbours, keep water. Experimental.`;
 }
 
-export function quechuaFragments(summary) {
-  // Reusable fragments: each key is one short recording (see public/audio/README.md), so a
-  // native speaker records a fixed set once and any day's message is assembled from it.
-  // qu text stays empty until a native speaker provides it: no machine translation.
-  const QU = null;
-  const frag = (key, es, en) => ({ key, file: `/audio/${key}.mp3`, qu: QU, es, en, temp: true });
-  const tomorrow = summary.dayOffset === 1;
-  const out = [
-    frag('greeting', 'Atención, comunidad.', 'Attention, community.'),
-    frag(`community_${summary.community.id}`, summary.community.name, summary.community.name),
-    frag(tomorrow ? 'day_tomorrow' : 'day_today', tomorrow ? 'Mañana:' : 'Hoy:', tomorrow ? 'Tomorrow:' : 'Today:'),
-  ];
-  if (summary.postpone) {
-    out.push(frag('status_postpone', 'No queme. Posponga la quema.', 'Do not burn. Postpone burning.'));
-  } else {
-    out.push(frag('status_window', 'Horas de menor riesgo relativo:', 'Lower relative risk hours:'));
-    for (const w of summary.windows) {
-      out.push(frag('from', 'desde', 'from'));
-      out.push(frag(`hour_${String(w.start).padStart(2, '0')}`, pad(w.start), pad(w.start)));
-      out.push(frag('to', 'hasta', 'to'));
-      out.push(frag(`hour_${String(w.end).padStart(2, '0')}`, pad(w.end), pad(w.end)));
-    }
-    if (summary.afternoon.rises) out.push(frag('afternoon_rises', 'En la tarde sube el riesgo. No queme en la tarde.', 'Risk rises in the afternoon. Do not burn in the afternoon.'));
-    out.push(frag('advice', 'Avise a sus vecinos y al Willaq. Haga cortafuego. Tenga agua lista.', 'Tell your neighbours and the Willaq. Make a firebreak. Keep water ready.'));
+/**
+ * The fixed set of short recordings a native speaker makes once (see public/audio/README.md and
+ * docs/RECORDING_SCRIPT.md). Any day's voice message is assembled from these keys. Prevention framing:
+ * hours to avoid fire first; never a permit. qu text stays empty until a native speaker provides it.
+ */
+const H = (h) => `${String(h).padStart(2, '0')}:00`;
+export const FRAGMENT_CATALOG = [
+  { key: 'greeting', es: 'Atención, comunidad.', en: 'Attention, community.' },
+  { key: 'community_calca', es: 'Calca', en: 'Calca' },
+  { key: 'community_pisac', es: 'Pisac', en: 'Pisac' },
+  { key: 'community_urubamba', es: 'Urubamba', en: 'Urubamba' },
+  { key: 'community_ollantaytambo', es: 'Ollantaytambo', en: 'Ollantaytambo' },
+  { key: 'community_chinchero', es: 'Chinchero', en: 'Chinchero' },
+  { key: 'day_today', es: 'Hoy.', en: 'Today.' },
+  { key: 'day_tomorrow', es: 'Mañana.', en: 'Tomorrow.' },
+  { key: 'alert_high', es: 'Hoy hay condiciones de mucho peligro de fuego. Escuche al Willaq.', en: 'Today there are conditions of high fire danger. Listen to the Willaq.' },
+  { key: 'alert_low', es: 'Hoy el peligro de fuego es menor, pero tenga cuidado.', en: 'Today the fire danger is lower, but be careful.' },
+  { key: 'avoid_all', es: 'Hoy evite todo uso de fuego.', en: 'Today avoid any fire use.' },
+  { key: 'avoid_from', es: 'Evite el fuego desde', en: 'Avoid fire from' },
+  { key: 'to', es: 'hasta', en: 'to' },
+  ...Array.from({ length: 13 }, (_, i) => ({ key: `hour_${String(6 + i).padStart(2, '0')}`, es: H(6 + i), en: H(6 + i) })),
+  { key: 'if_fire', es: 'Si en su comunidad se usa fuego de todos modos:', en: 'If your community uses fire anyway:' },
+  { key: 'precautions', es: 'Haga cortafuego, tenga agua, nunca deje el fuego solo, avise al Willaq.', en: 'Make a firebreak, keep water, never leave the fire alone, tell the Willaq.' },
+  { key: 'not_permit', es: 'Esto no es un permiso para quemar.', en: 'This is not a permit to burn.' },
+  { key: 'closing', es: 'Gracias. Cuidemos nuestra comunidad.', en: 'Thank you. Let us look after our community.' },
+];
+const CATALOG = new Map(FRAGMENT_CATALOG.map((f) => [f.key, f]));
+
+/** Hours 06–18 outside the lowest-spread windows, as contiguous ranges (same rule as src/lib/prevention.js avoidRanges). */
+function avoidSpans(summary) {
+  const inWindow = (hr) => (summary.windows ?? []).some((w) => hr >= w.start && hr < w.end);
+  const out = [];
+  let cur = null;
+  for (let hr = 6; hr < 18; hr++) {
+    if (!inWindow(hr)) { if (cur) cur.end = hr + 1; else cur = { start: hr, end: hr + 1 }; } else if (cur) { out.push(cur); cur = null; }
   }
-  out.push(frag('disclaimer', 'Es un indicador experimental. No garantiza seguridad. Siga a sus autoridades.', 'This is an experimental indicator. It does not guarantee safety. Follow your authorities.'));
+  if (cur) out.push(cur);
+  return out;
+}
+
+export function quechuaFragments(summary) {
+  const frag = (key) => ({ ...CATALOG.get(key), file: `/audio/${key}.mp3`, qu: null, temp: true });
+  const tomorrow = summary.dayOffset === 1;
+  const high = ['High', 'Very high'].includes(summary.peak?.level);
+  const out = [
+    frag('greeting'),
+    ...(CATALOG.has(`community_${summary.community.id}`) ? [frag(`community_${summary.community.id}`)] : []),
+    frag(tomorrow ? 'day_tomorrow' : 'day_today'),
+    frag(high ? 'alert_high' : 'alert_low'),
+  ];
+  const avoid = avoidSpans(summary);
+  if (summary.postpone || (avoid.length === 1 && avoid[0].start === 6 && avoid[0].end === 18)) {
+    out.push(frag('avoid_all'));
+  } else {
+    for (const r of avoid) out.push(frag('avoid_from'), frag(`hour_${String(r.start).padStart(2, '0')}`), frag('to'), frag(`hour_${String(r.end).padStart(2, '0')}`));
+  }
+  out.push(frag('if_fire'), frag('precautions'), frag('not_permit'), frag('closing'));
   return out;
 }

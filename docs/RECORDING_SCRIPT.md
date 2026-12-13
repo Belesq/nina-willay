@@ -1,0 +1,54 @@
+# Guion de grabación en quechua — Nina Willay
+
+**Para la persona que habla quechua.** Gracias por ayudar. Diga cada frase en quechua, con sus propias palabras, con el mismo sentido que el español. No hace falta traducir palabra por palabra. Puede saltar o cambiar cualquier frase.
+
+## Consentimiento (leer en voz alta y grabar como primer archivo, `consentimiento`)
+
+> «Acepto que mi voz se use en el prototipo Nina Willay y en su video de presentación. Solo se mostrarán mis iniciales. Sé que puedo retirar mi permiso cuando quiera y entonces se borrarán mis grabaciones.»
+
+Iniciales: ________  Fecha: ____________  ¿Acepta? Sí / No
+
+## Consejos
+
+- Un cuarto en silencio, sin viento, sin radio ni animales cerca.
+- El celular a unos **20 cm** de la boca, sin tapar el micrófono.
+- **1 segundo de silencio** antes y después de cada frase.
+- **Un archivo por clave.** El nombre del archivo es la clave (por ejemplo `greeting`). Si se equivoca, grabe de nuevo el mismo archivo.
+- Voz tranquila y clara, como un aviso por radio.
+
+## Frases
+
+| # | Clave (nombre del archivo) | Significado en español | Lo que usted dice en quechua |
+|---|---|---|---|
+| 1 | `greeting` | Atención, comunidad. | ______________________________ |
+| 2 | `community_calca` | Calca | ______________________________ |
+| 3 | `community_pisac` | Pisac | ______________________________ |
+| 4 | `community_urubamba` | Urubamba | ______________________________ |
+| 5 | `community_ollantaytambo` | Ollantaytambo | ______________________________ |
+| 6 | `community_chinchero` | Chinchero | ______________________________ |
+| 7 | `day_today` | Hoy. | ______________________________ |
+| 8 | `day_tomorrow` | Mañana. | ______________________________ |
+| 9 | `alert_high` | Hoy hay condiciones de mucho peligro de fuego. Escuche al Willaq. | ______________________________ |
+| 10 | `alert_low` | Hoy el peligro de fuego es menor, pero tenga cuidado. | ______________________________ |
+| 11 | `avoid_all` | Hoy evite todo uso de fuego. | ______________________________ |
+| 12 | `avoid_from` | Evite el fuego desde | ______________________________ |
+| 13 | `to` | hasta | ______________________________ |
+| 14 | `hour_06` | 06:00 | ______________________________ |
+| 15 | `hour_07` | 07:00 | ______________________________ |
+| 16 | `hour_08` | 08:00 | ______________________________ |
+| 17 | `hour_09` | 09:00 | ______________________________ |
+| 18 | `hour_10` | 10:00 | ______________________________ |
+| 19 | `hour_11` | 11:00 | ______________________________ |
+| 20 | `hour_12` | 12:00 | ______________________________ |
+| 21 | `hour_13` | 13:00 | ______________________________ |
+| 22 | `hour_14` | 14:00 | ______________________________ |
+| 23 | `hour_15` | 15:00 | ______________________________ |
+| 24 | `hour_16` | 16:00 | ______________________________ |
+| 25 | `hour_17` | 17:00 | ______________________________ |
+| 26 | `hour_18` | 18:00 | ______________________________ |
+| 27 | `if_fire` | Si en su comunidad se usa fuego de todos modos: | ______________________________ |
+| 28 | `precautions` | Haga cortafuego, tenga agua, nunca deje el fuego solo, avise al Willaq. | ______________________________ |
+| 29 | `not_permit` | Esto no es un permiso para quemar. | ______________________________ |
+| 30 | `closing` | Gracias. Cuidemos nuestra comunidad. | ______________________________ |
+
+Las horas (`hour_06` a `hour_18`) son solo la hora, por ejemplo «a las seis de la mañana», como se dice en su comunidad.
