@@ -478,3 +478,20 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
   .tour-controls .tour-next { flex: 1; grid-column: auto; grid-row: auto; padding: 8px 10px; }
 }
 .a5-use { margin: 4px 0 6px; font-size: 1.02rem; }
+
+/* Real Telegram channel (EN VIVO) */
+.tg-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.tg-table th, .tg-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+.tg-table caption { text-align: left; caption-side: top; padding-bottom: 4px; }
+.tg-join { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+.tg-join h3 { margin: 0 0 4px; }
+.tg-join p { margin: 0 0 10px; }
+.tg-qr { background: #fff; border-radius: 6px; padding: 4px; }
+@media (max-width: 520px) {
+  .tg-table thead { display: none; }
+  .tg-table tr { display: block; border-bottom: 1px solid var(--line); padding: 6px 0; }
+  .tg-table td { display: flex; justify-content: space-between; border: 0; padding: 2px 4px; }
+  .tg-table td::before { content: attr(data-label); color: var(--muted); }
+}
+.table-wrap { overflow-x: auto; }
+.tg-join > div { flex: 1 1 260px; }

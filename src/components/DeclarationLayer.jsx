@@ -28,7 +28,7 @@ export default function DeclarationLayer({ declarations, draft }) {
       {declarations.map((d) => (
         <Marker key={d.id} position={[d.lat, d.lon]} icon={declIcon(d.seed)} keyboard={false}>
           <Tooltip direction="top" offset={[0, -10]}>
-            {t('decl.tooltip')}{d.seed ? t('decl.example') : ''}
+            {d.telegram ? t('decl.telegram') : <>{t('decl.tooltip')}{d.seed ? t('decl.example') : ''}</>}
             <br />
             {d.communityName} · {d.date} · {pad(d.start)}–{pad(d.end)}
             <br />

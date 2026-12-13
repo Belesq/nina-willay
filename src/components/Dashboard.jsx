@@ -20,6 +20,8 @@ import MessagesPanel from './MessagesPanel.jsx';
 import AuditLog from './AuditLog.jsx';
 import PhoneSimulator from './PhoneSimulator.jsx';
 import WillaqPanel from './WillaqPanel.jsx';
+import TelegramLive from './TelegramLive.jsx';
+import { useLiveLog } from '../lib/liveLog.js';
 import PrintableCard from './PrintableCard.jsx';
 import DeclarationLayer, { MapClickCatcher } from './DeclarationLayer.jsx';
 import DeclareForm from './DeclareForm.jsx';
@@ -125,7 +127,18 @@ export default function Dashboard({ tab = 'today', onStatus }) {
   const [declaring, setDeclaring] = useState(false);
   const [draft, setDraft] = useState(null);
   const ownDeclarations = useDeclarations();
-  const declarations = useMemo(() => [...EXAMPLE_DECLARATIONS, ...ownDeclarations], [ownDeclarations]);
+  // Anonymous community notices from the real Telegram channel (/api/log): community + day + time block only,
+  // so they are placed at the community centre and labelled as such.
+  const live = useLiveLog();
+  const telegramNotices = useMemo(
+    () =>
+      (live.data?.notices ?? []).flatMap((n, i) => {
+        const c = COMMUNITIES.find((x) => x.id === n.community);
+        return c ? [{ id: `tg-${n.date}-${i}`, lat: c.lat, lon: c.lon, date: n.date, start: n.start, end: n.end, type: 'Other', communityId: c.id, communityName: c.name, telegram: true }] : [];
+      }),
+    [live.data],
+  );
+  const declarations = useMemo(() => [...EXAMPLE_DECLARATIONS, ...ownDeclarations, ...telegramNotices], [ownDeclarations, telegramNotices]);
   // Satellite data loads after the first render (lazy chunk).
   const [satellite, setSatellite] = useState(null);
   const [satError, setSatError] = useState(null);
@@ -294,6 +307,7 @@ export default function Dashboard({ tab = 'today', onStatus }) {
         {summary && <PhoneSimulator summary={summary} />}
         <ChapterIntro id="communicate-delivery-title" chapter="delivery" lang={lang} />
         {summary && <WillaqPanel summary={summary} />}
+        <TelegramLive />
         {summary && <PrintableCard summary={summary} />}
       </TabPanel>
 
