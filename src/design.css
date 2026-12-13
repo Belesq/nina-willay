@@ -399,3 +399,5 @@ summary { min-height: 40px; box-sizing: border-box; padding-block: 8px; }
 .leaflet-bar a, .leaflet-touch .leaflet-bar a { width: 40px; height: 40px; line-height: 40px; }
 label:has(> input[type='radio']), label:has(> input[type='checkbox']) { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; min-width: 40px; }
 input[type='radio'], input[type='checkbox'] { width: 20px; height: 20px; margin: 0; flex: none; }
+.header-actions a.btn-ghost.status-link { color: #ffe9a8; border-color: #ffe9a8; background: transparent; }
+.how-ev .btn-link, .how-ev a { min-width: 44px; justify-content: center; }
