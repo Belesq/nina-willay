@@ -12,7 +12,7 @@ function useRoute() {
   useEffect(() => {
     const on = () => {
       setRoute(get());
-      window.scrollTo(0, 0);
+      if (window.location.hash.startsWith('#/') || !window.location.hash) window.scrollTo(0, 0);
     };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);

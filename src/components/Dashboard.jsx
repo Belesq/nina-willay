@@ -116,10 +116,22 @@ export default function Dashboard() {
 
   return (
     <div className="grid">
+      <section className="valley-cover col-12" aria-label="Sacred Valley fire prevention">
+        <div className="valley-art" aria-hidden="true" />
+        <div className="valley-copy">
+          <div className="valley-place">Sacred Valley &nbsp; / &nbsp; Cusco, Peru</div>
+          <h2>Before the<br /><em>first spark.</em></h2>
+          <p>Check the weather, compare local reports and prepare a fire warning for {community.name}.</p>
+          <div className="valley-links">
+            <a href="#forecast">View forecast <span aria-hidden="true">↓</span></a>
+            <a href="#community-h">Explore map <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </section>
       <WhyStrip />
       <section className="panel col-12" aria-labelledby="community-h">
         <h2 id="community-h">
-          Community <Badge type="approx" /> <Badge type="demo">Demo communities</Badge>
+          Valley map <Badge type="approx" /> <Badge type="demo">Demo communities</Badge>
         </h2>
         <p className="sub">Five pilot communities in the Sacred Valley (approximate district-capital coordinates). Declare a planned burn by clicking on the map. Small dots are satellite hotspots; D = declared burn.</p>
         {COMMUNITIES_SOURCE && (
@@ -186,7 +198,8 @@ export default function Dashboard() {
       )}
       <BayesView check={checks.find((c) => c.hotspot.id === hotspotId) ?? null} />
       <CycleRunner key={community.id} community={community} verifierContext={satellite ? { checks, sourceLabel: satellite.label } : undefined} />
-      <div className="col-12 row" role="group" aria-label="Choose the day">
+      <div id="forecast" className="col-12 row" role="group" aria-label="Choose the day">
+        <h2>{community.name} forecast</h2>
         <div className="tabs" style={{ margin: 0 }}>
           {DAYS.map((d) => (
             <button key={d.offset} type="button" aria-pressed={dayOffset === d.offset} onClick={() => setDayOffset(d.offset)}>
@@ -196,6 +209,7 @@ export default function Dashboard() {
         </div>
         {summary?.isForecast && <span className="meta">Forecast: less certain than today.</span>}
       </div>
+      {!weather && !error && <p role="status" className="col-12">Loading weather for {community.name}…</p>}
       {error && (
         <div className="col-12 error-box">
           <p>Weather unavailable for {community.name}: the chart, card and messages will appear when the request succeeds.</p>

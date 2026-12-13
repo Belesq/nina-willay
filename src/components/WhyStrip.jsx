@@ -20,7 +20,7 @@ function Src({ href, children }) {
 
 export default function WhyStrip() {
   return (
-    <details className="why col-12" open>
+    <details className="why col-12">
       <summary>Why Nina Willay exists</summary>
       <div className="why-grid">
         <div>

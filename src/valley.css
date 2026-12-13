@@ -1,0 +1,106 @@
+:root {
+  --ink: #113e34;
+  --muted: #53665e;
+  --bg: #fcfaf2;
+  --surface: #fffef9;
+  --line: #d9ddcd;
+  --accent: #a83716;
+  --radius: 5px;
+  --edge: max(5vw, (100vw - 1280px) / 2);
+  --print: Georgia, 'Times New Roman', serif;
+}
+body { font-family: "Segoe UI", Arial, sans-serif; overflow-wrap: break-word; }
+.site-header { background: var(--bg); color: var(--ink); padding: 18px var(--edge); }
+.site-header .inner, .disclaimer .inner, main, .site-footer { max-width: none; }
+.brand { flex-direction: row; align-items: center; gap: 10px; }
+.brand h1 { font: bold 32px var(--print); letter-spacing: -1.6px; }
+.brand svg { width: 33px; }
+.header-badges { order: 3; }
+.nav { gap: clamp(14px, 2.5vw, 42px); }
+.nav a { padding: 9px 0; color: inherit; font-weight: 600; border-radius: 0; border-bottom: 2px solid transparent; }
+.nav a:hover, .nav a[aria-current=page] { background: none; border-color: #db501c; }
+.badge { border-radius: 3px; white-space: normal; }
+.badge-experimental { background: #fae6ca; border-color: transparent; color: #833411; }
+.disclaimer { background: var(--ink); color: var(--bg); border: none; font-size: .83rem; }
+.disclaimer .inner { padding: 9px var(--edge); }
+.disclaimer strong { color: #ffca66; }
+main { padding: 0 var(--edge) 50px; }
+.grid { gap: 24px; }
+.valley-cover {
+  margin-inline: calc(-1 * var(--edge));
+  padding: clamp(46px,4vw,90px) var(--edge) clamp(80px,7vw,160px);
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background: #faf1df;
+}
+.valley-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('/valley.png') center / 100% 100% no-repeat;
+  mask-image: linear-gradient(100deg,transparent 10%,#0002 34%,black 50%);
+}
+.valley-place { display: flex; align-items: center; gap: 14px; font: bold .77rem/1.5 "Segoe UI",sans-serif; text-transform: uppercase; letter-spacing: .16em; }
+.valley-place::before { content: ""; width: 36px; height: 2px; background: #dc4c1c; }
+.valley-copy h2 { font: normal clamp(78px,7.7vw,145px)/.9 var(--print); letter-spacing: -.064em; margin: 24px 0; }
+.valley-copy em { color: var(--accent); }
+.valley-copy p { font-size: clamp(17px,1.3vw,21px); line-height: 1.5; max-width: min(39vw,440px); margin: 0 0 29px; }
+.valley-links { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 28px; }
+.valley-links a { text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 14px; color: var(--ink); padding: 11px 0; }
+.valley-links a:first-child { border-radius: 4px; background: var(--ink); color: white; padding-inline: 22px; }
+.valley-links span { font-size: 21px; line-height: 1.4; }
+.valley-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.why { margin-top: -24px; background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 17px 0; }
+.why > summary { font-weight: 600; cursor: pointer; }
+.why > summary::marker { color: var(--accent); }
+.panel { padding: clamp(16px,2vw,32px); box-shadow: none; }
+.panel.col-12 { border: none; border-top: 1px solid var(--line); background: transparent; border-radius: 0; padding-inline: 0; }
+.panel[aria-labelledby=community-h] { border-top: 0; padding-top: 8px; }
+.panel h2, #forecast h2, .prose h1 { font: 500 clamp(29px,2.6vw,43px)/1.15 var(--print); letter-spacing: -.045em; margin: 0 0 14px; gap: 12px; }
+.panel h2 .badge { font-family: "Segoe UI",sans-serif; line-height: 1.4; }
+.panel .sub { font-size: 1rem; max-width: 83ch; }
+.selector { gap: 0 24px; margin: 18px 0 0; }
+.selector button, .selector button[aria-pressed=true] { padding: 12px 0; border: 0; border-radius: 0; background: none; color: var(--ink); border-bottom: 3px solid transparent; }
+.selector button[aria-pressed=true], .selector button:hover { border-color: #d44a18; color: var(--accent); }
+.btn, .btn-ghost { border-radius: 4px; min-height: 42px; }
+.btn { background: var(--ink); }
+.tour-start { background: var(--accent); box-shadow: 0 3px 12px #38260c22; }
+#forecast { padding-top: 28px; border-top: 2px solid var(--ink); justify-content: space-between; }
+#forecast h2 { margin: 0; }
+.prose { margin-top: 36px; }
+.site-footer { background: var(--ink); color: var(--bg); padding: 36px var(--edge) 84px; }
+h2[id], #forecast { scroll-margin-top: 25px; }
+@media (prefers-reduced-motion:no-preference) {
+  html { scroll-behavior: smooth; }
+  .valley-art { animation: settle 1.6s ease-out both; transform-origin: 72% 55%; }
+  .valley-links span { transition: transform .2s; }
+  .valley-links a:hover span { transform: translateY(3px); }
+  @keyframes settle { from { transform: scale(1.045); } to { transform: scale(1); } }
+}
+@media(max-width:1050px) {
+  .nav { order: 4; width: 100%; justify-content: space-between; }
+  .valley-art { background-size: cover; background-position: 60% center; mask-image: linear-gradient(95deg,transparent 30%,black 61%); }
+  .valley-copy p { max-width: 43vw; }
+}
+@media(max-width:800px) {
+  .site-header { padding-block: 10px; }
+  .brand h1 { font-size: 25px; }
+  .brand svg { width: 24px; height: 32px; }
+  .nav { gap: 2px 13px; flex-wrap: wrap; justify-content: flex-start; }
+  .nav a { font-size: .85rem; padding: 5px 0; }
+  .header-badges .badge { font-size: .6rem; }
+  .valley-cover { padding-block: 32px 47vw; }
+  .valley-art { top: auto; height: 47vw; background-position: right bottom; mask-image: linear-gradient(transparent,black 20%); }
+  .valley-copy h2 { font-size: clamp(56px,13vw,80px); margin: 16px 0; }
+  .valley-copy p { max-width: 40ch; margin-bottom: 16px; }
+  .valley-place { font-size: .67rem; }
+  .valley-links { gap: 16px; font-size: .9rem; }
+  .valley-links a { gap: 6px; }
+  .valley-links a:first-child { padding-inline: 12px; }
+  .selector { column-gap: 15px; }
+  .panel h2 { gap: 8px; }
+}
+@media print {
+  .valley-cover, .nav, .tour-start { display: none; }
+}
