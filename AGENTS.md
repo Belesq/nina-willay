@@ -1,21 +1,3 @@
-# GitHub synchronization — applies to every NINAWILLAY chat
-
-The user requires all chats in this project to read and publish work in GitHub.
-Canonical repository: https://github.com/Belesq/nina-willay
-Integration branch: `main`. Existing team branches: `engine`, `ui`, `data`, `docs`.
-
-1. At the start of every project work turn, read the latest `AGENTS.md` from GitHub `main`, then read the current target branch and the files needed for the task. Re-read relevant remote files before each new editing block. Never claim the repository was checked without a successful live read.
-2. Publish each coherent, verified block of changes during active work, and publish remaining completed changes before the final reply. The user's request authorizes routine commits and pushes for the assigned task; do not ask again for each push. Respect the repository's submission cutoff: no commits after December 13, 2026, 13:00 America/Lima; fork for later work.
-3. Use the GitHub integration when available. For text edits, fetch the current file SHA and use SHA-checked updates. For multiple related files, prefer a single tree/commit and an expected-head ref update. After a concurrent-update rejection, read the new remote contents and reconcile; never overwrite blindly. If the integration rejects writes with 403, use Git with the clone's existing credential manager. A failed gh login does not establish that Git credentials are unusable. Never print or copy tokens into files or chat.
-4. For execution and tests, the existing clone is `C:\dev\nina-willay`. Verify its origin and current state first. The OneDrive project folder is an incomplete local workspace with an unborn Git history; do not treat its application files as the current remote source or publish the whole folder. Preserve any local work and port only reviewed task-specific changes onto a current checkout.
-5. When using Git, fetch origin before work and before publishing. Fast-forward only when the worktree is clean; preserve local changes and resolve divergence explicitly. Stage only owned files. Never force-push, reset away another chat's changes, or commit unrelated work.
-6. Concurrent chats must use separate branches/worktrees; never switch the branch in a checkout another chat is using. New task branches use `codex/<task>`; established role branches remain valid. Create worktrees under `C:\Users\phoen\.codex\worktrees\<task>\nina-willay` and attach them to the chat using the supported app tool. Make draft PRs for integration into main unless the user has authorized a different workflow. Publishing a branch does not merge it into main.
-7. Verify each write by reading back the resulting remote content or commit. Report the branch and commit/PR link. If tests could not run, say so. If authentication, network, permissions or conflicts block synchronization, report the exact blocker and retain the work; do not claim it is synchronized.
-8. This workflow synchronizes at active work boundaries. Inactive chats do not run, and there is no background, per-keystroke synchronization or automatic transcript upload. Do not create a watcher that commits other chats' unfinished edits.
-9. TEAMART remains dormant unless the user's current message begins with `@teamart` or explicitly invokes `$teamart`. Only then load the project skill; synchronization does not activate it.
-
----
-
 # NINA WILLAY — FULL PROJECT CONTEXT (read this before doing anything)
 
 > Paste this whole file into any AI assistant (Codex, Claude, ChatGPT, Gemini) before asking for help.
