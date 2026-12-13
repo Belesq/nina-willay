@@ -61,4 +61,4 @@ The app is not designed to collect data about children or any sensitive personal
 
 ## Questions or removal requests
 
-Contact the team through the GitHub repository. [add contact]
+Contact the team through GitHub Issues: https://github.com/Belesq/nina-willay/issues
