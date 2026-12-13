@@ -508,3 +508,15 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .ind-agreement { font-size: 1.1rem; margin: 6px 0; }
 .ind-percentile { margin: 4px 0 10px; padding-left: 18px; }
 .src-chip { display: inline-block; font-size: .8rem; padding: 1px 6px; border: 1px solid var(--line); border-radius: 10px; white-space: nowrap; }
+.weeks-chart { position: relative; }
+.weeks-chart svg { width: 100%; height: auto; display: block; }
+.wk-hot { fill: var(--accent); }
+.wk-rain { fill: #2f6f9f; }
+.wk-hot.is-hover, .wk-rain.is-hover { opacity: .75; }
+.wk-grid { stroke: var(--line); stroke-width: 1; }
+.wk-tick { font-size: 13px; fill: var(--muted); }
+.wk-axis-title { font-size: 14px; fill: var(--ink); font-weight: 600; }
+.wk-label { font-size: 14px; fill: var(--ink); font-weight: 600; }
+.wk-annot line { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.wk-annot text { font-size: 14px; fill: var(--ink); }
+.wk-tooltip { margin: 4px 0 0; font-size: .9rem; color: var(--ink); }

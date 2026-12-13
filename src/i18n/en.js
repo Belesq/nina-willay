@@ -86,6 +86,18 @@ export default {
     vpdBand: { low: '< 1.3 kPa low', elevated: '1.3–2.7 kPa elevated', high: '≥ 2.7 kPa high' },
     src: { ffwi: 'Fosberg 1978', angstrom: 'Ångström 1949', vpd: 'Clarke et al. 2022', gust: 'WMO Beaufort' },
   },
+  weeks: {
+    title: 'After the headlines: hotspots per week, Sep–Dec 2026',
+    sub: 'NASA FIRMS VIIRS detections in the replay area, per week (Lima time), with weekly rain at Calca below. <b>One season only.</b>',
+    desc: 'Bar chart. Detections peak at {peak} in the week of {week}, during the driest weeks, and fall sharply after the rains return from the week of {rains}.',
+    hotspots: 'Hotspots per week',
+    rain: 'Rain at Calca (mm/week)',
+    rainsReturn: 'Rains return',
+    tip: 'Week of {week}: {n} hotspots, {mm} mm rain',
+    note: 'Historical replay, one season only: not a trend. The first week starts on 1 Sep. From 3 Nov the replay has no Suomi NPP data, so fewer satellite passes. A hotspot is not a confirmed fire. Rain: Open-Meteo archive, Calca grid point. When the rains come, the fires leave the news; the burn decision returns next dry season.',
+    table: 'Show the numbers as a table',
+    colWeek: 'Week of',
+  },
   mode: {
     label: 'What to show',
     live: 'Live (today, Dec)',

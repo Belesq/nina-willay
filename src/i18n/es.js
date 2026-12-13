@@ -85,6 +85,18 @@ export default {
     vpdBand: { low: '< 1,3 kPa bajo', elevated: '1,3–2,7 kPa elevado', high: '≥ 2,7 kPa alto' },
     src: { ffwi: 'Fosberg 1978', angstrom: 'Ångström 1949', vpd: 'Clarke et al. 2022', gust: 'Beaufort (OMM)' },
   },
+  weeks: {
+    title: 'Después de los titulares: puntos de calor por semana, sep–dic 2026',
+    sub: 'Detecciones VIIRS de NASA FIRMS en el área del replay, por semana (hora de Lima), con la lluvia semanal en Calca debajo. <b>Una sola temporada.</b>',
+    desc: 'Gráfico de barras. Las detecciones llegan a {peak} en la semana del {week}, en las semanas más secas, y caen mucho cuando vuelven las lluvias desde la semana del {rains}.',
+    hotspots: 'Puntos de calor por semana',
+    rain: 'Lluvia en Calca (mm/semana)',
+    rainsReturn: 'Vuelven las lluvias',
+    tip: 'Semana del {week}: {n} puntos de calor, {mm} mm de lluvia',
+    note: 'Replay histórico de una sola temporada: no es una tendencia. La primera semana empieza el 1 de septiembre. Desde el 3 de noviembre el replay no tiene datos de Suomi NPP, así que hay menos pasadas de satélite. Un punto de calor no es un incendio confirmado. Lluvia: archivo de Open-Meteo, punto de grilla de Calca. Cuando llegan las lluvias, los incendios salen de las noticias; la decisión de quemar vuelve la próxima temporada seca.',
+    table: 'Ver los números en una tabla',
+    colWeek: 'Semana del',
+  },
   mode: {
     label: 'Qué mostrar',
     live: 'En vivo (hoy, dic)',
