@@ -201,3 +201,24 @@ Reliability on the 2026 test set (quintiles of the predicted probability, 103 co
 **Decision (per the pre-registered rule):** test skill is above zero, so the app shows the model's probability in Today and in the Telegram report, next to the community's training base rate and these test numbers.
 
 **What this does and does not mean:** the model ranks days by how likely a satellite is to see fire activity near a community about 80% of the time, and it beats a constant season average by about 10% in Brier score. It slightly under-predicts on the driest days of 2026 (observed 26% vs predicted 21% in the top bin), and 2026 had more detection days than the training average. The target is mostly burning that people chose to do, so a high value means "people are likely to burn and conditions allow it", not "a fire will escape". One test season, five overlapping points, with a satellite mix that changed over time.
+
+## "Did we get yesterday right?" — pre-registered definition (written 13 Dec 2026, before computing any result)
+
+This is a **forecast-verification check of the weather numbers in the message**, not a validation of fire risk.
+
+**Unit:** one community, one Lima calendar day D, daylight hours 06:00–18:00.
+
+**What was forecast:** the 05:00 forecast stored in Redis by the daily cron (`nw:fc:<date>:<community>`, 30-day expiry). For days without a stored forecast it is **reconstructed** from the Open-Meteo Previous Runs API: the `_previous_day1` variables (the model run issued about one day earlier) for day D, with the days before D taken from the observed series below. Reconstructed days are labelled "reconstruido".
+
+**What happened ("observed"):** Open-Meteo's best estimate for the past hours of day D (forecast API with `past_days`, i.e. the latest model runs stitched together). It is **not a station measurement**: no public station data for these villages was found. This is stated next to the result.
+
+**Three checks, fixed before looking:**
+1. **Peak gust:** |forecast max gust − observed max gust| ≤ **10 km/h**.
+2. **Lowest humidity:** |forecast min RH − observed min RH| ≤ **10 percentage points**.
+3. **Hours to avoid fire:** the avoid-hours set is recomputed from the observed hours with the same rule (`avoidRanges`). Hit if both are "all day", or the Jaccard overlap of the two hour sets is ≥ **0.5**.
+
+**Day hit ✔** = all three checks hit; otherwise ✘ (and the failed check is named). **Running record:** "N de M días" over every day of the last 30 with data, **misses included**; nothing is dropped.
+
+**Satellite context (not part of the hit):** the number of NASA FIRMS detections within 10 km on day D is shown next to the result, because the forecast does not predict fires and a detection is not a confirmed fire.
+
+**Not changed afterwards:** if the record turns out poor, it is shown as it is. Any change to the thresholds will be a new, dated section.
