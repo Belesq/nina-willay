@@ -30,6 +30,7 @@ import AuditLog from './AuditLog.jsx';
 import PhoneSimulator from './PhoneSimulator.jsx';
 import WillaqPanel from './WillaqPanel.jsx';
 import TelegramLive from './TelegramLive.jsx';
+import TrustPanel from './TrustPanel.jsx';
 import { useLiveLog } from '../lib/liveLog.js';
 import PrintableCard from './PrintableCard.jsx';
 import DeclarationLayer, { MapClickCatcher } from './DeclarationLayer.jsx';
@@ -308,6 +309,7 @@ export default function Dashboard({ tab = 'today', onStatus }) {
           {season && !replayError && !replaySummary && seasonDay && <p className="meta" aria-live="polite">{t('mode.loading', { date: seasonDay.date })}</p>}
         </section>
         {todaySummary && <TodayHeadline summary={todaySummary} replayHotspots={season ? seasonDay?.hotspots : null} />}
+        {!season && summary && weather && dayOffset === 0 && <TrustPanel summary={summary} weather={weather} />}
         {!season && <ChapterIntro id="today-place-title" chapter="setting" lang={lang} />}
         {!season && communityBar('community-h', (
           <>

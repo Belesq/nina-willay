@@ -25,6 +25,9 @@ export const K = {
   phone: (pid) => `${P}phone:${pid}`,
   phones: (cid) => `${P}phones:${cid}`,
   call: (callId) => `${P}call:${callId}`,
+  fc: (date, cid) => `${P}fc:${date}:${cid}`,
+  signs: (date, cid) => `${P}signs:${date}:${cid}`,
+  signOnce: (date, id, sign) => `${P}sgd:${date}:${id}:${sign}`,
 };
 
 export const CHANNELS = ['telegram', 'voz', 'sms'];
@@ -95,7 +98,7 @@ export function createStore(r, now = () => Date.now()) {
       if (alerts.length) await r.srem(K.pending(), ...alerts);
       const today = this.today();
       const days = Array.from({ length: 31 }, (_, i) => addDays(today, -i));
-      const sentKeys = days.flatMap((d) => [K.sent(d, id), K.noticeCount(d, id)]);
+      const sentKeys = days.flatMap((d) => [K.sent(d, id), K.noticeCount(d, id), ...['pasto', 'viento', 'humo'].map((k) => K.signOnce(d, id, k))]);
       await r.del(K.chat(id), K.chatAlerts(id), ...alerts.map(K.alert), ...sentKeys);
       await this.deletePhone(`tg:${id}`, communityIds);
     },
@@ -239,6 +242,36 @@ export function createStore(r, now = () => Date.now()) {
       return true;
     },
 
+    /** The 05:00 forecast facts for a community and day (gust, min RH, avoid hours). No personal data. */
+    async saveForecast(date, cid, facts) {
+      if (facts) await r.set(K.fc(date, cid), facts, { ex: TTL_S });
+    },
+
+    async forecastsOf(cid, days = 31) {
+      const today = this.today();
+      const out = {};
+      for (let i = 1; i <= days; i++) {
+        const d = addDays(today, -i);
+        const v = await r.get(K.fc(d, cid));
+        if (v) out[d] = v;
+      }
+      return out;
+    },
+
+    /** Anonymous local signs from the Willaq buttons: counts per community/day, no chat id. */
+    async addSign(date, cid, sign, answer) {
+      await r.hincrby(K.signs(date, cid), `${sign}_${answer}`, 1);
+      await exp(K.signs(date, cid));
+    },
+
+    /** True the first time this chat answers this sign today (flag expires in 2 days, /stop deletes it). */
+    async signOnce(date, chatId, sign) {
+      const key = K.signOnce(date, chatId, sign);
+      const n = await r.incr(key);
+      await exp(key, 2 * 86400);
+      return n === 1;
+    },
+
     async countFailed(date, cid, channel) {
       await bump(date, cid, `failed_${channel}`);
     },
@@ -248,14 +281,16 @@ export function createStore(r, now = () => Date.now()) {
       const agg = {};
       const ackMin = {};
       const notices = {};
+      const signs = {};
       for (const date of dates) {
         notices[date] = (await r.lrange(K.notices(date), 0, -1)) ?? [];
         for (const cid of communityIds) {
           agg[`${date}|${cid}`] = (await r.hgetall(K.agg(date, cid))) ?? null;
+          signs[`${date}|${cid}`] = (await r.hgetall(K.signs(date, cid))) ?? null;
           ackMin[`${date}|${cid}`] = (await r.lrange(K.ackMin(date, cid), 0, -1)) ?? [];
         }
       }
-      return { agg, ackMin, notices };
+      return { agg, ackMin, notices, signs };
     },
   };
 }

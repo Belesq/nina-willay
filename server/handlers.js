@@ -1,5 +1,5 @@
 import { addDays } from '../src/engine/time.js';
-import { alertButtons, handleUpdate } from './bot.js';
+import { alertButtons, handleUpdate, signButtons } from './bot.js';
 import { COMMUNITY_IDS, findCommunity, formatReport, sendQuechuaAlert, todaySummary } from './report.js';
 import { TX } from './texts.js';
 
@@ -9,6 +9,7 @@ import { TX } from './texts.js';
 export { safeEqual, bearerOk } from './auth.js';
 import { bearerOk, header, safeEqual } from './auth.js';
 import { deliver } from './voice.js';
+import { dayFacts } from '../src/lib/yesterday.js';
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
@@ -40,7 +41,6 @@ export async function dailyHandler(req, deps) {
   const failed = [];
   for (const cid of COMMUNITY_IDS) {
     const chats = await store.subscribersOf(cid);
-    if (!chats.length) continue;
     let summary;
     try {
       summary = await summaryFor(cid);
@@ -48,6 +48,9 @@ export async function dailyHandler(req, deps) {
       failed.push(cid); // no weather -> no alert; never invented numbers
       continue;
     }
+    // Keep the 05:00 forecast for tomorrow's "did we get yesterday right?" (no personal data).
+    try { await store.saveForecast(date, cid, dayFacts(summary)); } catch { /* never blocks the alert */ }
+    if (!chats.length) continue;
     for (const chatId of chats) {
       if (!force && (await store.alreadySent(date, chatId))) {
         skipped++;
@@ -62,6 +65,7 @@ export async function dailyHandler(req, deps) {
         reply_markup: alertButtons(TX[lang], alert.id),
       });
       await sendQuechuaAlert(tg, chatId, summary, deps.recordedAudio);
+      if (chat?.willaqOf === cid) await tg('sendMessage', { chat_id: Number(chatId), text: TX[lang].signsAsk, reply_markup: signButtons(TX[lang], cid) });
       sent++;
     }
   }
@@ -119,6 +123,13 @@ const median = (xs) => {
 const n = (x) => (Number.isFinite(Number(x)) ? Number(x) : 0);
 const ts = (x) => (Number.isFinite(Number(x)) && Number(x) > 0 ? new Date(Number(x)).toISOString() : null);
 
+const SIGN_KEYS = ['pasto', 'viento', 'humo'];
+/** { pasto: { yes, no }, ... } from the anonymous sign hash, or null. */
+function signCounts(hash) {
+  if (!hash) return null;
+  return Object.fromEntries(SIGN_KEYS.map((k) => [k, { yes: n(hash[`${k}_y`]), no: n(hash[`${k}_n`]) }]));
+}
+
 /** Whitelists aggregate fields only: no chat ids can leave through /api/log. */
 export function buildLog(raw, dates, communityIds, generatedAt = Date.now()) {
   const rows = [];
@@ -136,6 +147,7 @@ export function buildLog(raw, dates, communityIds, generatedAt = Date.now()) {
         escalated: n(a?.escalated),
         medianMinutesToAck: median(raw.ackMin[`${date}|${cid}`] ?? []),
         notices: n(a?.notices) || notices,
+        signs: signCounts(raw.signs?.[`${date}|${cid}`]),
         channels: {
           telegram: { sent: n(a?.sent), received: n(a?.received), relayed: n(a?.relayed) },
           voz: { sent: n(a?.sent_voz), received: n(a?.received_voz), failed: n(a?.failed_voz) },

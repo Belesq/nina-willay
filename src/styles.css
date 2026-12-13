@@ -528,3 +528,13 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .point-panel h3 { margin: 0 0 4px; }
 .point-panel .point-avoid { background: #8f1d14; color: #fff; padding: 10px 12px; border-radius: 8px; font-weight: 700; font-size: 1.1rem; }
 .point-hint { margin: 8px 0; }
+
+/* Trust panel: why, yesterday check, similar day, community signs */
+.trust-why { font-size: 1.05rem; font-weight: 600; }
+.trust-block { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 10px; }
+.trust-block h3 { font-size: 1rem; margin: 0 0 4px; }
+.trust-dots { display: flex; flex-wrap: wrap; gap: 3px; list-style: none; padding: 0; margin: 6px 0; }
+.trust-dots li { width: 18px; height: 18px; border-radius: 50%; font-size: 11px; line-height: 18px; text-align: center; color: #fff; }
+.trust-dots li.hit { background: #2e6b3f; }
+.trust-dots li.miss { background: #a3341c; }
+.trust-signs { margin: 4px 0; padding-left: 18px; }

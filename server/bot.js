@@ -5,6 +5,15 @@ import { normalizePhone } from './twilio.js';
 
 const COMMANDS = new Set(['start', 'hoy', 'willaq', 'aviso', 'llamada', 'stop', 'help', ...COMMUNITY_IDS]);
 const ALERT_ID = /^[a-f0-9]{12}$/;
+/** Local signs the Willaq can report each morning: crackling grass, strong wind now, smoke visible. */
+export const SIGNS = ['pasto', 'viento', 'humo'];
+
+export const signButtons = (t, cid) => ({
+  inline_keyboard: SIGNS.map((k) => [
+    { text: `${t.signs[k]} ${t.yes}`, callback_data: `sg:${cid}:${k}:y` },
+    { text: t.no, callback_data: `sg:${cid}:${k}:n` },
+  ]),
+});
 
 /** "/Calca@NinaWillayBot extra" -> "calca". Returns null for anything that is not a known command. */
 export function parseCommand(text) {
@@ -22,6 +31,8 @@ export function parseCallback(data) {
   if (['sub', 'wq', 'av'].includes(action) && COMMUNITY_IDS.includes(arg)) return { action, arg };
   if (action === 'avb' && COMMUNITY_IDS.includes(arg) && /^[0-3]$/.test(arg2 ?? '')) return { action, arg, arg2: Number(arg2) };
   if (['ack', 'rel'].includes(action) && ALERT_ID.test(arg ?? '')) return { action, arg };
+  const [, , , ans] = data.split(':');
+  if (action === 'sg' && COMMUNITY_IDS.includes(arg) && SIGNS.includes(arg2) && ['y', 'n'].includes(ans)) return { action, arg, arg2, ans };
   return null;
 }
 
@@ -170,6 +181,17 @@ export async function handleUpdate(update, deps) {
     await answer();
     await say(t.avisoThanks(name, t.blocks[c.arg2]));
     return 'notice';
+  }
+  if (c.action === 'sg') {
+    // Anonymous count per community/day; a short-lived per-chat flag (2 days, deleted by /stop) stops double votes.
+    const date = store.today();
+    if (!(await store.signOnce(date, chatId, c.arg2))) {
+      await answer(t.already);
+      return 'sign_already';
+    }
+    await store.addSign(date, c.arg, c.arg2, c.ans);
+    await answer(t.signThanks);
+    return 'sign';
   }
   // ack / rel: only the chat the alert was sent to can confirm it.
   const alert = await store.getAlert(c.arg);
