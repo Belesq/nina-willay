@@ -45,6 +45,10 @@
     {
       "source": "/estado",
       "destination": "/index.html"
+    },
+    {
+      "source": "/demo",
+      "destination": "/index.html"
     }
   ],
   "functions": {
