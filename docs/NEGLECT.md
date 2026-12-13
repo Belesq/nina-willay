@@ -22,6 +22,7 @@ This is a record of what we searched and found, not a claim that nothing exists.
 | **Cusco Regional Government / COER** [S18] | Alerts and public calls to avoid fire use during high-risk periods. | Press releases, regional operations centre | Messaging to stop burning, but not hourly, community-level information or a record that the warning arrived. |
 | **Chile: CONAF burn notice** [S21] | Notice of controlled burns, a burn calendar, suspension on windy days. | Offices and online with login | Requires registration of a rural property with proof of ownership or lease, an ID, a roll number and a photo. This may not fit communities that manage land collectively (see 5.4). |
 | **Spain: Control Foc; US: Burn Permits** [S22] | Municipal burn authorizations, permitted dates, live map of active burns. | Mobile apps and web | Built around a permit-issuing authority and registered smartphone users. |
+| **NinaWillay** (ninawillay.earth, Moquegua, NASA Space Apps 2026) | Historical fire-hotspot tracker for Peru 2002–2026 from NASA FIRMS, in Spanish, Quechua (runasimi) and English. | Website | Post-ignition monitoring: no hourly prevention, no messenger and no confirmation. Same name by coincidence; complementary. |
 
 ### What communities already do
 

@@ -31,6 +31,8 @@ Every dry season Peru's wildfires make headlines; then the rains come, the camer
 
 Detection, warnings and response already have many actors: SENAMHI (regional fire-weather advisories), SERFOR and NASA FIRMS (detection), IGP (research and indicators), INDECI (emergency response). We use them as **data sources, not competitors**. In our search we found no documented public tool combining hourly local prevention alerts, offline relay and a Willaq confirmation of receipt and relay (our hypothesis). Chile has a burn-notice system, but it requires registered property documents.
 
+**Same name, different tool.** NinaWillay (ninawillay.earth, Moquegua, NASA Space Apps 2026): historical fire-hotspot tracker for Peru 2002–2026 from NASA FIRMS (post-ignition monitoring, no hourly prevention, messenger or confirmation). Same name by coincidence; complementary.
+
 **What already exists in the communities.** Communities already warn each other — community radio, loudspeakers, assemblies, WhatsApp groups, rondas. Nina Willay does not replace them; it feeds them: the Willaq gets an hourly forecast at 05:00, confirms receiving the warning (✅) and states whether they relayed it (📢); this does not verify that it reached every household. What is missing is not a channel, it is hourly information and a record of what the Willaq received and relayed.
 
 Full audit with search terms, what we found and what would prove us wrong: [`docs/NEGLECT.md`](docs/NEGLECT.md).
