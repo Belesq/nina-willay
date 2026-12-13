@@ -1,4 +1,4 @@
-import { fmtDateTime, TIME_LABEL } from './time.js';
+import { fmtDateTime, timeLabel } from './time.js';
 // Rule-based "agents" pipeline: Forecaster, Verifier, Critic, Communicator. No LLM.
 import { fetchHourly } from './weather.js';
 import { dailySummary } from './risk.js';
@@ -10,46 +10,93 @@ const pad = (h) => `${String(h).padStart(2, '0')}:00`;
 const windowText = (w) => `${pad(w.start)}–${pad(w.end)}`;
 
 // Verifier: summarises crossCheck() results near the community (default 15 km).
-function verifierSteps(community, ctx) {
+function verifierSteps(community, ctx, es) {
   const checks = ctx?.checks;
-  if (!checks) return [{ agent: 'Verifier', status: 'info', text: 'No satellite data passed to this cycle.' }];
+  if (!checks) return [{ agent: 'Verifier', status: 'info', text: es ? 'Este ciclo no recibió datos satelitales.' : 'No satellite data passed to this cycle.' }];
   const radius = ctx.radiusKm ?? 15;
   const near = checks.filter((c) => km(c.hotspot, community) <= radius);
   const src = ctx.sourceLabel ? ` (${ctx.sourceLabel})` : '';
   if (!near.length) {
-    return [{ agent: 'Verifier', status: 'ok', text: `0 satellite hotspots within ${radius} km of ${community.name}${src}; ${checks.length} in the whole area.` }];
+    return [{
+      agent: 'Verifier', status: 'ok',
+      text: es
+        ? `0 puntos de calor satelitales a menos de ${radius} km de ${community.name}${src}; ${checks.length} en toda la zona.`
+        : `0 satellite hotspots within ${radius} km of ${community.name}${src}; ${checks.length} in the whole area.`,
+    }];
   }
   const declared = near.filter((c) => c.declared).length;
   const undeclared = near.length - declared;
   // Corroborated among the undeclared ones (the ones the Willaq is asked to check).
   const corroborated = near.filter((c) => !c.declared && c.level === CONFIDENCE.CORROBORATED_BY_SECOND_SOURCE).length;
   const steps = [
-    { agent: 'Verifier', status: 'info', text: `${near.length} satellite hotspot(s) within ${radius} km of ${community.name}${src}: ${declared} planned (declared), ${undeclared} undeclared.` },
+    {
+      agent: 'Verifier', status: 'info',
+      text: es
+        ? `${near.length} punto(s) de calor satelitales a menos de ${radius} km de ${community.name}${src}: ${declared} planificados (declarados), ${undeclared} sin declarar.`
+        : `${near.length} satellite hotspot(s) within ${radius} km of ${community.name}${src}: ${declared} planned (declared), ${undeclared} undeclared.`,
+    },
   ];
   if (undeclared) {
-    steps.push({ agent: 'Verifier', status: 'warn', text: `${undeclared} undeclared hotspot(s)${corroborated ? `, ${corroborated} corroborated by a second detection` : ''}: ask the Willaq to check locally. A hotspot is not a confirmed fire and implies no blame.` });
+    steps.push({
+      agent: 'Verifier', status: 'warn',
+      text: es
+        ? `${undeclared} punto(s) sin declarar${corroborated ? `, ${corroborated} respaldado(s) por una segunda detección` : ''}: pida al Willaq que revise en el lugar. Un punto de calor no es un incendio confirmado y no culpa a nadie.`
+        : `${undeclared} undeclared hotspot(s)${corroborated ? `, ${corroborated} corroborated by a second detection` : ''}: ask the Willaq to check locally. A hotspot is not a confirmed fire and implies no blame.`,
+    });
   }
   return steps;
 }
 
 /** Build a runCycle bound to a weather source (real Open-Meteo by default; tests can inject one). */
 export function createRunCycle(getWeather = fetchHourly) {
-  // runCycle(community, ctx?) — ctx = { checks: crossCheck(...) results, sourceLabel, radiusKm } (optional).
+  // runCycle(community, ctx?) — ctx = { checks: crossCheck(...) results, sourceLabel, radiusKm, lang: 'en' | 'es' } (optional).
   return async function runCycle(community, ctx) {
+    const es = ctx?.lang === 'es';
+    const lang = es ? 'es' : 'en';
     const weather = await getWeather(community.lat, community.lon);
     const summary = dailySummary(community, weather);
+    const peak = summary.peak;
+    const windows = summary.windows.map(windowText).join(', ');
     return [
-      { agent: 'Forecaster', status: 'info', text: `Fetched ${weather.hours.length} hourly records for ${community.name} (${weather.source}, fetched ${fmtDateTime(weather.fetchedAt)} ${TIME_LABEL}).` },
-      { agent: 'Forecaster', status: 'info', text: `${dryDaysText(summary)} days since last rain ≥ 1 mm. Peak indicator ${summary.peak?.score ?? 'n/a'}/100 at ${summary.peak ? pad(summary.peak.hour) : 'n/a'}.` },
-      ...verifierSteps(community, ctx),
+      {
+        agent: 'Forecaster', status: 'info',
+        text: es
+          ? `${weather.hours.length} registros por hora para ${community.name} (${weather.source}, consultado ${fmtDateTime(weather.fetchedAt)} ${timeLabel(lang)}).`
+          : `Fetched ${weather.hours.length} hourly records for ${community.name} (${weather.source}, fetched ${fmtDateTime(weather.fetchedAt)} ${timeLabel(lang)}).`,
+      },
+      {
+        agent: 'Forecaster', status: 'info',
+        text: es
+          ? `${dryDaysText(summary, lang)} días desde la última lluvia ≥ 1 mm. Indicador máximo ${peak?.score ?? 'sin dato'}/100 a las ${peak ? pad(peak.hour) : 'sin dato'}.`
+          : `${dryDaysText(summary)} days since last rain ≥ 1 mm. Peak indicator ${peak?.score ?? 'n/a'}/100 at ${peak ? pad(peak.hour) : 'n/a'}.`,
+      },
+      ...verifierSteps(community, ctx, es),
       summary.missing.length
-        ? { agent: 'Critic', status: 'warn', text: `Incomplete data: ${summary.missing.join('; ')}. Those hours are excluded from lower-risk windows.` }
-        : { agent: 'Critic', status: 'ok', text: 'No missing variables today.' },
+        ? {
+            agent: 'Critic', status: 'warn',
+            text: es
+              ? `Datos incompletos: ${summary.missing.join('; ')}. Esas horas no entran en las horas de menor riesgo.`
+              : `Incomplete data: ${summary.missing.join('; ')}. Those hours are excluded from lower-risk windows.`,
+          }
+        : { agent: 'Critic', status: 'ok', text: es ? 'Hoy no falta ninguna variable.' : 'No missing variables today.' },
       ...(summary.dryDaysAtLeast
-        ? [{ agent: 'Critic', status: 'warn', text: `No rain ≥ 1 mm in the ${summary.dryDays} days of data fetched: the real dry spell may be longer.` }]
+        ? [{
+            agent: 'Critic', status: 'warn',
+            text: es
+              ? `No hubo lluvia ≥ 1 mm en los ${summary.dryDays} días consultados: la sequía real puede ser más larga.`
+              : `No rain ≥ 1 mm in the ${summary.dryDays} days of data fetched: the real dry spell may be longer.`,
+          }]
         : []),
-      { agent: 'Critic', status: 'warn', text: 'Weights are unvalidated assumptions; treat the indicator as experimental.' },
-      { agent: 'Communicator', status: 'ok', text: summary.postpone ? 'Message: postpone burning today. Radio script and SMS ready.' : `Message: lower relative risk ${summary.windows.map(windowText).join(', ')}. Radio script and SMS ready.` },
+      {
+        agent: 'Critic', status: 'warn',
+        text: es ? 'Los pesos son supuestos sin validar; el indicador es experimental.' : 'Weights are unvalidated assumptions; treat the indicator as experimental.',
+      },
+      {
+        agent: 'Communicator', status: 'ok',
+        text: summary.postpone
+          ? es ? 'Mensaje: posponer la quema hoy. Guion de radio y SMS listos.' : 'Message: postpone burning today. Radio script and SMS ready.'
+          : es ? `Mensaje: menor riesgo relativo ${windows}. Guion de radio y SMS listos.` : `Message: lower relative risk ${windows}. Radio script and SMS ready.`,
+      },
     ];
   };
 }

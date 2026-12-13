@@ -1,3 +1,5 @@
+import { rich, useLang } from '../i18n/index.jsx';
+
 // Short "why" strip for judges and first-time visitors. Sources are in Spanish;
 // English summaries live in docs/SOURCES.md (Person 4).
 const S = {
@@ -10,48 +12,39 @@ const S = {
 };
 
 function Src({ href, children }) {
+  const { t } = useLang();
   return (
     <a className="src" href={href} target="_blank" rel="noopener noreferrer">
       {children}
-      <span className="visually-hidden"> (opens in a new tab, in Spanish)</span>
+      <span className="visually-hidden">{t('why.newTab')}</span>
     </a>
   );
 }
 
+const LINKS = Object.fromEntries(Object.entries(S).map(([k, href]) => [k, (c) => <Src href={href}>{c}</Src>]));
+
 export default function WhyStrip() {
+  const { t } = useLang();
   return (
     <details className="why col-12" open>
-      <summary><h2 className="why-title">Why Nina Willay exists</h2></summary>
+      <summary><h2 className="why-title">{t('why.title')}</h2></summary>
       <div className="why-grid">
         <div>
-          <h3>The problem</h3>
-          <p>
-            In Peru, about 98% of forest fires come from agricultural burns that get out of control, according to SERFOR,
-            the national forest service (<Src href={S.serfor}>SERFOR 2023</Src>; <Src href={S.minedu}>MINEDU 2024</Src>).
-            Burning is an essential, traditional farming tool, so bans alone have not worked (
-            <Src href={S.igp}>IGP/UNSAAC, Cusco</Src>).
-          </p>
+          <h3>{t('why.problemH')}</h3>
+          <p>{rich(t('why.problem'), LINKS)}</p>
         </div>
         <div>
-          <h3>After the headlines</h3>
-          <p>
-            Fires make headlines every dry season, then the rains come and the topic disappears: 2024, 35 deaths and more
-            than 63,000 ha burned (<Src href={S.buho}>El Búho</Src>); 2025, 475 fires by September (
-            <Src href={S.andina}>Andina</Src>); 2026, active fires in Calca, Anta and La Convención (
-            <Src href={S.peruano}>El Peruano</Src>). Prevention has to happen in exactly those quiet months, before the next
-            season.
-          </p>
+          <h3>{t('why.headlinesH')}</h3>
+          <p>{rich(t('why.headlines'), LINKS)}</p>
         </div>
         <div>
-          <h3>What we do differently</h3>
+          <h3>{t('why.differentH')}</h3>
           <ul>
-            <li><strong>Before ignition:</strong> lower relative risk hours, or “postpone today”.</li>
-            <li><strong>Coordinates and verifies:</strong> burn declarations, Willaq confirmation, satellite cross-check.</li>
-            <li><strong>Reaches people offline:</strong> community radio, SMS, voice and a printable card.</li>
+            {t('why.different').map((d) => <li key={d}>{rich(d)}</li>)}
           </ul>
         </div>
       </div>
-      <p className="why-note meta">Sources in Spanish; English summaries in docs/SOURCES.md.</p>
+      <p className="why-note meta">{t('why.note')}</p>
     </details>
   );
 }

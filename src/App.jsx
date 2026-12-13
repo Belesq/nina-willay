@@ -4,6 +4,7 @@ import Dashboard from './components/Dashboard.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import { IS_MOCK } from './engine/index.js';
 import { DEFAULT_TAB, tabFromHash } from './lib/tabs.js';
+import { useLang } from './i18n/index.jsx';
 
 // One URL; the hash picks the tab (#today, #communicate, #map, #about). No router.
 function useTab() {
@@ -31,6 +32,7 @@ function useTab() {
 }
 
 export default function App() {
+  const { t } = useLang();
   const [tab, setTab] = useTab();
   const [status, setStatus] = useState(null); // weather source/time, shown as a badge in the header
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);
@@ -44,14 +46,14 @@ export default function App() {
       </main>
       <footer className="site-footer">
         <p>
-          Nina Willay — Blind Spot Hackathon 2026 prototype. Weather: {IS_MOCK ? 'DEMO DATA (mock engine, not a forecast)' : 'Open-Meteo, live forecast'}. Not an official warning system.
+          {t('footer.text', { weather: IS_MOCK ? t('footer.mock') : t('footer.live') })}
         </p>
         <p className="attribution">
-          <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo.com</a>
+          <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">{t('footer.openMeteo')}</a>
           {' · '}
-          <a href="https://firms.modaps.eosdis.nasa.gov/" target="_blank" rel="noopener noreferrer">Fire data: NASA FIRMS</a>
+          <a href="https://firms.modaps.eosdis.nasa.gov/" target="_blank" rel="noopener noreferrer">{t('footer.firms')}</a>
           {' · '}
-          Map © OpenStreetMap contributors
+          {t('footer.osm')}
         </p>
       </footer>
     </>

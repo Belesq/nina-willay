@@ -2,6 +2,7 @@ import { hourlyRisk, lowerRiskWindows } from './risk.js';
 import { limaHour } from './time.js';
 
 export const COMMUNITY_ADJUSTMENT_LABEL = 'community-adjusted, experimental';
+export const COMMUNITY_ADJUSTMENT_LABEL_ES = 'ajustado por la comunidad, experimental';
 
 function copySummary(summary) {
   return {
@@ -59,7 +60,8 @@ function validateAnswer(value, name) {
  * dry vegetation, smoke direction, and recent rain/dew remain qualitative unless
  * a numeric observedDryDays value is supplied.
  */
-export function applyCommunityObservations(summary, observations = {}) {
+export function applyCommunityObservations(summary, observations = {}, { lang = 'en' } = {}) {
+  const es = lang === 'es';
   if (!summary || typeof summary !== 'object' || !Array.isArray(summary.hours)) {
     throw new TypeError('summary must be a daily summary with an hours array.');
   }
@@ -100,33 +102,48 @@ export function applyCommunityObservations(summary, observations = {}) {
   const daylightWinds = daylight.map(hour => hour.wind).filter(value => value != null);
   const daylightHumidity = daylight.map(hour => hour.rh).filter(value => value != null);
 
+  const smoke = smokeDirection != null ? String(smokeDirection).trim() : '';
   const explanations = [
-    `${COMMUNITY_ADJUSTMENT_LABEL}: community observations are experimental and preserve the original summary for comparison.`,
+    es
+      ? `${COMMUNITY_ADJUSTMENT_LABEL_ES}: las observaciones de la comunidad son experimentales y el resumen original se conserva para comparar.`
+      : `${COMMUNITY_ADJUSTMENT_LABEL}: community observations are experimental and preserve the original summary for comparison.`,
   ];
   if (observedDryDays != null) {
-    explanations.push(`The reported ${observedDryDays} dry days replace the forecast-based count of ${summary.dryDays}; hourly indicators and lower-risk windows were recalculated.`);
+    explanations.push(es
+      ? `Los ${observedDryDays} días sin lluvia reportados reemplazan los ${summary.dryDays} del pronóstico; se recalcularon el indicador por hora y las horas de menor riesgo.`
+      : `The reported ${observedDryDays} dry days replace the forecast-based count of ${summary.dryDays}; hourly indicators and lower-risk windows were recalculated.`);
   }
-  if (smokeDirection != null && String(smokeDirection).trim()) {
-    explanations.push(`Smoke was reported moving ${String(smokeDirection).trim()}. This is displayed as context and does not change the numeric score because the forecast has no validated local direction adjustment.`);
+  if (smoke) {
+    explanations.push(es
+      ? `Se reportó humo que va hacia: ${smoke}. Se muestra como contexto y no cambia el número, porque el pronóstico no tiene un ajuste local de dirección validado.`
+      : `Smoke was reported moving ${smoke}. This is displayed as context and does not change the numeric score because the forecast has no validated local direction adjustment.`);
   }
   if (effectiveGrassCrackles != null) {
     explanations.push(effectiveGrassCrackles
-      ? 'Dry, crackling grass was reported. This qualitative dryness signal is recorded, but it does not add numeric points without local calibration.'
-      : 'Dry, crackling grass was not reported; no numeric adjustment was made for this signal.');
+      ? es
+        ? 'Se reportó pasto seco que cruje. Esta señal de sequedad se registra, pero no suma puntos sin calibración local.'
+        : 'Dry, crackling grass was reported. This qualitative dryness signal is recorded, but it does not add numeric points without local calibration.'
+      : es
+        ? 'No se reportó pasto que cruje; no se hizo ningún ajuste por esta señal.'
+        : 'Dry, crackling grass was not reported; no numeric adjustment was made for this signal.');
   }
   if (strongerWind != null) {
     explanations.push(strongerWind === 'yes'
-      ? 'The community reports stronger slope winds; the experimental rule adds 2 km/h to available hourly wind values and recalculates the indicator.'
+      ? es
+        ? 'La comunidad reporta viento más fuerte en la ladera; la regla experimental suma 2 km/h al viento de cada hora y recalcula el indicador.'
+        : 'The community reports stronger slope winds; the experimental rule adds 2 km/h to available hourly wind values and recalculates the indicator.'
       : strongerWind === 'no'
-        ? 'The community did not report stronger slope winds, so forecast wind values were left unchanged.'
-        : 'Slope wind strength is unknown, so forecast wind values were left unchanged.');
+        ? es ? 'La comunidad no reportó viento más fuerte en la ladera; el viento del pronóstico no cambió.' : 'The community did not report stronger slope winds, so forecast wind values were left unchanged.'
+        : es ? 'No se sabe si el viento en la ladera es más fuerte; el viento del pronóstico no cambió.' : 'Slope wind strength is unknown, so forecast wind values were left unchanged.');
   }
   if (recentRain != null) {
     explanations.push(recentRain === 'yes'
-      ? 'Recent rain or heavy dew was reported. It is kept as context because the answer does not provide a measured rainfall amount or time to recalculate dry days.'
+      ? es
+        ? 'Se reportó lluvia reciente o rocío fuerte. Queda como contexto, porque no hay una cantidad ni una hora medida para recalcular los días sin lluvia.'
+        : 'Recent rain or heavy dew was reported. It is kept as context because the answer does not provide a measured rainfall amount or time to recalculate dry days.'
       : recentRain === 'no'
-        ? 'No recent rain or heavy dew was reported; the dry-day count was left unchanged.'
-        : 'Recent rain or heavy dew is unknown; the dry-day count was left unchanged.');
+        ? es ? 'No se reportó lluvia reciente ni rocío fuerte; los días sin lluvia no cambiaron.' : 'No recent rain or heavy dew was reported; the dry-day count was left unchanged.'
+        : es ? 'No se sabe si hubo lluvia reciente o rocío fuerte; los días sin lluvia no cambiaron.' : 'Recent rain or heavy dew is unknown; the dry-day count was left unchanged.');
   }
 
   const adjustedSummary = {

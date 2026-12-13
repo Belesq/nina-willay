@@ -1,7 +1,7 @@
 // REAL engine: Open-Meteo weather + experimental risk heuristic. Selected in index.js.
 export { fetchHourly, PAST_DAYS } from './weather.js';
 export { daysSinceRain, riskLevel, hourlyRisk, lowerRiskWindows, dailySummary } from './risk.js';
-export { buildCard, buildRadioScript, buildSMS, quechuaFragments, dryDaysText } from './messages.js';
+export { buildCard, buildRadioScript, buildSMS, quechuaFragments, dryDaysText, levelName } from './messages.js';
 export { posterior, explainSteps } from './bayes.js';
 export { applyCommunityObservations, COMMUNITY_ADJUSTMENT_LABEL } from './sensor.js';
 export { simulateSpread } from './spread.js';

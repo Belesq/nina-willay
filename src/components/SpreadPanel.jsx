@@ -1,4 +1,5 @@
-import { fmtTime, limaHour, TIME_LABEL } from '../engine/time.js';
+import { fmtTime, limaHour } from '../engine/time.js';
+import { useLang } from '../i18n/index.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { CircleMarker, ImageOverlay, Pane, Rectangle, Tooltip, useMap } from 'react-leaflet';
 import Badge from './Badge.jsx';
@@ -7,12 +8,10 @@ import { distanceKm } from '../lib/geo.js';
 
 // Spread simulation slot: engine simulateSpread({ windKmh, windDirDeg, rh, dryDays, runs, seed })
 // -> { grid (rows north→south, 0..1 share of runs a cell burned), cellKm, runs, note }.
-const LABEL = 'ILLUSTRATIVE SIMULATION, not a fire prediction';
 const KM_PER_DEG_LAT = 110.574;
 const NEAR_KM = 15;
 const pad = (h) => `${String(h).padStart(2, '0')}:00`;
-const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-const compass = (deg) => COMPASS[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+const compassIndex = (deg) => Math.round((((deg % 360) + 360) % 360) / 45) % 8;
 
 export function spreadBounds(result) {
   const { center, grid } = result;
@@ -61,6 +60,7 @@ function burnedBounds(result, bounds) {
 }
 
 export function SpreadLayer({ result }) {
+  const { t } = useLang();
   const map = useMap();
   const bounds = useMemo(() => spreadBounds(result), [result]);
   const focus = useMemo(() => burnedBounds(result, bounds), [result, bounds]);
@@ -77,7 +77,7 @@ export function SpreadLayer({ result }) {
       <Rectangle bounds={bounds} pathOptions={{ color: '#6a2c91', weight: 1.5, dashArray: '4 4', fill: false }} interactive={false} />
       {/* Label anchored on the top edge so it does not hide the heatmap. */}
       <CircleMarker center={[focus[1][0], (focus[0][1] + focus[1][1]) / 2]} radius={0} stroke={false} interactive={false}>
-        <Tooltip permanent direction="top" className="sim-label">{LABEL}</Tooltip>
+        <Tooltip permanent direction="top" className="sim-label">{t('spread.label')}</Tooltip>
       </CircleMarker>
     </>
   );
@@ -96,6 +96,7 @@ function currentHour(weather) {
 }
 
 export default function SpreadPanel({ summary, weather, declarations, simulate, result, setResult, communityDryDays = null }) {
+  const { t } = useLang();
   const dryDays = communityDryDays ?? summary.dryDays;
   const [on, setOn] = useState(false);
   const [centerId, setCenterId] = useState('community');
@@ -118,65 +119,73 @@ export default function SpreadPanel({ summary, weather, declarations, simulate, 
     try {
       const windDirDeg = hour.windDir == null ? null : (hour.windDir + 180) % 360; // toward which it blows
       const r = simulate({ windKmh: hour.wind, windDirDeg, rh: hour.rh, dryDays, runs: 200, seed: 1 });
-      if (!r?.grid?.length) throw new Error('The simulation returned no grid');
+      if (!r?.grid?.length) throw new Error(t('spread.noGrid'));
       setResult({ ...r, center: { lat: center.lat, lon: center.lon }, input: { hour, windDirDeg } });
       setError(null);
     } catch (err) {
       setResult(null);
-      setError(err.message || 'Simulation failed');
+      setError(err.message || t('spread.failed'));
     }
   }, [on, hour, center, dryDays, simulate, setResult]);
 
   function toggle(v) {
     setOn(v);
-    if (v) appendLog({ type: 'spread_simulated', community: community.name, text: `Illustrative spread simulation shown on the map (${LABEL})` });
+    if (v) appendLog({ type: 'spread_simulated', community: community.name, text: t('spread.log', { label: t('spread.label') }) });
   }
 
   const max = result?.grid ? Math.max(...result.grid.flat()) : null;
   return (
     <section className="panel col-6" aria-labelledby="spread-h">
       <h2 id="spread-h">
-        Fire spread <Badge type="illustrative">{LABEL}</Badge>
+        {t('spread.title')} <Badge type="illustrative">{t('spread.label')}</Badge>
       </h2>
-      <p className="sub">
-        A simple cellular automaton, run 200 times from one point with the current wind. It shows how wind and dryness change
-        the pattern. It is not a forecast of any real fire.
-      </p>
+      <p className="sub">{t('spread.sub')}</p>
       <label className="toggle-line">
-        <input type="checkbox" checked={on} onChange={(e) => toggle(e.target.checked)} /> Show the simulation on the map
+        <input type="checkbox" checked={on} onChange={(e) => toggle(e.target.checked)} /> {t('spread.show')}
       </label>
       <label className="obs-q">
-        <span>Wind</span>
+        <span>{t('spread.wind')}</span>
         <select value={windFrom} onChange={(e) => setWindFrom(e.target.value)}>
-          <option value="now">Current hour</option>
-          {peakHour && <option value="peak">Peak indicator hour ({pad(summary.peak.hour)}, {summary.dayOffset === 1 ? 'tomorrow' : 'today'})</option>}
+          <option value="now">{t('spread.currentHour')}</option>
+          {peakHour && <option value="peak">{t('spread.peakHour', { hour: pad(summary.peak.hour), day: t(summary.dayOffset === 1 ? 'dayWord.tomorrow' : 'dayWord.today') })}</option>}
         </select>
       </label>
       <label className="obs-q">
-        <span>Start point</span>
+        <span>{t('spread.start')}</span>
         <select value={centerId} onChange={(e) => setCenterId(e.target.value)}>
-          <option value="community">{community.name} (community centre)</option>
+          <option value="community">{t('spread.centre', { name: community.name })}</option>
           {nearDecl.map((d) => (
             <option key={d.id} value={d.id}>
-              Declared burn: {d.date} {pad(d.start)}–{pad(d.end)}, {d.type}{d.seed ? ' (example)' : ''}
+              {t('spread.declared', { date: d.date, w: `${pad(d.start)}–${pad(d.end)}`, type: t(`burnType.${d.type}`), ex: d.seed ? t('spread.example') : '' })}
             </option>
           ))}
         </select>
       </label>
-      {!hour && <p className="error" role="alert">No current wind value in the weather data, so the simulation cannot run.</p>}
+      {!hour && <p className="error" role="alert">{t('spread.noWind')}</p>}
       {hour && (
         <p className="meta">
-          Wind used: {hour.wind} km/h{hour.windDir != null ? ` from the ${compass(hour.windDir)} (${hour.windDir}°)` : ', direction unknown'} at{' '}
-          {fmtTime(hour.time)} {TIME_LABEL} (Open-Meteo). Humidity {hour.rh ?? 'n/a'}%. Days without rain:{' '}
-          {communityDryDays != null ? `${communityDryDays} (community-reported, experimental)` : `${summary.dryDays}${summary.dryDaysAtLeast ? '+' : ''} (forecast data)`}.
+          {t('spread.windUsed', {
+            wind: hour.wind,
+            dir: hour.windDir != null ? t('spread.dirFrom', { c: t('spread.compass')[compassIndex(hour.windDir)], deg: hour.windDir }) : t('spread.dirUnknown'),
+            time: fmtTime(hour.time),
+            tz: t('time'),
+            rh: hour.rh ?? t('na'),
+            days: communityDryDays != null ? t('spread.daysCommunity', { n: communityDryDays }) : t('spread.daysForecast', { n: `${summary.dryDays}${summary.dryDaysAtLeast ? '+' : ''}` }),
+          })}
         </p>
       )}
       {error && <p className="error" role="alert">{error}</p>}
       {on && result?.grid && (
         <p className="meta" aria-live="polite">
-          {result.runs} runs on a {result.grid.length}×{result.grid[0].length} grid of {Math.round((result.cellKm ?? 0.05) * 1000)} m cells
-          (about {((result.grid.length * (result.cellKm ?? 0.05))).toFixed(1)} km wide). Yellow = burned in a few runs, dark red = in most runs (max{' '}
-          {Math.round(max * 100)}%). {result.note}
+          {t('spread.result', {
+            runs: result.runs,
+            rows: result.grid.length,
+            cols: result.grid[0].length,
+            m: Math.round((result.cellKm ?? 0.05) * 1000),
+            km: (result.grid.length * (result.cellKm ?? 0.05)).toFixed(1),
+            max: Math.round(max * 100),
+          })}{' '}
+          {t('spread.note')}
         </p>
       )}
     </section>

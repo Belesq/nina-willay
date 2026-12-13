@@ -1,4 +1,5 @@
-import { fmtShort, TIME_LABEL } from '../engine/time.js';
+import { fmtShort } from '../engine/time.js';
+import { rich, useLang } from '../i18n/index.jsx';
 import { useState } from 'react';
 import { CONFIDENCE_LEVELS } from '../engine/index.js';
 import { levelOf } from './HotspotLayer.jsx';
@@ -8,16 +9,11 @@ import { distanceKm } from '../lib/geo.js';
 const NEAR_KM = 15;
 const PAGE = 20;
 
-const PRIORITY = {
-  check_first: 'Check first',
-  check: 'Check',
-  monitor: 'Monitor (planned burn)',
-  follow_official: 'Follow the official response',
-};
 const ORDER = { check_first: 0, follow_official: 1, check: 2, monitor: 3 };
 const fmt = fmtShort;
 
 export default function SatellitePanel({ satellite, checks, selectedId, onSelect, community }) {
+  const { t, lang } = useLang();
   const near = community ? checks.filter((c) => distanceKm(c.hotspot, community) <= NEAR_KM) : checks;
   const nearUndeclared = near.filter((c) => !c.declared).length;
   const [scope, setScope] = useState('near');
@@ -31,36 +27,34 @@ export default function SatellitePanel({ satellite, checks, selectedId, onSelect
   return (
     <section className="panel col-12" aria-labelledby="sat-h">
       <h2 id="sat-h">
-        Satellite hotspots vs declared burns{' '}
-        {satellite.kind === 'replay' ? <Badge type="replay">{satellite.label}</Badge> : <Badge type="demo">Mock hotspots</Badge>}
+        {t('dash.satTitle')}{' '}
+        {satellite.kind === 'replay' ? <Badge type="replay">{satellite.range ? t('sat.replayLabel', { range: lang === 'es' ? satellite.range.replace(' to ', ' al ') : satellite.range }) : satellite.label}</Badge> : <Badge type="demo">{t('sat.mock')}</Badge>}
       </h2>
       <p className="sub">
-        {checks.length} hotspots · {declared} planned (declared) · {checks.length - declared} undeclared. A hotspot is a heat
-        signal seen from space, <strong>not a confirmed fire</strong>. Levels describe how much we know, not who is to blame.
-        Source: {satellite.source}.
+        {rich(t('sat.sub', { n: checks.length, d: declared, u: checks.length - declared, source: satellite.source }))}
       </p>
-      <ul className="levels" aria-label="Confidence levels">
+      <ul className="levels" aria-label={t('sat.levels')}>
         {CONFIDENCE_LEVELS.map((l) => (
           <li key={l.id}>
-            <i className="swatch" style={{ background: l.color }} /> <strong>{l.label}</strong> — {l.text}
+            <i className="swatch" style={{ background: l.color }} /> <strong>{t(`conf.${l.id}.label`)}</strong> — {t(`conf.${l.id}.text`)}
           </li>
         ))}
-        <li><i className="swatch ring-solid" /> solid white ring = planned (declared) · <i className="swatch ring-dashed" /> dashed ring = undeclared</li>
+        <li><i className="swatch ring-solid" /> {t('sat.ringSolid')} · <i className="swatch ring-dashed" /> {t('sat.ringDashed')}</li>
       </ul>
       {community && (
         <p className={near.length ? 'meta' : 'empty'} aria-live="polite">
           {near.length
-            ? `${near.length} of these within ${NEAR_KM} km of ${community.name}: ${near.length - nearUndeclared} planned (declared), ${nearUndeclared} undeclared.`
-            : `No satellite hotspots within ${NEAR_KM} km of ${community.name} in this dataset. That does not prove there was no burn: satellites miss small and short burns, and clouds hide others.`}
+            ? t('sat.near', { n: near.length, km: NEAR_KM, name: community.name, d: near.length - nearUndeclared, u: nearUndeclared })
+            : t('sat.noneNear', { km: NEAR_KM, name: community.name })}
         </p>
       )}
       {checks.length === 0 ? (
-        <p className="empty">This dataset has no hotspots for the area.</p>
+        <p className="empty">{t('sat.empty')}</p>
       ) : (
       <div className="chart-wrap">
         <table className="hotspots">
           <thead>
-            <tr><th>Detected ({TIME_LABEL})</th><th>Status</th><th>Confidence</th><th>Priority</th><th>Satellite</th><th><span className="visually-hidden">Action</span></th></tr>
+            <tr><th>{t('sat.cols.detected')} ({t('time')})</th><th>{t('sat.cols.status')}</th><th>{t('sat.cols.confidence')}</th><th>{t('sat.cols.priority')}</th><th>{t('sat.cols.satellite')}</th><th><span className="visually-hidden">{t('sat.cols.action')}</span></th></tr>
           </thead>
           <tbody>
             {rows.map((c) => {
@@ -68,12 +62,12 @@ export default function SatellitePanel({ satellite, checks, selectedId, onSelect
               const sel = c.hotspot.id === selectedId;
               return (
                 <tr key={c.hotspot.id} className={sel ? 'selected' : ''}>
-                  <td data-label="Detected">{fmt(c.hotspot.time)}</td>
-                  <td data-label="Status">{c.declared ? 'planned (declared)' : 'undeclared'}</td>
-                  <td data-label="Confidence"><i className="swatch" style={{ background: lvl.color }} /> {lvl.label}</td>
-                  <td data-label="Priority">{PRIORITY[c.priority]}</td>
-                  <td data-label="Satellite" className="col-sat">{c.hotspot.instrument} {c.hotspot.satellite}</td>
-                  <td className="col-action"><button type="button" className="btn-ghost" aria-pressed={sel} onClick={() => onSelect(c.hotspot.id)}>{sel ? 'Selected' : 'Explain'}</button></td>
+                  <td data-label={t('sat.cols.detected')}>{fmt(c.hotspot.time)}</td>
+                  <td data-label={t('sat.cols.status')}>{c.declared ? t('hotspot.planned') : t('hotspot.undeclared')}</td>
+                  <td data-label={t('sat.cols.confidence')}><i className="swatch" style={{ background: lvl.color }} /> {t(`conf.${lvl.id}.label`)}</td>
+                  <td data-label={t('sat.cols.priority')}>{t(`sat.priority.${c.priority}`)}</td>
+                  <td data-label={t('sat.cols.satellite')} className="col-sat">{c.hotspot.instrument} {c.hotspot.satellite}</td>
+                  <td className="col-action"><button type="button" className="btn-ghost" aria-pressed={sel} onClick={() => onSelect(c.hotspot.id)}>{sel ? t('sat.selected') : t('sat.explain')}</button></td>
                 </tr>
               );
             })}
@@ -84,21 +78,20 @@ export default function SatellitePanel({ satellite, checks, selectedId, onSelect
       {checks.length > 0 && (
         <div className="row table-controls">
           <span className="meta">
-            Showing {Math.min(rows.length, pool.length)} of {pool.length} {scope === 'near' && community ? `near ${community.name}` : 'in the whole area'}, most urgent first.
+            {t('sat.showing', { n: Math.min(rows.length, pool.length), total: pool.length, scope: scope === 'near' && community ? t('sat.scopeNear', { name: community.name }) : t('sat.scopeAll') })}
           </span>
           {pool.length > PAGE && (
-            <button type="button" className="btn-ghost" onClick={() => setShowAll((s) => !s)}>{showAll ? 'Show fewer' : `Show all ${pool.length}`}</button>
+            <button type="button" className="btn-ghost" onClick={() => setShowAll((s) => !s)}>{showAll ? t('sat.showFewer') : t('sat.showAll', { n: pool.length })}</button>
           )}
           {community && (
             <button type="button" className="btn-ghost" onClick={() => { setScope((s) => (s === 'near' ? 'all' : 'near')); setShowAll(false); }}>
-              {scope === 'near' ? `Whole area (${checks.length})` : `Only near ${community.name}`}
+              {scope === 'near' ? t('sat.wholeArea', { n: checks.length }) : t('sat.onlyNear', { name: community.name })}
             </button>
           )}
         </div>
       )}
       <p className="meta">
-        Cross-check rule: a hotspot counts as planned if a declaration is within 2 km and the detection time falls inside the
-        declared window. Try it: declare a burn on the map near an undeclared hotspot, for its date and hour.
+        {t('sat.rule')}
       </p>
     </section>
   );

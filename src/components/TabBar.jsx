@@ -1,9 +1,11 @@
 import { useRef } from 'react';
 import { TABS } from '../lib/tabs.js';
+import { useLang } from '../i18n/index.jsx';
 
 // Accessible tablist (WAI-ARIA tabs pattern): one tab in the Tab order, arrow keys / Home / End move between tabs.
 // Top bar on desktop, fixed bottom bar on phones (CSS).
 export default function TabBar({ tab, onChange }) {
+  const { t: tr } = useLang();
   const refs = useRef({});
   const onKeyDown = (e) => {
     const i = TABS.findIndex((t) => t.id === tab);
@@ -15,8 +17,8 @@ export default function TabBar({ tab, onChange }) {
     refs.current[t.id]?.focus();
   };
   return (
-    <nav className="tabbar" aria-label="Sections">
-      <div role="tablist" aria-label="Nina Willay sections" onKeyDown={onKeyDown}>
+    <nav className="tabbar" aria-label={tr('tabs.nav')}>
+      <div role="tablist" aria-label={tr('tabs.list')} onKeyDown={onKeyDown}>
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -30,7 +32,7 @@ export default function TabBar({ tab, onChange }) {
             onClick={() => onChange(t.id)}
           >
             <span className="tab-icon" aria-hidden="true">{t.icon}</span>
-            <span className="tab-label">{t.label}</span>
+            <span className="tab-label">{tr(`tabs.${t.id}`)}</span>
           </button>
         ))}
       </div>

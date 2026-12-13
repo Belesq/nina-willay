@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { MapContainer, TileLayer, CircleMarker, Tooltip, useMap } from 'react-leaflet';
+import { useLang } from '../i18n/index.jsx';
 
 const FIT = { padding: [24, 24], maxZoom: 12 };
 const boundsOf = (cs) => cs.map((c) => [c.lat, c.lon]);
@@ -45,11 +46,12 @@ function Framing({ points, selected, visible }) {
 }
 
 export default function CommunityMap({ communities, selectedId, onSelect, picking = false, extraPoints = NO_POINTS, visible = true, children }) {
+  const { t } = useLang();
   const selected = communities.find((c) => c.id === selectedId);
   // Always includes all communities; extra points (hotspots) widen the frame if needed.
   const points = useMemo(() => [...boundsOf(communities), ...boundsOf(extraPoints)], [communities, extraPoints]);
   return (
-    <div className={`map${picking ? ' picking' : ''}`} aria-label="Map of demo communities (approximate locations), declared burns and satellite hotspots" role="region">
+    <div className={`map${picking ? ' picking' : ''}`} aria-label={t('dash.mapLabel')} role="region">
       <MapContainer bounds={points} boundsOptions={FIT} zoomSnap={0.25} scrollWheelZoom={false} style={{ height: '100%', width: '100%' }}>
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -67,7 +69,7 @@ export default function CommunityMap({ communities, selectedId, onSelect, pickin
               bubblingMouseEvents={false}
             >
               <Tooltip direction="top" offset={[0, -8]} permanent={active}>
-                {c.name}{c.approx ? ' (approx.)' : ''}
+                {c.name}{c.approx ? ` ${t('dash.approx')}` : ''}
               </Tooltip>
             </CircleMarker>
           );

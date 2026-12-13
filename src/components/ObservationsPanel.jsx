@@ -1,97 +1,112 @@
-import { TIME_LABEL } from '../engine/time.js';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Badge from './Badge.jsx';
 import { appendLog } from '../lib/auditLog.js';
-import { dryDaysText } from '../engine/index.js';
+import { dryDaysText, levelName } from '../engine/index.js';
+import { rich, useLang } from '../i18n/index.jsx';
 
 // Community as a sensor: three simple questions passed to the engine's
-// applyCommunityObservations(summary, { smokeDirection, observedDryDays, grassCrackles }).
+// applyCommunityObservations(summary, { smokeDirection, observedDryDays, grassCrackles }, { lang }).
 // The engine returns { summary (adjusted, with .original), delta, explanation[], label }.
-const DIRECTIONS = [
-  ['', "Don't know / no smoke"],
-  ['north', 'North'], ['northeast', 'Northeast'], ['east', 'East'], ['southeast', 'Southeast'],
-  ['south', 'South'], ['southwest', 'Southwest'], ['west', 'West'], ['northwest', 'Northwest'],
-  ['up the valley', 'Up the valley'], ['down the valley', 'Down the valley'],
-];
-const pad = (h) => `${String(h).padStart(2, '0')}:00`;
-const windowsText = (s) => (s.windows.length ? s.windows.map((w) => `${pad(w.start)}–${pad(w.end)}`).join(', ') : 'none: postpone burning');
-const peakText = (s) => (s.peak ? `${s.peak.score}/100 (${s.peak.level}) at ${pad(s.peak.hour)}` : 'n/a');
 
-export default function ObservationsPanel({ summary, apply, label = 'community-adjusted, experimental', onResult }) {
+// value = what the engine receives (English); the label is translated.
+const DIRECTIONS = [
+  ['', 'none'],
+  ['north', 'north'], ['northeast', 'northeast'], ['east', 'east'], ['southeast', 'southeast'],
+  ['south', 'south'], ['southwest', 'southwest'], ['west', 'west'], ['northwest', 'northwest'],
+  ['up the valley', 'up'], ['down the valley', 'down'],
+];
+
+const pad = (h) => `${String(h).padStart(2, '0')}:00`;
+
+export default function ObservationsPanel({ summary, apply, onResult }) {
+  const { t, lang } = useLang();
   const [smoke, setSmoke] = useState('');
   const [days, setDays] = useState('');
   const [crackles, setCrackles] = useState('unknown');
-  const [result, setResult] = useState(null);
+  const [applied, setApplied] = useState(null); // the answers last applied
   const [error, setError] = useState(null);
+
+  const dirLabel = (v) => t(`obs.dir.${DIRECTIONS.find(([d]) => d === v)?.[1] ?? 'none'}`);
+  const windowsText = (s) => (s.windows.length ? s.windows.map((w) => `${pad(w.start)}–${pad(w.end)}`).join(', ') : t('obs.noneWindows'));
+  const peakText = (s) => (s.peak ? t('obs.peak', { score: s.peak.score, level: levelName(s.peak.level, lang), hour: pad(s.peak.hour) }) : t('na'));
+
+  // Recomputed when the language changes, so the explanation never stays in the old language.
+  const result = useMemo(() => {
+    if (!applied) return null;
+    const obs = {};
+    if (applied.smoke) obs.smokeDirection = lang === 'es' ? dirLabel(applied.smoke).toLowerCase() : applied.smoke;
+    if (applied.days !== '') obs.observedDryDays = Number(applied.days);
+    if (applied.crackles !== 'unknown') obs.grassCrackles = applied.crackles === 'yes';
+    try {
+      return apply(summary, obs, { lang });
+    } catch (err) {
+      return { error: err.message || t('obs.failed') };
+    }
+  }, [applied, lang, summary, apply]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    setError(result?.error ?? null);
+    onResult?.(result && !result.error ? result : null);
+  }, [result]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function run(e) {
     e.preventDefault();
-    const obs = {};
-    if (smoke) obs.smokeDirection = smoke;
-    if (days !== '') obs.observedDryDays = Number(days);
-    if (crackles !== 'unknown') obs.grassCrackles = crackles === 'yes';
-    try {
-      const r = apply(summary, obs);
-      setResult(r);
-      onResult?.(r);
-      setError(null);
-      appendLog({
-        type: 'observations_applied',
-        community: summary.community.name,
-        text: `Community observations (${label}): smoke ${smoke || 'unknown'}, dry days ${days === '' ? 'not given' : days}, grass crackles ${crackles}`,
-      });
-    } catch (err) {
-      setResult(null);
-      onResult?.(null);
-      setError(err.message || 'The engine could not apply the observations');
-    }
+    setApplied({ smoke, days, crackles });
+    const crackText = { yes: t('obs.yes'), no: t('obs.no'), unknown: t('obs.unknown') }[crackles];
+    appendLog({
+      type: 'observations_applied',
+      community: summary.community.name,
+      text: t('obs.log', {
+        label: t('obs.label'),
+        smoke: smoke ? dirLabel(smoke).toLowerCase() : t('obs.unknown'),
+        days: days === '' ? t('obs.notGiven') : days,
+        crackles: crackText.toLowerCase(),
+      }),
+    });
   }
 
-  const adj = result?.summary;
+  const adj = result && !result.error ? result.summary : null;
   const rows = adj
     ? [
-        ['Days since rain', dryDaysText(summary), dryDaysText(adj)],
-        ['Peak indicator', peakText(summary), peakText(adj)],
-        ['Lower relative risk hours', windowsText(summary), windowsText(adj)],
+        [t('obs.rowDry'), dryDaysText(summary, lang), dryDaysText(adj, lang)],
+        [t('obs.rowPeak'), peakText(summary), peakText(adj)],
+        [t('obs.rowWindows'), windowsText(summary), windowsText(adj)],
       ]
     : [];
 
   return (
     <section className="panel col-6" aria-labelledby="obs-h">
       <h2 id="obs-h">
-        Community as a sensor <Badge type="experimental">{label}</Badge>
+        {t('obs.title')} <Badge type="experimental">{t('obs.label')}</Badge>
       </h2>
-      <p className="sub">
-        People on the ground see things a weather grid cannot. Three quick answers; the original values stay visible next to
-        the adjusted ones, and every change is explained. Hours are {TIME_LABEL}.
-      </p>
+      <p className="sub">{t('obs.sub', { tz: t('time') })}</p>
       <form onSubmit={run} className="obs-form">
         <label className="obs-q">
-          <span>1. Which way is smoke from cooking fires moving?</span>
+          <span>{t('obs.q1')}</span>
           <select value={smoke} onChange={(e) => setSmoke(e.target.value)}>
-            {DIRECTIONS.map(([v, l]) => <option key={l} value={v}>{l}</option>)}
+            {DIRECTIONS.map(([v, k]) => <option key={k} value={v}>{t(`obs.dir.${k}`)}</option>)}
           </select>
         </label>
         <label className="obs-q">
-          <span>2. How many days without rain have you seen? (leave empty if unsure)</span>
-          <input type="number" min="0" max="120" step="1" inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} placeholder={`Forecast data: ${dryDaysText(summary)}`} />
+          <span>{t('obs.q2')}</span>
+          <input type="number" min="0" max="120" step="1" inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} placeholder={t('obs.placeholder', { n: dryDaysText(summary, lang) })} />
         </label>
         <fieldset>
-          <legend>3. Does the grass crackle when you step on it?</legend>
-          {[['yes', 'Yes'], ['no', 'No'], ['unknown', "Don't know"]].map(([v, l]) => (
+          <legend>{t('obs.q3')}</legend>
+          {[['yes', t('obs.yes')], ['no', t('obs.no')], ['unknown', t('obs.dontKnow')]].map(([v, l]) => (
             <label key={v}>
               <input type="radio" name="crackles" value={v} checked={crackles === v} onChange={() => setCrackles(v)} /> {l}
             </label>
           ))}
         </fieldset>
-        <button type="submit" className="btn">Apply observations</button>
+        <button type="submit" className="btn">{t('obs.apply')}</button>
       </form>
       {error && <p className="error" role="alert">{error}</p>}
       {adj && (
         <div className="obs-result" aria-live="polite">
           <table className="obs-compare">
             <thead>
-              <tr><th></th><th>Forecast only</th><th>Community-adjusted</th></tr>
+              <tr><th></th><th>{t('obs.forecastOnly')}</th><th>{t('obs.adjusted')}</th></tr>
             </thead>
             <tbody>
               {rows.map(([k, a, b]) => (
@@ -100,9 +115,9 @@ export default function ObservationsPanel({ summary, apply, label = 'community-a
             </tbody>
           </table>
           {typeof result.delta === 'number' && (
-            <p>Peak change: <strong>{result.delta > 0 ? '+' : ''}{result.delta}</strong> points.</p>
+            <p>{rich(t('obs.change', { d: `${result.delta > 0 ? '+' : ''}${result.delta}` }))}</p>
           )}
-          <ul>{[result.explanation ?? []].flat().map((t) => <li key={t}>{t}</li>)}</ul>
+          <ul>{[result.explanation ?? []].flat().map((x) => <li key={x}>{x}</li>)}</ul>
         </div>
       )}
     </section>

@@ -1,15 +1,17 @@
-import { fmtDateTime, TIME_LABEL } from '../engine/time.js';
+import { fmtDateTime } from '../engine/time.js';
 import { buildCard } from '../engine/index.js';
+import { useLang } from '../i18n/index.jsx';
 import Badge from './Badge.jsx';
 import SourceBadge from './SourceBadge.jsx';
 import LegalNote from './LegalNote.jsx';
 
 export default function ExplanationCard({ summary }) {
-  const card = buildCard(summary);
+  const { t, lang } = useLang();
+  const card = buildCard(summary, lang);
   return (
     <section className="panel col-12" aria-labelledby="card-h">
       <h2 id="card-h">
-        {summary.dayOffset === 1 ? "Tomorrow's" : "Today's"} card — {summary.community.name} <Badge type="experimental" />
+        {t(summary.dayOffset === 1 ? 'card.titleTomorrow' : 'card.titleToday', { name: summary.community.name })} <Badge type="experimental" />
         <SourceBadge summary={summary} />
       </h2>
       <p className={`status ${summary.postpone ? 'postpone' : 'window'}`} role="status">
@@ -25,21 +27,21 @@ export default function ExplanationCard({ summary }) {
         ))}
       </dl>
       <div className="card-section">
-        <h3>Why</h3>
+        <h3>{t('card.why')}</h3>
         <p>{card.why}</p>
       </div>
       <div className="card-section">
-        <h3>Uncertainty</h3>
+        <h3>{t('card.uncertainty')}</h3>
         <p>{card.uncertainty}</p>
       </div>
       <div className="card-section">
-        <h3>Preventive advice</h3>
+        <h3>{t('card.advice')}</h3>
         <ol>
           {card.advice.map((a) => <li key={a}>{a}</li>)}
         </ol>
       </div>
       <p className="meta" style={{ marginTop: 12 }}>
-        Source: {card.source} · {fmtDateTime(card.fetchedAt)} · all hours in {TIME_LABEL}
+        {t('card.source', { source: card.source, at: fmtDateTime(card.fetchedAt), tz: t('time') })}
         <br />
         <strong>{card.disclaimer}</strong>
       </p>

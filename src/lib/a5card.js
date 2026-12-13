@@ -48,12 +48,32 @@ export function a5Classification(summary) {
   };
 }
 
-export function buildA5Svg(summary) {
+// Card text in English and Spanish (the community copy is printed in the selected interface language).
+const A5_TEXT = {
+  en: {
+    postpone: 'POSTPONE BURNING', lower: 'LOWER RELATIVE RISK', title: 'Nina Willay card', hours: 'Hours: Cusco time (UTC−5)',
+    experimental: 'EXPERIMENTAL', demo: 'DEMO DATA', real: 'REAL DATA, OPEN-METEO',
+    legendLow: 'lower relative risk', legendHigh: 'higher', legendNight: 'night / other',
+    firebreak: 'Firebreak', willaq: 'Tell Willaq', water: 'Water + soil',
+    disclaimer: 'Experimental indicator. Does not guarantee safety. Follow local rules and authorities.',
+  },
+  es: {
+    postpone: 'POSPONGA LA QUEMA', lower: 'MENOR RIESGO RELATIVO', title: 'Tarjeta Nina Willay', hours: 'Horas: hora de Cusco (UTC−5)',
+    experimental: 'EXPERIMENTAL', demo: 'DEMO', real: 'DATOS REALES, OPEN-METEO',
+    legendLow: 'menor riesgo relativo', legendHigh: 'mayor', legendNight: 'noche / otro',
+    firebreak: 'Cortafuego', willaq: 'Avise al Willaq', water: 'Agua + tierra',
+    disclaimer: 'Indicador experimental. No garantiza seguridad. Siga las normas y a las autoridades locales.',
+  },
+};
+export const A5_KEYS = A5_TEXT;
+
+export function buildA5Svg(summary, lang = 'en') {
+  const T = A5_TEXT[lang] ?? A5_TEXT.en;
   const { hours, strokes, drop } = a5Classification(summary);
   const name = esc(summary.community.name);
   const status = summary.postpone
-    ? 'POSTPONE BURNING'
-    : `LOWER RELATIVE RISK ${summary.windows.map((w) => `${pad(w.start)}–${pad(w.end)}`).join(' · ')}`;
+    ? T.postpone
+    : `${T.lower} ${summary.windows.map((w) => `${pad(w.start)}–${pad(w.end)}`).join(' · ')}`;
   const cx = 74, cy = 90;
 
   const segs = hours
@@ -98,9 +118,9 @@ export function buildA5Svg(summary) {
   const water = (x, y) =>
     `<path d="M ${x + 1} ${y + 2} L ${x + 11} ${y + 2} L ${x + 9.5} ${y + 12} L ${x + 2.5} ${y + 12} Z" fill="#2a6fb0"/><path d="M ${x + 13} ${y} L ${x + 13} ${y + 8} M ${x + 11} ${y + 8} L ${x + 15} ${y + 8} L ${x + 14} ${y + 12} L ${x + 12} ${y + 12} Z" fill="#8a5a2b" stroke="#8a5a2b" stroke-width="0.8"/>`;
   const items = [
-    ['Firebreak', firebreak],
-    ['Tell Willaq', willaq],
-    ['Water + soil', water],
+    [T.firebreak, firebreak],
+    [T.willaq, willaq],
+    [T.water, water],
   ]
     .map(([label, icon], i) => {
       const x = 12 + i * 45;
@@ -110,13 +130,13 @@ export function buildA5Svg(summary) {
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="148mm" height="210mm" viewBox="0 0 148 210" font-family="Arial, Helvetica, sans-serif">
-  <title>Nina Willay card — ${name} — ${summary.date}</title>
+  <title>${T.title} — ${name} — ${summary.date}</title>
   <rect width="148" height="210" fill="#ffffff"/>
   <text x="10" y="14" font-size="6" font-weight="700" fill="${INK}">NINA WILLAY</text>
   <text x="138" y="14" font-size="5" text-anchor="end" fill="${INK}">${summary.date}</text>
-  <text x="138" y="19" font-size="3" text-anchor="end" fill="${INK}">Hours: Cusco time (UTC−5)</text>
+  <text x="138" y="19" font-size="3" text-anchor="end" fill="${INK}">${T.hours}</text>
   <text x="10" y="27" font-size="10" font-weight="700" fill="${INK}">${name}</text>
-  <text x="138" y="27" font-size="3.2" text-anchor="end" fill="#5c4500">EXPERIMENTAL${summary.isDemo ? ' · DEMO DATA' : ' · REAL DATA, OPEN-METEO'}</text>
+  <text x="138" y="27" font-size="3.2" text-anchor="end" fill="#5c4500">${T.experimental}${summary.isDemo ? ` · ${T.demo}` : ` · ${T.real}`}</text>
   <rect x="10" y="33" width="128" height="13" rx="3" fill="${summary.postpone ? RED : GREEN}"/>
   <text x="74" y="41.6" font-size="${status.length > 34 ? 4.4 : 5.5}" font-weight="700" text-anchor="middle" fill="#fff">${esc(status)}</text>
   ${segs}
@@ -124,20 +144,20 @@ export function buildA5Svg(summary) {
   ${sun}
   ${moon}
   <g transform="translate(10 135)">
-    <rect width="5" height="4" fill="${GREEN}"/><text x="7" y="3.4" font-size="3.6" fill="${INK}">lower relative risk</text>
-    <rect x="48" width="5" height="4" fill="${RED}"/><text x="55" y="3.4" font-size="3.6" fill="${INK}">higher</text>
-    <rect x="78" width="5" height="4" fill="${GREY}"/><text x="85" y="3.4" font-size="3.6" fill="${INK}">night / other</text>
+    <rect width="5" height="4" fill="${GREEN}"/><text x="7" y="3.4" font-size="3.6" fill="${INK}">${T.legendLow}</text>
+    <rect x="48" width="5" height="4" fill="${RED}"/><text x="55" y="3.4" font-size="3.6" fill="${INK}">${T.legendHigh}</text>
+    <rect x="78" width="5" height="4" fill="${GREY}"/><text x="85" y="3.4" font-size="3.6" fill="${INK}">${T.legendNight}</text>
   </g>
   ${wind}
   ${humidity}
   <line x1="10" y1="172" x2="138" y2="172" stroke="${GREY}" stroke-width="0.4"/>
   ${items}
-  <text x="74" y="206.5" font-size="2.9" text-anchor="middle" fill="${INK}">Experimental indicator. Does not guarantee safety. Follow local rules and authorities.</text>
+  <text x="74" y="206.5" font-size="2.9" text-anchor="middle" fill="${INK}">${T.disclaimer}</text>
 </svg>`;
 }
 
-export function downloadA5Svg(summary) {
-  const svg = buildA5Svg(summary);
+export function downloadA5Svg(summary, lang = 'en') {
+  const svg = buildA5Svg(summary, lang);
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
   const a = document.createElement('a');
   a.href = url;

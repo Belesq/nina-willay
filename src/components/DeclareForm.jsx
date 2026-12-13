@@ -1,4 +1,4 @@
-import { TIME_LABEL } from '../engine/time.js';
+import { useLang } from '../i18n/index.jsx';
 import { useEffect, useState } from 'react';
 import { addDeclaration, removeDeclaration, BURN_TYPES } from '../lib/declarations.js';
 import { appendLog } from '../lib/auditLog.js';
@@ -10,15 +10,17 @@ const pad = (h) => `${String(h).padStart(2, '0')}:00`;
 const HOURS = Array.from({ length: 25 }, (_, h) => h);
 
 function ProtectedNote({ hit }) {
+  const { t } = useLang();
   if (!hit) return null;
   return (
     <p className="pa-note" role="note">
-      Near protected area: {hit.distanceKm === 0 ? 'inside' : `${hit.distanceKm.toFixed(1)} km from`} {hit.area.name} ({hit.area.category}, SERNANP). Check the area's rules and tell the park rangers before burning.
+      {t('decl.nearPA', { where: hit.distanceKm === 0 ? t('decl.inside') : t('decl.kmFrom', { km: hit.distanceKm.toFixed(1) }), area: hit.area.name, category: hit.area.category })}
     </p>
   );
 }
 
 export default function DeclareForm({ communities, draft, suggestedWindow, onDone, declaring, setDeclaring, declarations, protectedAreas }) {
+  const { t } = useLang();
   const near = draft ? nearest(draft, communities) : null;
   const [form, setForm] = useState(null);
 
@@ -41,13 +43,13 @@ export default function DeclareForm({ communities, draft, suggestedWindow, onDon
     const c = communities.find((x) => x.id === form.communityId);
     const paHit = nearProtected(draft, protectedAreas);
     const d = addDeclaration({ lat: draft.lat, lon: draft.lon, communityId: c.id, communityName: c.name, date: form.date, start: +form.start, end: +form.end, type: form.type });
-    appendLog({ type: 'declaration', community: c.name, text: `Burn declared (DEMO): ${d.date} ${pad(d.start)}–${pad(d.end)}, ${d.type}, ${near.d.toFixed(1)} km from ${near.item.name}${paHit ? `; near protected area ${paHit.area.name} (${paHit.distanceKm.toFixed(1)} km)` : ''}` });
+    appendLog({ type: 'declaration', community: c.name, text: t('decl.logDeclared', { date: d.date, w: `${pad(d.start)}–${pad(d.end)}`, type: t(`burnType.${d.type}`), km: near.d.toFixed(1), name: near.item.name, pa: paHit ? t('decl.logPA', { area: paHit.area.name, km: paHit.distanceKm.toFixed(1) }) : '' }) });
     onDone();
   }
 
   function remove(d) {
     removeDeclaration(d.id);
-    appendLog({ type: 'declaration', community: d.communityName, text: `Declaration corrected/removed: ${d.date} ${pad(d.start)}–${pad(d.end)}` });
+    appendLog({ type: 'declaration', community: d.communityName, text: t('decl.logRemoved', { date: d.date, w: `${pad(d.start)}–${pad(d.end)}` }) });
   }
 
   const own = declarations.filter((d) => !d.seed);
@@ -56,64 +58,63 @@ export default function DeclareForm({ communities, draft, suggestedWindow, onDon
     <div className="declare">
       <div className="row">
         <button type="button" className={declaring ? 'btn' : 'btn-ghost'} aria-pressed={declaring} onClick={() => { setDeclaring(!declaring); if (declaring) onDone(); }}>
-          {declaring ? 'Click on the map to place the burn… (cancel)' : 'Declare a planned burn'}
+          {declaring ? t('decl.cancelPick') : t('decl.declare')}
         </button>
-        <Badge type="demo">Demo · stored in this browser</Badge>
+        <Badge type="demo">{t('decl.demoBadge')}</Badge>
       </div>
 
       {form && draft && (
-        <form className="declare-form" onSubmit={submit} aria-label="Declare a planned burn">
+        <form className="declare-form" onSubmit={submit} aria-label={t('decl.declare')}>
           <p className="meta">
-            Location {draft.lat.toFixed(4)}, {draft.lon.toFixed(4)} · {near.d.toFixed(1)} km from {near.item.name}. No names or phone numbers
-            are stored.
+            {t('decl.location', { lat: draft.lat.toFixed(4), lon: draft.lon.toFixed(4), km: near.d.toFixed(1), name: near.item.name })}
           </p>
           <ProtectedNote hit={nearProtected(draft, protectedAreas)} />
           <label>
-            Community
+            {t('decl.community')}
             <select value={form.communityId} onChange={(e) => setForm({ ...form, communityId: e.target.value })}>
               {communities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </label>
           <label>
-            Date
+            {t('decl.date')}
             <input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} required />
           </label>
           <label>
-            From
+            {t('decl.from')}
             <select value={form.start} onChange={(e) => setForm({ ...form, start: +e.target.value })}>
               {HOURS.slice(0, 24).map((h) => <option key={h} value={h}>{pad(h)}</option>)}
             </select>
           </label>
           <label>
-            To
+            {t('decl.to')}
             <select value={form.end} onChange={(e) => setForm({ ...form, end: +e.target.value })}>
               {HOURS.slice(1).map((h) => <option key={h} value={h}>{pad(h)}</option>)}
             </select>
           </label>
           <label>
-            Type
+            {t('decl.type')}
             <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
-              {BURN_TYPES.map((t) => <option key={t}>{t}</option>)}
+              {BURN_TYPES.map((b) => <option key={b} value={b}>{t(`burnType.${b}`)}</option>)}
             </select>
           </label>
-          {!valid && <p className="error" role="alert">The end time must be after the start time.</p>}
-          {suggestedWindow && <p className="meta">Pre-filled with today's lower relative risk window ({pad(suggestedWindow.start)}–{pad(suggestedWindow.end)}).</p>}
+          {!valid && <p className="error" role="alert">{t('decl.endAfterStart')}</p>}
+          {suggestedWindow && <p className="meta">{t('decl.prefilled', { w: `${pad(suggestedWindow.start)}–${pad(suggestedWindow.end)}` })}</p>}
           <div className="row">
-            <button className="btn" type="submit" disabled={!valid}>Save declaration</button>
-            <button className="btn-ghost" type="button" onClick={onDone}>Cancel</button>
+            <button className="btn" type="submit" disabled={!valid}>{t('decl.save')}</button>
+            <button className="btn-ghost" type="button" onClick={onDone}>{t('decl.cancel')}</button>
           </div>
-          <p className="meta">Date and hours are {TIME_LABEL}.</p>
+          <p className="meta">{t('decl.hours', { tz: t('time') })}</p>
         </form>
       )}
 
       {own.length > 0 && (
         <details className="declared-list">
-          <summary>Your declared burns ({own.length})</summary>
+          <summary>{t('decl.yours', { n: own.length })}</summary>
           <ul>
             {own.map((d) => (
               <li key={d.id}>
-                {d.communityName} · {d.date} · {pad(d.start)}–{pad(d.end)} · {d.type}{' '}
-                <button type="button" className="btn-ghost" onClick={() => remove(d)}>Correct / remove</button>
+                {d.communityName} · {d.date} · {pad(d.start)}–{pad(d.end)} · {t(`burnType.${d.type}`)}{' '}
+                <button type="button" className="btn-ghost" onClick={() => remove(d)}>{t('decl.correct')}</button>
                 <ProtectedNote hit={nearProtected(d, protectedAreas)} />
               </li>
             ))}

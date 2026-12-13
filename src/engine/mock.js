@@ -6,7 +6,7 @@ import { createRunCycle } from './agents.js';
 import { addDays, limaDay, limaTime } from './time.js';
 
 export { daysSinceRain, riskLevel, hourlyRisk, lowerRiskWindows } from './risk.js';
-export { buildCard, buildRadioScript, buildSMS, quechuaFragments, dryDaysText } from './messages.js';
+export { buildCard, buildRadioScript, buildSMS, quechuaFragments, dryDaysText, levelName } from './messages.js';
 export { posterior, explainSteps } from './bayes.js';
 export { CONFIDENCE, CONFIDENCE_LEVELS } from './confidence.js';
 export { crossCheck } from './verify.js';

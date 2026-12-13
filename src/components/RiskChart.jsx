@@ -1,4 +1,6 @@
-import { fmtDateTime, limaHour, TIME_LABEL } from '../engine/time.js';
+import { fmtDateTime, limaHour } from '../engine/time.js';
+import { levelName } from '../engine/index.js';
+import { useLang } from '../i18n/index.jsx';
 import Badge from './Badge.jsx';
 import LegalNote from './LegalNote.jsx';
 import SourceBadge from './SourceBadge.jsx';
@@ -7,6 +9,8 @@ const COLORS = { Low: 'var(--low)', Moderate: 'var(--moderate)', High: 'var(--hi
 const pad = (h) => `${String(h).padStart(2, '0')}:00`;
 
 export default function RiskChart({ summary }) {
+  const { t, lang } = useLang();
+  const tz = t('time');
   const W = 720, H = 240, L = 34, R = 8, T = 14, B = 34;
   const cw = (W - L - R) / 24;
   const y = (v) => T + (H - T - B) * (1 - v / 100);
@@ -15,22 +19,19 @@ export default function RiskChart({ summary }) {
   return (
     <section className="panel col-12" aria-labelledby="chart-h">
       <h2 id="chart-h">
-        24-hour risk indicator — {summary.community.name} <Badge type="experimental" />
+        {t('chart.title', { name: summary.community.name })} <Badge type="experimental" />
         <SourceBadge summary={summary} />
       </h2>
-      <p className="sub">
-        Experimental environmental risk indicator (0–100), not a fire probability. Hours in {TIME_LABEL}. Green band = lower relative risk hours
-        (06:00–17:00, ≥ 2 h, indicator &lt; 45 and wind &lt; 15 km/h).
-      </p>
+      <p className="sub">{t('chart.sub', { tz })}</p>
       <LegalNote />
       <div className="chart-wrap">
         <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="chart-title chart-desc">
-          <title id="chart-title">Hourly risk indicator for {summary.community.name}, {summary.date}</title>
+          <title id="chart-title">{t('chart.svgTitle', { name: summary.community.name, date: summary.date })}</title>
           <desc id="chart-desc">
             {summary.postpone
-              ? 'No lower relative risk window today.'
-              : `Lower relative risk windows: ${summary.windows.map((w) => `${pad(w.start)} to ${pad(w.end)}`).join(', ')}.`}
-            {summary.peak ? ` Peak ${summary.peak.score} at ${pad(summary.peak.hour)}.` : ''}
+              ? t('chart.descNone')
+              : t('chart.descWindows', { list: summary.windows.map((w) => `${pad(w.start)} ${t('chart.to')} ${pad(w.end)}`).join(', ') })}
+            {summary.peak ? t('chart.descPeak', { score: summary.peak.score, hour: pad(summary.peak.hour) }) : ''}
           </desc>
           {/* lower-risk windows */}
           {summary.windows.map((w) => (
@@ -57,7 +58,7 @@ export default function RiskChart({ summary }) {
                   </g>
                 ) : (
                   <rect x={x} y={y(s)} width={cw - 4} height={y(0) - y(s)} rx="2" fill={COLORS[h.risk.level]}>
-                    <title>{`${pad(hr)} — ${s}/100 (${h.risk.level}); wind ${h.wind} km/h, humidity ${h.rh}%`}</title>
+                    <title>{t('chart.barTitle', { hour: pad(hr), score: s, level: levelName(h.risk.level, lang), wind: h.wind, rh: h.rh })}</title>
                   </rect>
                 )}
                 {hr % 3 === 0 && (
@@ -67,31 +68,31 @@ export default function RiskChart({ summary }) {
               </g>
             );
           })}
-          <text x={W - R} y={y(45) - 4} fontSize="10" textAnchor="end" fill="#b4441b">threshold 45</text>
+          <text x={W - R} y={y(45) - 4} fontSize="10" textAnchor="end" fill="#b4441b">{t('chart.threshold')}</text>
         </svg>
       </div>
       <div className="legend" aria-hidden="true">
         {Object.entries(COLORS).map(([k, c]) => (
-          <span key={k}><i className="swatch" style={{ background: c }} />{k === 'Unknown' ? 'Missing data (?)' : k}</span>
+          <span key={k}><i className="swatch" style={{ background: c }} />{k === 'Unknown' ? t('chart.missingData') : levelName(k, lang)}</span>
         ))}
-        <span><i className="swatch" style={{ background: 'var(--window)', border: '1px solid #8fd0a6' }} />Lower relative risk window</span>
+        <span><i className="swatch" style={{ background: 'var(--window)', border: '1px solid #8fd0a6' }} />{t('chart.window')}</span>
       </div>
       <details>
-        <summary>Show hourly table</summary>
+        <summary>{t('chart.showTable')}</summary>
         <div className="chart-wrap">
           <table className="hourly">
             <thead>
-              <tr><th>Hour</th><th>Indicator</th><th>Level</th><th>Wind km/h</th><th>Gust</th><th>RH %</th><th>Wind part</th><th>Humidity part</th><th>Dryness part</th></tr>
+              <tr>{['hour', 'indicator', 'level', 'wind', 'gust', 'rh', 'windPart', 'rhPart', 'dryPart'].map((c) => <th key={c}>{t(`chart.cols.${c}`)}</th>)}</tr>
             </thead>
             <tbody>
               {summary.hours.map((h) => (
                 <tr key={h.time}>
                   <td>{pad(limaHour(h.time))}</td>
                   <td>{h.risk.score ?? '—'}</td>
-                  <td>{h.risk.level}</td>
+                  <td>{levelName(h.risk.level, lang)}</td>
                   <td>{h.wind ?? '—'}</td>
                   <td>{h.gust ?? '—'}</td>
-                  <td>{h.rh ?? 'missing'}</td>
+                  <td>{h.rh ?? t('chart.missing')}</td>
                   <td>{h.risk.components.wind ?? '—'}</td>
                   <td>{h.risk.components.humidity ?? '—'}</td>
                   <td>{h.risk.components.dryness ?? '—'}</td>
@@ -102,8 +103,7 @@ export default function RiskChart({ summary }) {
         </div>
       </details>
       <p className="meta">
-        Formula: 0.45·wind (30 km/h = 100) + 0.35·(100 − RH) + 0.20·dry days (15 = 100). Weights are unvalidated assumptions.
-        Source: {summary.source} · fetched {fmtDateTime(summary.fetchedAt)} ({TIME_LABEL})
+        {t('chart.formula')} {t('chart.source', { source: summary.source, at: fmtDateTime(summary.fetchedAt), tz })}
       </p>
     </section>
   );

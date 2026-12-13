@@ -39,14 +39,23 @@ export const addDays = (ymd, n) => limaDateStr(limaTime(ymd, 12) + n * D);
 export const limaDay = (dayOffset = 0, now = Date.now()) => addDays(limaDateStr(now), dayOffset);
 
 // Display helpers (24-hour clock, Lima time). Intl with an explicit timeZone, so output never depends on the viewer.
-const fmt = (opts) => new Intl.DateTimeFormat('en-GB', { timeZone: LIMA_TZ, hourCycle: 'h23', ...opts });
-const F_TIME = fmt({ hour: '2-digit', minute: '2-digit' });
-const F_DATETIME = fmt({ day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-const F_SHORT = fmt({ day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const fmt = (locale, opts) => new Intl.DateTimeFormat(locale, { timeZone: LIMA_TZ, hourCycle: 'h23', ...opts });
+const make = (locale) => ({
+  time: fmt(locale, { hour: '2-digit', minute: '2-digit' }),
+  datetime: fmt(locale, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+  short: fmt(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
+});
+const FORMATS = { en: make('en-GB'), es: make('es-PE') };
+let F = FORMATS.en;
+/** Interface language for dates (month names). The time zone is always Lima. */
+export function setTimeLang(lang) {
+  F = FORMATS[lang] ?? FORMATS.en;
+}
+export const timeLabel = (lang) => (lang === 'es' ? 'hora de Cusco (UTC−5)' : TIME_LABEL);
 
 /** '18:04' */
-export const fmtTime = (t) => F_TIME.format(new Date(toMs(t)));
+export const fmtTime = (t) => F.time.format(new Date(toMs(t)));
 /** '12 Dec 2026, 18:04' */
-export const fmtDateTime = (t) => F_DATETIME.format(new Date(toMs(t)));
+export const fmtDateTime = (t) => F.datetime.format(new Date(toMs(t)));
 /** '12 Oct, 01:10' */
-export const fmtShort = (t) => F_SHORT.format(new Date(toMs(t)));
+export const fmtShort = (t) => F.short.format(new Date(toMs(t)));

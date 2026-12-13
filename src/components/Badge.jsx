@@ -1,19 +1,22 @@
-const TYPES = {
-  experimental: { cls: 'badge-experimental', label: 'Experimental' },
-  demo: { cls: 'badge-demo', label: 'Demo data' },
-  demoPeople: { cls: 'badge-demo', label: 'Demo people' },
-  real: { cls: 'badge-real', label: 'Real data' },
-  replay: { cls: 'badge-replay', label: 'Historical replay' },
-  temp: { cls: 'badge-temp', label: 'Temp audio' },
-  approx: { cls: 'badge-approx', label: 'Approx. location' },
-  illustrative: { cls: 'badge-temp', label: 'Illustrative simulation' },
+import { useLang } from '../i18n/index.jsx';
+
+const CLS = {
+  experimental: 'badge-experimental',
+  demo: 'badge-demo',
+  demoPeople: 'badge-demo',
+  real: 'badge-real',
+  replay: 'badge-replay',
+  temp: 'badge-temp',
+  approx: 'badge-approx',
+  illustrative: 'badge-temp',
 };
 
 export default function Badge({ type, children, title }) {
-  const t = TYPES[type] ?? TYPES.demo;
+  const { t } = useLang();
+  const known = type in CLS;
   return (
-    <span className={`badge ${t.cls}`} title={title}>
-      {children ?? t.label}
+    <span className={`badge ${CLS[known ? type : 'demo']}`} title={title}>
+      {children ?? t(`badge.${known ? type : 'demo'}`)}
     </span>
   );
 }

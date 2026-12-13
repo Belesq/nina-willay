@@ -29,6 +29,7 @@ import BayesView from './BayesView.jsx';
 import CannotDoYet from './CannotDoYet.jsx';
 import { ExploratoryCheck, Credits, ValleyCover } from './AboutPanels.jsx';
 import { TabPanel } from './TabBar.jsx';
+import { rich, useLang } from '../i18n/index.jsx';
 
 const EXAMPLE_DECLARATIONS = loadExampleDeclarations(SATELLITE_KIND);
 const NO_HOTSPOTS = [];
@@ -41,14 +42,14 @@ const { fetchHourly, dailySummary, crossCheck } = engine;
 const optional = (name) => engine[name];
 const applyCommunityObservations = optional('applyCommunityObservations');
 const simulateSpread = optional('simulateSpread');
-const ADJUSTMENT_LABEL = optional('COMMUNITY_ADJUSTMENT_LABEL') ?? 'community-adjusted, experimental';
 
 const DAYS = [
-  { offset: 0, label: 'Today' },
-  { offset: 1, label: 'Tomorrow (forecast)' },
+  { offset: 0, key: 'dash.today' },
+  { offset: 1, key: 'dash.tomorrow' },
 ];
 
 export default function Dashboard({ tab = 'today', onStatus }) {
+  const { t, lang } = useLang();
   const [selectedId, setSelectedId] = useState(COMMUNITIES[0].id);
   const community = COMMUNITIES.find((c) => c.id === selectedId);
   const [weather, setWeather] = useState(null);
@@ -104,7 +105,7 @@ export default function Dashboard({ tab = 'today', onStatus }) {
       .catch((e) => {
         if (!alive) return;
         setError(e.message || 'Weather request failed');
-        appendLog({ type: 'weather_failed', community: community.name, text: `Weather request failed: ${e.message || 'unknown error'}` });
+        appendLog({ type: 'weather_failed', community: community.name, text: t('dash.weatherFailedLog', { error: e.message || '?' }) });
       });
     return () => {
       alive = false;
@@ -129,24 +130,23 @@ export default function Dashboard({ tab = 'today', onStatus }) {
       {error ? (
         <div className="error-box" role="alert">
           <p>
-            <strong>Could not load weather from Open-Meteo</strong> for {community.name}: {error}. No indicator, window or
-            message is shown, because Nina Willay does not guess weather.
+            <strong>{t('dash.weatherErrorTitle')}</strong>{t('dash.weatherErrorBody', { name: community.name, error })}
           </p>
-          <button type="button" className="btn" onClick={retry}>Try again</button>
+          <button type="button" className="btn" onClick={retry}>{t('dash.tryAgain')}</button>
         </div>
       ) : weather && !summary ? (
-        <p className="error" role="alert">No hourly data for this day in the weather response.</p>
+        <p className="error" role="alert">{t('dash.noHourly')}</p>
       ) : (
-        <p className="meta" aria-live="polite">Loading weather for {community.name}…</p>
+        <p className="meta" aria-live="polite">{t('dash.loadingWeather', { name: community.name })}</p>
       )}
     </div>
   );
   const communityBar = (headingId, extra) => (
     <section className="panel col-12" aria-labelledby={headingId}>
       <h2 id={headingId}>
-        Community <Badge type="approx" /> <Badge type="demo">Demo communities</Badge>
+        {t('dash.community')} <Badge type="approx" /> <Badge type="demo">{t('dash.demoCommunities')}</Badge>
       </h2>
-      <p className="sub">Five pilot communities in the Sacred Valley (approximate district-capital coordinates). The choice is shared by all tabs.</p>
+      <p className="sub">{t('dash.communitySub')}</p>
       <CommunitySelector communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} />
       {extra}
     </section>
@@ -159,7 +159,7 @@ export default function Dashboard({ tab = 'today', onStatus }) {
           <>
             {COMMUNITIES_SOURCE && (
               <p className="meta">
-                Coordinates: district capitals, not the fields where people burn. Source:{' '}
+                {t('dash.coordsNote')}{' '}
                 {COMMUNITIES_SOURCE.url ? (
                   <a href={COMMUNITIES_SOURCE.url} target="_blank" rel="noopener noreferrer">{COMMUNITIES_SOURCE.label}</a>
                 ) : (
@@ -168,20 +168,20 @@ export default function Dashboard({ tab = 'today', onStatus }) {
                 .
               </p>
             )}
-            <div className="row" role="group" aria-label="Choose the day">
+            <div className="row" role="group" aria-label={t('dash.chooseDay')}>
               <div className="tabs" style={{ margin: 0 }}>
                 {DAYS.map((d) => (
                   <button key={d.offset} type="button" aria-pressed={dayOffset === d.offset} onClick={() => setDayOffset(d.offset)}>
-                    {d.label}
+                    {t(d.key)}
                   </button>
                 ))}
               </div>
-              {summary?.isForecast && <span className="meta">Forecast: less certain than today.</span>}
+              {summary?.isForecast && <span className="meta">{t('dash.forecastNote')}</span>}
             </div>
           </>
         ))}
         {!summary && weatherNotice}
-        <CycleRunner key={community.id} community={community} verifierContext={satellite ? { checks, sourceLabel: satellite.label } : undefined} />
+        <CycleRunner key={community.id} community={community} verifierContext={satellite ? { checks, sourceLabel: lang === 'es' && satellite.range ? t('sat.replayLabel', { range: satellite.range.replace(' to ', ' al ') }) : satellite.label } : undefined} />
         {summary && <RiskChart summary={summary} />}
         {summary && <ExplanationCard summary={summary} />}
       </TabPanel>
@@ -190,7 +190,7 @@ export default function Dashboard({ tab = 'today', onStatus }) {
         {!summary && weatherNotice}
         {summary && (
           <p className="col-12 meta tab-context">
-            Messages for <strong>{community.name}</strong>, {summary.dayOffset === 1 ? 'tomorrow' : 'today'} ({summary.date}). Change the community or day in the Today tab.
+            {rich(t('dash.tabContext', { name: community.name, day: t(summary.dayOffset === 1 ? 'dayWord.tomorrow' : 'dayWord.today'), date: summary.date }))}
           </p>
         )}
         {summary && <MessagesPanel summary={summary} />}
@@ -202,9 +202,9 @@ export default function Dashboard({ tab = 'today', onStatus }) {
       <TabPanel id="map" active={tab === 'map'}>
         <section className="panel col-12" aria-labelledby="map-h">
           <h2 id="map-h">
-            Map and burn declarations <Badge type="approx" /> <Badge type="demo">Demo communities</Badge>
+            {t('dash.mapTitle')} <Badge type="approx" /> <Badge type="demo">{t('dash.demoCommunities')}</Badge>
           </h2>
-          <p className="sub">Declare a planned burn by clicking on the map. Small dots are satellite hotspots; D = declared burn. Click a community to select it.</p>
+          <p className="sub">{t('dash.mapSub')}</p>
           <CommunitySelector communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} />
           <CommunityMap communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} picking={declaring} extraPoints={frameHotspots} visible={tab === 'map'}>
             <MapClickCatcher active={declaring} onPick={(p) => { setDraft(p); setDeclaring(false); }} />
@@ -225,16 +225,16 @@ export default function Dashboard({ tab = 'today', onStatus }) {
           />
           <div className="layer-toggles">
             <label>
-              <input type="checkbox" checked={showProtected} onChange={(e) => setShowProtected(e.target.checked)} /> Machupicchu Historic Sanctuary (SERNANP)
+              <input type="checkbox" checked={showProtected} onChange={(e) => setShowProtected(e.target.checked)} /> {t('dash.protectedToggle')}
             </label>
             {showProtected && protectedAreas && (
               <span className="meta">
-                Green dashed line. Source:{' '}
-                <a href={protectedAreas[0]?.sourceUrl ?? 'https://geoservidorperu.minam.gob.pe/'} target="_blank" rel="noopener noreferrer">SERNANP official boundary via MINAM Geoservidor</a>
-                , simplified for the web (~20 m). Declared burns within {NEAR_PROTECTED_KM} km get a “near protected area” note.
+                {t('dash.protectedSource')}{' '}
+                <a href={protectedAreas[0]?.sourceUrl ?? 'https://geoservidorperu.minam.gob.pe/'} target="_blank" rel="noopener noreferrer">{t('dash.protectedLink')}</a>
+                {t('dash.protectedRest', { km: NEAR_PROTECTED_KM })}
               </span>
             )}
-            {showProtected && !protectedAreas && !paError && <span className="meta">Loading boundary…</span>}
+            {showProtected && !protectedAreas && !paError && <span className="meta">{t('dash.loadingBoundary')}</span>}
             {paError && <span className="error" role="alert">{paError}</span>}
           </div>
         </section>
@@ -242,14 +242,14 @@ export default function Dashboard({ tab = 'today', onStatus }) {
           <SatellitePanel satellite={satellite} checks={checks} selectedId={hotspotId} onSelect={setHotspotId} community={community} />
         ) : (
           <section className="panel col-12" aria-labelledby="sat-h">
-            <h2 id="sat-h">Satellite hotspots vs declared burns</h2>
-            {satError ? <p className="error" role="alert">Could not load satellite data: {satError}</p> : <p className="meta" aria-live="polite">Loading satellite data…</p>}
+            <h2 id="sat-h">{t('dash.satTitle')}</h2>
+            {satError ? <p className="error" role="alert">{t('dash.satError', { error: satError })}</p> : <p className="meta" aria-live="polite">{t('dash.satLoading')}</p>}
           </section>
         )}
         <BayesView check={checks.find((c) => c.hotspot.id === hotspotId) ?? null} />
         {!summary && weatherNotice}
         {summary && typeof applyCommunityObservations === 'function' && (
-          <ObservationsPanel key={`${community.id}-${dayOffset}`} summary={summary} apply={applyCommunityObservations} label={ADJUSTMENT_LABEL} onResult={setObserved} />
+          <ObservationsPanel key={`${community.id}-${dayOffset}`} summary={summary} apply={applyCommunityObservations} onResult={setObserved} />
         )}
         {summary && typeof simulateSpread === 'function' && (
           <SpreadPanel key={`spread-${community.id}`} summary={summary} weather={weather} declarations={declarations} simulate={simulateSpread} result={spread} setResult={setSpread} communityDryDays={observed?.summary?.communityObservations?.observedDryDays ?? null} />

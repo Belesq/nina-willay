@@ -1,63 +1,62 @@
-import { TIME_LABEL } from '../engine/time.js';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { buildRadioScript, buildSMS } from '../engine/index.js';
 import { appendLog } from '../lib/auditLog.js';
+import { LANGS, useLang } from '../i18n/index.jsx';
 import Badge from './Badge.jsx';
 import SourceBadge from './SourceBadge.jsx';
 
-const LANGS = [
-  { id: 'en', label: 'English' },
-  { id: 'es', label: 'Español' },
-];
-
 export default function MessagesPanel({ summary }) {
-  const [lang, setLang] = useState('en');
+  const { t, lang: uiLang } = useLang();
+  // The script and SMS follow the interface language; the other language stays one click away.
+  const [lang, setLang] = useState(uiLang);
+  useEffect(() => setLang(uiLang), [uiLang]);
   const [copied, setCopied] = useState(null);
   const script = buildRadioScript(summary, lang);
-  const sms = buildSMS(summary);
+  const sms = buildSMS(summary, lang);
   const words = script.split(/\s+/).length;
 
   async function copy(kind, text) {
+    const what = t(kind === 'script' ? 'msg.radio' : 'msg.copySms').replace(/^Copy |^Copiar /, '');
     try {
       await navigator.clipboard.writeText(text);
-      setCopied(kind);
+      setCopied(what);
       setTimeout(() => setCopied(null), 1500);
     } catch {
       setCopied('error');
     }
-    appendLog({ type: 'message_copied', community: summary.community.name, text: `${kind} copied (${kind === 'Radio script' ? lang.toUpperCase() : 'SMS'})` });
+    appendLog({ type: 'message_copied', community: summary.community.name, text: t('msg.logCopied', { what, lang: lang.toUpperCase() }) });
   }
 
   return (
     <section className="panel col-12" aria-labelledby="msg-h">
-      <h2 id="msg-h">Messages <SourceBadge summary={summary} /> <Badge type="demo">Not sent</Badge></h2>
-      <p className="sub">Ready to read on community radio (~30 s) or send by SMS. Nothing is sent from this page. Hours are {TIME_LABEL}.</p>
+      <h2 id="msg-h">{t('msg.title')} <SourceBadge summary={summary} /> <Badge type="demo">{t('msg.notSent')}</Badge></h2>
+      <p className="sub">{t('msg.sub', { tz: t('time') })}</p>
 
-      <h3 style={{ fontSize: '.95rem', margin: '8px 0' }}>Radio script</h3>
-      <div className="tabs" role="tablist" aria-label="Radio script language">
+      <h3 style={{ fontSize: '.95rem', margin: '8px 0' }}>{t('msg.radio')}</h3>
+      <div className="tabs" role="group" aria-label={t('msg.scriptLang')}>
         {LANGS.map((l) => (
-          <button key={l.id} role="tab" type="button" aria-selected={lang === l.id} onClick={() => setLang(l.id)}>
-            {l.label}
+          <button key={l.id} type="button" lang={l.id} aria-pressed={lang === l.id} onClick={() => setLang(l.id)}>
+            {l.name}
           </button>
         ))}
-        <button type="button" role="tab" aria-selected="false" disabled title="Needs a native speaker recording">
-          Quechua (pending native speaker)
+        <button type="button" disabled title={t('msg.quechuaTitle')}>
+          {t('msg.quechua')}
         </button>
       </div>
-      <p className="script" role="tabpanel" lang={lang}>{script}</p>
+      <p className="script" lang={lang}>{script}</p>
       <div className="row">
-        <button className="btn-ghost" type="button" onClick={() => copy('Radio script', script)}>Copy script</button>
-        <span className="meta">{words} words · about {Math.round(words / 2.5)} s read aloud</span>
+        <button className="btn-ghost" type="button" onClick={() => copy('script', script)}>{t('msg.copyScript')}</button>
+        <span className="meta">{t('msg.words', { n: words, s: Math.round(words / 2.5) })}</span>
       </div>
 
       <h3 style={{ fontSize: '.95rem', margin: '16px 0 8px' }}>SMS</h3>
-      <p className="sms">{sms}</p>
+      <p className="sms" lang={lang}>{sms}</p>
       <div className="row">
-        <button className="btn-ghost" type="button" onClick={() => copy('SMS', sms)}>Copy SMS</button>
-        <span className="meta">{sms.length} characters{sms.length > 160 ? ' (more than 1 SMS)' : ' (1 SMS)'}</span>
+        <button className="btn-ghost" type="button" onClick={() => copy('sms', sms)}>{t('msg.copySms')}</button>
+        <span className="meta">{t('msg.chars', { n: sms.length })}{sms.length > 160 ? t('msg.moreSms') : t('msg.oneSms')}</span>
       </div>
-      <p className="meta" aria-live="polite">{copied === 'error' ? 'Copy failed: select the text manually.' : copied ? `${copied} copied.` : ''}</p>
-      <p className="meta">SMS and calls are only sent with prior consent. No phone numbers are stored in this app.</p>
+      <p className="meta" aria-live="polite">{copied === 'error' ? t('msg.copyFailed') : copied ? t('msg.copied', { what: copied }) : ''}</p>
+      <p className="meta">{t('msg.consent')}</p>
     </section>
   );
 }

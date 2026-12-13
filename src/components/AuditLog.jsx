@@ -1,11 +1,12 @@
-import { fmtDateTime, TIME_LABEL } from '../engine/time.js';
+import { fmtDateTime } from '../engine/time.js';
 import { useEffect, useState } from 'react';
 import { readLog, clearLog } from '../lib/auditLog.js';
+import { useLang } from '../i18n/index.jsx';
 import Badge from './Badge.jsx';
 
 export default function AuditLog() {
+  const { t } = useLang();
   const [log, setLog] = useState(readLog);
-
   useEffect(() => {
     const on = () => setLog(readLog());
     window.addEventListener('ninawillay:log', on);
@@ -18,13 +19,10 @@ export default function AuditLog() {
 
   return (
     <section className="panel col-12" aria-labelledby="log-h">
-      <h2 id="log-h">Audit log <Badge type="demo">Demo · this browser only</Badge></h2>
-      <p className="sub">
-        Every cycle and message action is recorded with a timestamp so decisions can be reviewed later. Stored only in this
-        browser's localStorage; nothing is sent to a server. Times in {TIME_LABEL}.
-      </p>
+      <h2 id="log-h">{t('log.title')} <Badge type="demo">{t('log.badge')}</Badge></h2>
+      <p className="sub">{t('log.sub', { tz: t('time') })}</p>
       {log.length === 0 ? (
-        <p className="empty">No entries yet. Press “Run today's cycle now”.</p>
+        <p className="empty">{t('log.empty')}</p>
       ) : (
         <ol className="log">
           {log.map((e, i) => (
@@ -36,8 +34,8 @@ export default function AuditLog() {
         </ol>
       )}
       <div className="row" style={{ marginTop: 10 }}>
-        <button className="btn-ghost" type="button" onClick={clearLog} disabled={!log.length}>Clear log</button>
-        <span className="meta">{log.length} entries</span>
+        <button className="btn-ghost" type="button" onClick={clearLog} disabled={!log.length}>{t('log.clear')}</button>
+        <span className="meta">{t('log.entries', { n: log.length })}</span>
       </div>
     </section>
   );

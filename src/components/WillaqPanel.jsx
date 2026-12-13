@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
-import { TIME_LABEL } from '../engine/time.js';
+import { useLang } from '../i18n/index.jsx';
 import { appendLog } from '../lib/auditLog.js';
 import Badge from './Badge.jsx';
 
 // FICTIONAL DEMO PEOPLE. No real names, no phone numbers.
+// g = grammatical gender, only for the Spanish word "ficticio/ficticia".
 const WILLAQ = {
-  calca: { primary: 'Rosa Q. (fictional)', backup: 'Julián M. (fictional)' },
-  pisac: { primary: 'Elena T. (fictional)', backup: 'Hugo C. (fictional)' },
-  urubamba: { primary: 'Martín Y. (fictional)', backup: 'Nilda P. (fictional)' },
-  ollantaytambo: { primary: 'Teresa H. (fictional)', backup: 'Raúl S. (fictional)' },
-  chinchero: { primary: 'Felipe A. (fictional)', backup: 'Lucía V. (fictional)' },
+  calca: { primary: ['Rosa Q.', 'f'], backup: ['Julián M.', 'm'] },
+  pisac: { primary: ['Elena T.', 'f'], backup: ['Hugo C.', 'm'] },
+  urubamba: { primary: ['Martín Y.', 'm'], backup: ['Nilda P.', 'f'] },
+  ollantaytambo: { primary: ['Teresa H.', 'f'], backup: ['Raúl S.', 'm'] },
+  chinchero: { primary: ['Felipe A.', 'm'], backup: ['Lucía V.', 'f'] },
 };
 
 const DEMO_TIMEOUT_S = 45;
@@ -34,8 +35,11 @@ const save = (all) => {
 //                               ↘ waiting_backup → confirmed_backup
 //                                                ↘ unconfirmed
 export default function WillaqPanel({ summary }) {
+  const { t } = useLang();
   const c = summary.community;
-  const people = WILLAQ[c.id] ?? { primary: 'Willaq (fictional)', backup: 'Backup (fictional)' };
+  const raw = WILLAQ[c.id] ?? { primary: ['Willaq', 'm'], backup: [t('willaq.backup'), 'm'] };
+  const named = ([n, g]) => `${n} (${t(`willaq.fictional.${g}`)})`;
+  const people = { primary: named(raw.primary), backup: named(raw.backup) };
   const stateKey = `${c.id}:${summary.date}`;
   const [all, setAll] = useState(load);
   const [now, setNow] = useState(Date.now());
@@ -60,26 +64,26 @@ export default function WillaqPanel({ summary }) {
   useEffect(() => {
     if (!st.status.startsWith('waiting') || now < st.deadline) return;
     if (st.status === 'waiting_primary') {
-      log(`No confirmation from ${people.primary} within ${DEMO_TIMEOUT_S} s (demo) → escalated to backup ${people.backup}`);
+      log(t('willaq.logNoPrimary', { p: people.primary, s: DEMO_TIMEOUT_S, b: people.backup }));
       update({ ...st, status: 'waiting_backup', deadline: Date.now() + DEMO_TIMEOUT_S * 1000 });
     } else {
-      log(`No confirmation from backup ${people.backup} either → flag: contact the community authority directly`);
+      log(t('willaq.logNoBackup', { b: people.backup }));
       update({ ...st, status: 'unconfirmed' });
     }
   }, [now]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function assign() {
-    log(`Message for ${summary.date} assigned to Willaq ${people.primary} (backup: ${people.backup})`);
+    log(t('willaq.logAssigned', { date: summary.date, p: people.primary, b: people.backup }));
     update({ status: 'waiting_primary', assignedAt: Date.now(), deadline: Date.now() + DEMO_TIMEOUT_S * 1000 });
     setNow(Date.now());
   }
   function confirm() {
     const who = st.status === 'waiting_primary' ? people.primary : people.backup;
-    log(`${who} marked the message as received & shared`);
+    log(t('willaq.logConfirmed', { who }));
     update({ ...st, status: st.status === 'waiting_primary' ? 'confirmed_primary' : 'confirmed_backup', confirmedAt: Date.now() });
   }
   function reset() {
-    log('Willaq demo reset');
+    log(t('willaq.logReset'));
     update({ status: 'idle' });
   }
 
@@ -87,32 +91,29 @@ export default function WillaqPanel({ summary }) {
   const active = st.status === 'waiting_primary' ? 'primary' : st.status === 'waiting_backup' ? 'backup' : null;
 
   const STATUS = {
-    idle: { cls: 'muted', text: 'Not sent yet' },
-    waiting_primary: { cls: 'wait', text: `Waiting for ${people.primary} · auto-escalates in ${remaining} s` },
-    waiting_backup: { cls: 'wait', text: `Escalated: waiting for backup ${people.backup} · ${remaining} s left` },
-    confirmed_primary: { cls: 'ok', text: `Received & shared by ${people.primary}` },
-    confirmed_backup: { cls: 'ok', text: `Received & shared by backup ${people.backup}` },
-    unconfirmed: { cls: 'bad', text: 'Not confirmed by anyone: contact the community authority directly' },
+    idle: { cls: 'muted', text: t('willaq.idle') },
+    waiting_primary: { cls: 'wait', text: t('willaq.waitingPrimary', { p: people.primary, s: remaining }) },
+    waiting_backup: { cls: 'wait', text: t('willaq.waitingBackup', { b: people.backup, s: remaining }) },
+    confirmed_primary: { cls: 'ok', text: t('willaq.confirmedPrimary', { p: people.primary }) },
+    confirmed_backup: { cls: 'ok', text: t('willaq.confirmedBackup', { b: people.backup }) },
+    unconfirmed: { cls: 'bad', text: t('willaq.unconfirmed') },
   }[st.status];
 
   return (
     <section className="panel col-12" aria-labelledby="willaq-h">
       <h2 id="willaq-h">
-        Willaq messengers <Badge type="demoPeople">Fictional demo people</Badge>
+        {t('willaq.title')} <Badge type="demoPeople">{t('willaq.badge')}</Badge>
       </h2>
-      <p className="sub">
-        A Willaq (“the one who tells”) is a community messenger who passes the day's message on by voice. If they don't
-        confirm in time, it escalates to a backup. Demo timer: {DEMO_TIMEOUT_S} s (a real deployment would use hours). Message hours are {TIME_LABEL}.
-      </p>
+      <p className="sub">{t('willaq.sub', { s: DEMO_TIMEOUT_S, tz: t('time') })}</p>
       <div className="willaq-grid">
         {[
-          ['primary', 'Assigned today', people.primary],
-          ['backup', 'Backup', people.backup],
+          ['primary', t('willaq.assigned'), people.primary],
+          ['backup', t('willaq.backup'), people.backup],
         ].map(([role, label, name]) => (
           <div key={role} className={`willaq-card ${active === role ? 'active' : ''}`}>
             <span className="meta">{label}</span>
             <strong>{name}</strong>
-            <span className="meta">No phone number stored</span>
+            <span className="meta">{t('willaq.noPhone')}</span>
           </div>
         ))}
       </div>
@@ -124,17 +125,14 @@ export default function WillaqPanel({ summary }) {
       )}
       <div className="row">
         {st.status === 'idle' && (
-          <button className="btn" type="button" onClick={assign}>Send {summary.dayOffset === 1 ? "tomorrow's" : "today's"} message to the Willaq</button>
+          <button className="btn" type="button" onClick={assign}>{t(summary.dayOffset === 1 ? 'willaq.sendTomorrow' : 'willaq.sendToday')}</button>
         )}
         {active && (
-          <button className="btn" type="button" onClick={confirm}>Mark as received &amp; shared ({active === 'primary' ? people.primary : people.backup})</button>
+          <button className="btn" type="button" onClick={confirm}>{t('willaq.mark', { who: active === 'primary' ? people.primary : people.backup })}</button>
         )}
-        {st.status !== 'idle' && <button className="btn-ghost" type="button" onClick={reset}>Reset demo</button>}
+        {st.status !== 'idle' && <button className="btn-ghost" type="button" onClick={reset}>{t('willaq.reset')}</button>}
       </div>
-      <p className="meta">
-        A confirmation proves the message was received and shared, not that everyone understood it. Every step is recorded in
-        the audit log.
-      </p>
+      <p className="meta">{t('willaq.note')}</p>
     </section>
   );
 }

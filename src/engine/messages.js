@@ -13,7 +13,12 @@ const dryPhrase = (summary, lang) =>
 const pad = (h) => `${String(h).padStart(2, '0')}:00`;
 const windowText = (w) => `${pad(w.start)}–${pad(w.end)}`;
 
-export function buildCard(summary) {
+const DISCLAIMER_ES = 'Indicador experimental. No garantiza seguridad. Siga las normas y a las autoridades locales.';
+export const LEVEL_ES = { Low: 'Bajo', Moderate: 'Moderado', High: 'Alto', 'Very high': 'Muy alto', Unknown: 'Sin datos' };
+export const levelName = (level, lang = 'en') => (lang === 'es' ? LEVEL_ES[level] ?? level : level);
+
+export function buildCard(summary, lang = 'en') {
+  if (lang === 'es') return buildCardEs(summary);
   const { windows, postpone, peak } = summary;
   return {
     status: postpone ? `Postpone burning ${dayWord(summary, 'en')}` : 'Lower relative risk hours available',
@@ -40,6 +45,36 @@ export function buildCard(summary) {
     source: summary.source,
     fetchedAt: summary.fetchedAt,
     disclaimer: DISCLAIMER,
+  };
+}
+
+function buildCardEs(summary) {
+  const { windows, postpone, peak } = summary;
+  return {
+    status: postpone ? `Posponga la quema ${dayWord(summary, 'es')}` : 'Hay horas de menor riesgo relativo',
+    variables: [
+      { label: 'Días sin lluvia', value: dryDaysText(summary, 'es') },
+      { label: 'Viento máximo', value: peak ? `${peak.wind} km/h a las ${pad(peak.hour)}` : 'sin dato' },
+      { label: 'Humedad en el pico', value: peak?.rh != null ? `${peak.rh}%` : 'sin dato' },
+      { label: 'Indicador máximo', value: peak ? `${peak.score}/100 (${levelName(peak.level, 'es')})` : 'sin dato' },
+    ],
+    why: postpone
+      ? 'Entre las 06:00 y las 17:00 no hay un bloque de 2 horas o más con el indicador debajo de 45 y viento menor de 15 km/h.'
+      : `De ${windows.map(windowText).join(' y de ')} el indicador queda debajo de 45 y el viento debajo de 15 km/h.` +
+        (summary.afternoon.rises
+          ? ` En la tarde el indicador sube (promedio ${summary.afternoon.morningAvg} → ${summary.afternoon.afternoonAvg}${afternoonReasons(summary, 'es').replace(' (', '; ').replace(')', '')}).`
+          : ''),
+    uncertainty:
+      (summary.isForecast ? 'Es un pronóstico para mañana y puede cambiar. ' : '') + 'Los pesos son supuestos sin validar. El pronóstico puede cambiar, y el viento en el valle puede ser distinto al del pronóstico.' +
+      (summary.missing.length ? ` Datos que faltan: ${summary.missing.join('; ')}.` : ''),
+    advice: [
+      'Avise a sus vecinos y a la autoridad comunal antes de quemar.',
+      'Haga una línea cortafuego y tenga agua y herramientas listas.',
+      'Nunca deje la quema sola; pare si sube el viento.',
+    ],
+    source: summary.source,
+    fetchedAt: summary.fetchedAt,
+    disclaimer: DISCLAIMER_ES,
   };
 }
 
@@ -120,13 +155,20 @@ export function buildRadioScript(summary, lang = 'en') {
   return parts.join(' ');
 }
 
-export function buildSMS(summary) {
+export function buildSMS(summary, lang = 'en') {
   const name = summary.community.name;
+  const es = lang === 'es';
   if (summary.postpone) {
-    const why = postponeReasons(summary, 'en');
-    return `NINA WILLAY ${name} ${summary.date}: POSTPONE burning ${dayWord(summary, 'en')}.${why ? ` ${why[0].toUpperCase()}${why.slice(1)}.` : ''} Experimental, not a safety guarantee.`;
+    const why = postponeReasons(summary, lang);
+    const whyText = why ? ` ${why[0].toUpperCase()}${why.slice(1)}.` : '';
+    return es
+      ? `NINA WILLAY ${name} ${summary.date}: POSPONGA la quema ${dayWord(summary, 'es')}.${whyText} Experimental, no garantiza seguridad.`
+      : `NINA WILLAY ${name} ${summary.date}: POSTPONE burning ${dayWord(summary, 'en')}.${whyText} Experimental, not a safety guarantee.`;
   }
-  return `NINA WILLAY ${name} ${summary.date}: lower relative risk ${summary.windows.map(windowText).join(', ')}.${summary.afternoon.rises ? ' Avoid afternoon burning.' : ''} Warn neighbours, keep water. Experimental.`;
+  const w = summary.windows.map(windowText).join(', ');
+  return es
+    ? `NINA WILLAY ${name} ${summary.date}: menor riesgo relativo ${w}.${summary.afternoon.rises ? ' No queme en la tarde.' : ''} Avise a vecinos, tenga agua. Experimental.`
+    : `NINA WILLAY ${name} ${summary.date}: lower relative risk ${w}.${summary.afternoon.rises ? ' Avoid afternoon burning.' : ''} Warn neighbours, keep water. Experimental.`;
 }
 
 export function quechuaFragments(summary) {

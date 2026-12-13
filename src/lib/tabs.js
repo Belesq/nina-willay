@@ -1,9 +1,9 @@
-// The four tabs of the single-page app. One URL; the hash (#today, #communicate, #map, #about) picks the tab.
+// The four tabs of the single-page app (labels in src/i18n, key tabs.<id>). One URL; the hash (#today, #communicate, #map, #about) picks the tab.
 export const TABS = [
-  { id: 'today', label: 'Today', icon: '☀' },
-  { id: 'communicate', label: 'Communicate', icon: '📣' },
-  { id: 'map', label: 'Map & verify', icon: '🗺' },
-  { id: 'about', label: 'About', icon: 'ⓘ' },
+  { id: 'today', icon: '☀' },
+  { id: 'communicate', icon: '📣' },
+  { id: 'map', icon: '🗺' },
+  { id: 'about', icon: 'ⓘ' },
 ];
 
 export const DEFAULT_TAB = 'today';

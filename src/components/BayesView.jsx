@@ -1,7 +1,8 @@
-import { fmtDateTime, TIME_LABEL } from '../engine/time.js';
+import { fmtDateTime } from '../engine/time.js';
+import { rich, useLang } from '../i18n/index.jsx';
 import { useState } from 'react';
 import { posterior } from '../engine/index.js';
-import { levelOf } from './HotspotLayer.jsx';
+import { levelOf, reasonsFor } from './HotspotLayer.jsx';
 import Badge from './Badge.jsx';
 
 // Illustrative defaults from AGENTS.md (not calibrated).
@@ -22,9 +23,10 @@ function Slider({ id, label, help, value, onChange }) {
 }
 
 function Reasoning({ check }) {
+  const { t, lang } = useLang();
   const key = check.declared ? 'declared' : 'undeclared';
   const [v, setV] = useState(DEFAULTS[key]);
-  const evidence = check.declared ? 'a matching declaration was found' : 'no matching declaration was found';
+  const evidence = check.declared ? t('bayes.found') : t('bayes.notFound');
   const num = v.pE1 * v.prior;
   const den = num + v.pE0 * (1 - v.prior);
   const post = posterior(v.prior, v.pE1, v.pE0);
@@ -33,47 +35,45 @@ function Reasoning({ check }) {
   return (
     <>
       <p>
-        Selected hotspot: <strong>{fmtDateTime(check.hotspot.time)}</strong> ({TIME_LABEL}) ·{' '}
-        {check.declared ? 'planned (declared)' : 'undeclared'} · <i className="swatch" style={{ background: lvl.color }} /> {lvl.label}
+        {t('bayes.selected')} <strong>{fmtDateTime(check.hotspot.time)}</strong> ({t('time')}) ·{' '}
+        {check.declared ? t('hotspot.planned') : t('hotspot.undeclared')} · <i className="swatch" style={{ background: lvl.color }} /> {t(`conf.${lvl.id}.label`)}
       </p>
-      <ul className="meta">{check.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
+      <ul className="meta">{reasonsFor(check, t, lang).map((r) => <li key={r}>{r}</li>)}</ul>
       <p>
-        <strong>H1</strong> = uncontrolled fire · <strong>H0</strong> = controlled (planned) burn · <strong>E</strong> = {evidence}.
+        {rich(t('bayes.hyp', { e: evidence }))}
       </p>
       <div className="bayes-grid">
-        <Slider id="prior" label="P(H1)" help="Prior: share of hotspots here that are uncontrolled fires, before looking at declarations." value={v.prior} onChange={(x) => setV({ ...v, prior: x })} />
-        <Slider id="pe1" label="P(E|H1)" help={`If it is an uncontrolled fire, how likely is it that ${evidence}?`} value={v.pE1} onChange={(x) => setV({ ...v, pE1: x })} />
-        <Slider id="pe0" label="P(E|H0)" help={`If it is a planned burn, how likely is it that ${evidence}?`} value={v.pE0} onChange={(x) => setV({ ...v, pE0: x })} />
+        <Slider id="prior" label="P(H1)" help={t('bayes.priorHelp')} value={v.prior} onChange={(x) => setV({ ...v, prior: x })} />
+        <Slider id="pe1" label="P(E|H1)" help={t('bayes.pe1Help', { e: evidence })} value={v.pE1} onChange={(x) => setV({ ...v, pE1: x })} />
+        <Slider id="pe0" label="P(E|H0)" help={t('bayes.pe0Help', { e: evidence })} value={v.pE0} onChange={(x) => setV({ ...v, pE0: x })} />
       </div>
       <p className="formula">P(H1|E) = P(E|H1)·P(H1) / [ P(E|H1)·P(H1) + P(E|H0)·(1 − P(H1)) ]</p>
       <ol className="bayes-steps">
-        <li>Numerator: {f2(v.pE1)} × {f2(v.prior)} = {num.toFixed(3)}</li>
-        <li>Other branch: {f2(v.pE0)} × {f2(1 - v.prior)} = {(v.pE0 * (1 - v.prior)).toFixed(3)}</li>
-        <li>Denominator: {num.toFixed(3)} + {(v.pE0 * (1 - v.prior)).toFixed(3)} = {den.toFixed(3)}</li>
-        <li>Posterior: {num.toFixed(3)} / {den.toFixed(3)} = <strong>{f2(post)}</strong></li>
+        <li>{t('bayes.numerator')}: {f2(v.pE1)} × {f2(v.prior)} = {num.toFixed(3)}</li>
+        <li>{t('bayes.other')}: {f2(v.pE0)} × {f2(1 - v.prior)} = {(v.pE0 * (1 - v.prior)).toFixed(3)}</li>
+        <li>{t('bayes.denominator')}: {num.toFixed(3)} + {(v.pE0 * (1 - v.prior)).toFixed(3)} = {den.toFixed(3)}</li>
+        <li>{t('bayes.posterior')}: {num.toFixed(3)} / {den.toFixed(3)} = <strong>{f2(post)}</strong></li>
       </ol>
-      <div className="bayes-bar" role="img" aria-label={`Posterior probability of uncontrolled fire under these assumptions: ${f2(post)}`}>
+      <div className="bayes-bar" role="img" aria-label={t('bayes.bar', { p: f2(post) })}>
         <span style={{ width: `${post * 100}%` }} />
       </div>
       <p>
-        Under these assumptions, P(uncontrolled fire | evidence) = <strong>{Math.round(post * 100)}%</strong> (prior {Math.round(v.prior * 100)}%).
+        {rich(t('bayes.result', { p: Math.round(post * 100), prior: Math.round(v.prior * 100) }))}
       </p>
-      <button type="button" className="btn-ghost" onClick={() => setV(DEFAULTS[key])}>Reset to defaults</button>
+      <button type="button" className="btn-ghost" onClick={() => setV(DEFAULTS[key])}>{t('bayes.reset')}</button>
     </>
   );
 }
 
 export default function BayesView({ check }) {
+  const { t } = useLang();
   return (
     <section className="panel col-12" aria-labelledby="bayes-h">
       <h2 id="bayes-h">
-        Bayesian reasoning <Badge type="illustrative">Illustrative assumptions, not calibrated values</Badge>
+        {t('bayes.title')} <Badge type="illustrative">{t('bayes.badge')}</Badge>
       </h2>
-      <p className="sub">
-        How much should a declaration change what we believe about a hotspot? Move the sliders to see how the answer depends
-        on the assumptions.
-      </p>
-      {check ? <Reasoning key={check.hotspot.id + String(check.declared)} check={check} /> : <p className="empty">Select a hotspot (map or “Explain” in the table) to see the reasoning.</p>}
+      <p className="sub">{t('bayes.sub')}</p>
+      {check ? <Reasoning key={check.hotspot.id + String(check.declared)} check={check} /> : <p className="empty">{t('bayes.empty')}</p>}
     </section>
   );
 }

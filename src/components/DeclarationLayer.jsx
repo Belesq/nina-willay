@@ -1,5 +1,6 @@
 import L from 'leaflet';
 import { Marker, Tooltip, CircleMarker, useMapEvents } from 'react-leaflet';
+import { useLang } from '../i18n/index.jsx';
 
 const pad = (h) => `${String(h).padStart(2, '0')}:00`;
 
@@ -21,22 +22,23 @@ export function MapClickCatcher({ active, onPick }) {
 }
 
 export default function DeclarationLayer({ declarations, draft }) {
+  const { t } = useLang();
   return (
     <>
       {declarations.map((d) => (
         <Marker key={d.id} position={[d.lat, d.lon]} icon={declIcon(d.seed)} keyboard={false}>
           <Tooltip direction="top" offset={[0, -10]}>
-            Declared burn (DEMO){d.seed ? ' · example' : ''}
+            {t('decl.tooltip')}{d.seed ? t('decl.example') : ''}
             <br />
             {d.communityName} · {d.date} · {pad(d.start)}–{pad(d.end)}
             <br />
-            {d.type}
+            {t(`burnType.${d.type}`)}
           </Tooltip>
         </Marker>
       ))}
       {draft && (
         <CircleMarker center={[draft.lat, draft.lon]} radius={9} pathOptions={{ color: '#1d5fbf', dashArray: '3 3', weight: 2, fillOpacity: 0.15 }}>
-          <Tooltip permanent direction="top" offset={[0, -8]}>New declaration</Tooltip>
+          <Tooltip permanent direction="top" offset={[0, -8]}>{t('decl.new')}</Tooltip>
         </CircleMarker>
       )}
     </>
