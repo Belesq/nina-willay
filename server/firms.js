@@ -25,7 +25,8 @@ function parse(csv) {
 }
 
 /** Framework-free handler: { method } + deps { key, fetchImpl, now } → { status, headers, body }. */
-export async function firmsHandler(req, { key = process.env.FIRMS_MAP_KEY, fetchImpl = fetch, now = Date.now } = {}) {
+export async function firmsHandler(req, { key: rawKey = process.env.FIRMS_MAP_KEY, fetchImpl = fetch, now = Date.now } = {}) {
+  const key = (rawKey ?? '').trim(); // values pasted into dashboards often carry a trailing newline
   const headers = { 'Cache-Control': `public, s-maxage=${CACHE_S}, stale-while-revalidate=600` };
   if (req.method !== 'GET') return { status: 405, headers: { 'Cache-Control': 'no-store' }, body: { ok: false, error: 'method not allowed' } };
   if (memo && now() - memo.at < CACHE_S * 1000) return { status: 200, headers, body: memo.body };
