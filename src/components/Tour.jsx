@@ -6,11 +6,11 @@ const STEP_MS = 6500;
 const STOPS = [
   { tab: 'about', sel: '.why' },
   { tab: 'today', sel: '.mode-switch' },
-  { tab: 'today', sel: '.today-headline, section:has(#chart-h)' },
+  { tab: 'today', sel: '.today-headline, .trust-panel' },
   { tab: 'today', sel: '.prob-panel, section:has(#ind-h)' },
   { tab: 'communicate', sel: 'section:has(#msg-h), section:has(#phone-h)' },
   { tab: 'communicate', sel: 'section:has(#tglive-h)' },
-  { tab: 'communicate', sel: 'section:has(#willaq-h)' },
+  { tab: 'today', sel: '.who-uses, .simple-toggle' },
   { tab: 'map', sel: 'section:has(#map-h), .firms-live' },
   { tab: 'map', sel: '.point-hint, .point-panel' },
   { tab: 'about', sel: 'article:has(#cdy-h), section:has(#check-h)' },

@@ -10,6 +10,8 @@ Community-level fire **prevention before ignition** for rural Andean communities
 
 *We don't ignore rural reality: we make fire-weather legible, warnings verifiable, and coordination possible before the first match.*
 
+**No chatbot, no machine translation: readable rules, a model tested on unseen data, native-speaker voice, a trusted human messenger and proof of delivery — by app, Telegram, SMS or a voice call to a basic phone.**
+
 ## 2. Why it matters
 
 - In Peru, agricultural burning is an everyday farming tool for clearing fields and renewing pastures. SERFOR told Congress that **98% of forest fires come from uncontrolled agricultural burns** [S1]. The Ministry of Environment (MINAM) words it differently: 98% are caused by **human action** [S4].
@@ -67,6 +69,12 @@ Only what was built in the 24 hours is judged, so here is what the app does. ✅
 | Probability of a satellite fire detection within 10 km (v0.3), pre-registered, trained 2023–2025, tested once on 2026 | ✅ |
 | Live NASA FIRMS detections (last 48 h) on the map, through a server-side proxy that keeps the key secret | ✅ |
 | Tap any point on the map (for example a field): weather, hours to avoid fire, indices, slope and estimated dry-grass moisture, rounded to 0.01° and never stored | ✅ |
+| **Real voice call and SMS** (Twilio trial): consented numbers only (Telegram /llamada 📞 button or a CLI script), Quechua recording or short Spanish speech, "press 1 if you heard it" recorded as ✅ with a validated Twilio signature | ✅ (trial: verified numbers only) |
+| Delivery proof per channel (Telegram / voice / SMS) in the public log, counts only | ✅ |
+| "Did we get yesterday right?": yesterday's forecast vs what happened, pre-registered rule, running record with misses included | ✅ |
+| "Why" line (hour, gust, humidity in plain words) in every message: web, Telegram, radio, SMS and voice | ✅ |
+| "A similar day" from the 2023–2026 seasons (historical context) and "What the community sees" (anonymous Willaq signs from Telegram) | ✅ |
+| "Who uses what?" strip, **Simple mode** (/simple: big text, one action, audio button, pictograms) and an illustrative physics explainer with today's real data | ✅ |
 
 Rough but working beats polished but fake: every screen is labelled **REAL DATA**, **HISTORICAL REPLAY**, **DEMO PEOPLE / DEMO DATA**, **TEMP AUDIO**, **EXPERIMENTAL** or **ILLUSTRATIVE SIMULATION**.
 
@@ -110,6 +118,8 @@ The web app needs no API keys. Only the scripts in `scripts/` (FIRMS download, T
 
 - **Architecture:** Vite + React + react-leaflet web app, deployed on Vercel from GitHub. Weather is fetched from Open-Meteo in the browser. FIRMS hotspots are a JSON file in the repo (historical replay). The web app keeps declarations and logs in localStorage. The Telegram channel runs as Vercel functions in `/api` (`telegram`, `daily`, `escalate`, `log`) with an Upstash Redis store; they import the same `src/engine` code, so the bot and the web show identical numbers.
 - **No LLM is needed.** Rules and templates produce every message, so the core cannot fail on a quota.
+- **Channels:** the web app; the Telegram bot (05:00 alert to the Willaq, /calca, /aviso, /llamada); a voice call and an SMS through Twilio (`api/call.js`, `api/sms.js`, CRON_SECRET-protected; the daily cron calls registered numbers after Telegram). The call plays the native Quechua recording when it exists (`scripts/import_audio.mjs`), otherwise short Spanish speech; pressing 1 posts to `api/voice-ack.js`, which validates `X-Twilio-Signature` and records ✅ on channel "voz". Phone numbers live only in Redis (30 days, /stop deletes them) and never leave the server except to Twilio.
+- **Trust checks:** `/api/yesterday` compares the 05:00 forecast (stored by the cron, or rebuilt from the Open-Meteo Previous Runs API) with Open-Meteo's best estimate of what happened, using the rule pre-registered in `docs/VALIDATION.md` (gust ±10 km/h, minimum humidity ±10 points, avoid-hours overlap ≥ 0.5). First record: 3–17 of 30 days depending on the community; gusts are the weak point.
 - **Daily cycle:** in the web app it runs by itself once per Cusco calendar day, the first time the app is opened, and the **Run today's cycle** button works at any time. The Telegram alert is computed on the server every morning: a Vercel cron calls `/api/daily` at 10:00 UTC (05:00 Lima). On the Hobby plan, Vercel runs crons once a day and may fire them any time within that hour. A GitHub Actions workflow calls `/api/escalate` every 30 minutes (scheduled runs can be delayed).
 - **Data:** Open-Meteo hourly forecast (CC BY 4.0, non-commercial free tier) [S23]; NASA FIRMS VIIRS 375 m hotspots, historical replay 1 Sep–12 Dec 2026 (671 detections) [S24]. Live detections from the last 48 h also come from FIRMS through `api/firms.js` (VIIRS NRT, cached 3 h; only position, time and confidence reach the browser). The replay was last refreshed on 12 Dec 2026; `scripts/fetch_firms.mjs` and `.github/workflows/firms.yml` can refresh it with a NASA FIRMS MAP_KEY (not configured in this repo; the live layer uses a key stored only in the Vercel server environment); five prototype locations (approximate district coordinates) in the Sacred Valley / Calca area (Calca, Pisac, Urubamba, Ollantaytambo, Chinchero).
 - **Risk indicator (experimental, weights are unvalidated assumptions):**
