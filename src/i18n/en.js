@@ -483,8 +483,11 @@ export default {
   },
   willaq: {
     title: 'Willaq messengers',
-    badge: 'Fictional demo people',
+    badge: 'Demo',
     fictional: { f: 'fictional', m: 'fictional' },
+    primaryDemo: 'Willaq #1 – {name} (demo)',
+    backupDemo: 'Backup Willaq (demo)',
+    realFlow: 'The real flow is in the LIVE block (Telegram/call/SMS).',
     sub: "A Willaq (“the one who tells”) is a community messenger who passes the day's message on by voice. If they don't confirm in time, it escalates to a backup. Demo timer: {s} s (a real deployment would use hours). Message hours are {tz}.",
     assigned: 'Assigned today',
     backup: 'Backup',
@@ -509,7 +512,7 @@ export default {
   a5: {
     title: 'Printable card (A5)',
     use: '<b>What it is for:</b> print it and put it up at the community hall, the Tambo or the radio station, so people without a phone or internet also see today’s hours.',
-    sub: "For the community notice board or the Willaq's pocket. Icon-first: 24-hour clock in {tz} (red = avoid fire, green = lowest spread, information only), wind strokes (1–3 by intensity), humidity drop (full / half / empty) and a 3-step checklist.",
+    sub: "For the community notice board or the Willaq's pocket. Icon-first: 24-hour clock in {tz} (red = avoid fire, grey = other hours, not a permit), wind strokes (1–3 by intensity), humidity drop (full / half / empty) and a 3-step checklist.",
     alt: 'Printable card preview for {name}, {date}',
     download: 'Download printable card (SVG, A5)',
     wind: 'Wind strokes: 1 = under 15 km/h, 2 = 15–25 km/h, 3 = 25 km/h or more (max between 06:00 and 17:00).',

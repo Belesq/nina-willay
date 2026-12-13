@@ -482,8 +482,11 @@ export default {
   },
   willaq: {
     title: 'Mensajeros Willaq',
-    badge: 'Personas demo ficticias',
+    badge: 'Demo',
     fictional: { f: 'ficticia', m: 'ficticio' },
+    primaryDemo: 'Willaq #1 – {name} (demo)',
+    backupDemo: 'Willaq de respaldo (demo)',
+    realFlow: 'El flujo real está en el bloque EN VIVO (Telegram/llamada/SMS).',
     sub: 'Un Willaq (“el que avisa”) es un mensajero de la comunidad que pasa el mensaje del día de boca en boca. Si no confirma a tiempo, el aviso pasa a un suplente. Temporizador demo: {s} s (en uso real serían horas). Las horas del mensaje están en {tz}.',
     assigned: 'Asignado hoy',
     backup: 'Suplente',
@@ -508,7 +511,7 @@ export default {
   a5: {
     title: 'Tarjeta para imprimir (A5)',
     use: '<b>Para qué sirve:</b> imprímala y péguela en el local comunal, el Tambo o la radio, para que también vean las horas de hoy quienes no tienen celular ni internet.',
-    sub: 'Para la pizarra de la comunidad o el bolsillo del Willaq. Con íconos: reloj de 24 horas en {tz} (rojo = evite fuego, verde = menor propagación, solo información), rayas de viento (1–3 según la fuerza), gota de humedad (llena / media / vacía) y 3 pasos a seguir.',
+    sub: 'Para la pizarra de la comunidad o el bolsillo del Willaq. Con íconos: reloj de 24 horas en {tz} (rojo = evite fuego, gris = otras horas, no es un permiso), rayas de viento (1–3 según la fuerza), gota de humedad (llena / media / vacía) y 3 pasos a seguir.',
     alt: 'Vista previa de la tarjeta para {name}, {date}',
     download: 'Descargar tarjeta para imprimir (SVG, A5)',
     wind: 'Rayas de viento: 1 = menos de 15 km/h, 2 = 15–25 km/h, 3 = 25 km/h o más (máximo entre 06:00 y 17:00).',
