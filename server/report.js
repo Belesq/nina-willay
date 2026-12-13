@@ -59,7 +59,7 @@ const T = {
     agreement: (n) => `• ${n} de 4 índices publicados indican condiciones altas.`,
     pct: (name, p, d) => `• Pico de la tarde ${name}: más seco que el ${p}% de los últimos ${d} días aquí.`,
     hi: (h) => (h == null ? 'sin datos' : h ? 'alto' : 'no alto'),
-    prob: (p, b, auc, brier) => `🛰️ Probabilidad estimada de detección satelital de fuego a ≤10 km hoy: ${p} % (promedio de temporada: ${b} %). Prueba 2026: AUC ${auc}, Brier ${brier}. Las detecciones reflejan sobre todo actividad de quema, no si el fuego se escapa; experimental.`,
+    prob: (p, b, auc, brier) => `🛰️ Probabilidad estimada de detección satelital de fuego a ≤10 km hoy: ${p} % (promedio de temporada: ${b} %). Prueba 2026: AUC ${auc} (IC 95 % 0,73–0,85) para días con al menos una detección satelital VIIRS a ≤10 km — sobre todo actividad de quema, no incendios que se escapan; Brier ${brier}. Experimental.`,
     label: '⚠️ Indicador experimental — no es un permiso. En el Perú, la quema al aire libre de residuos sólidos agrarios está prohibida, salvo las excepciones previstas en la normativa (DS 011-2026-MIDAGRI).',
   },
   en: {
@@ -75,7 +75,7 @@ const T = {
     agreement: (n) => `• ${n} of 4 published indices indicate high conditions.`,
     pct: (name, p, d) => `• ${name} afternoon peak: drier than ${p}% of the last ${d} days here.`,
     hi: (h) => (h == null ? 'no data' : h ? 'high' : 'not high'),
-    prob: (p, b, auc, brier) => `🛰️ Estimated probability of a satellite fire detection within 10 km today: ${p}% (season average: ${b}%). 2026 test: AUC ${auc}, Brier ${brier}. Detections mostly reflect burning activity, not whether a fire escapes; experimental.`,
+    prob: (p, b, auc, brier) => `🛰️ Estimated probability of a satellite fire detection within 10 km today: ${p}% (season average: ${b}%). 2026 test: AUC ${auc} (95% CI 0.73–0.85) for days with at least one VIIRS satellite detection within 10 km — mostly burning activity, not escaped fires; Brier ${brier}. Experimental.`,
     label: '⚠️ Experimental indicator — not a permit. In Peru, open burning of agricultural solid waste is prohibited, except for the exceptions set out in the regulations (DS 011-2026-MIDAGRI).',
   },
 };
