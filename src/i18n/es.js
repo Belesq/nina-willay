@@ -490,7 +490,7 @@ export default {
       items: [
         '<b>Todavía no hay audio grabado en quechua.</b> El simulador de teléfono usa una voz sintética en español o silencio (etiquetado AUDIO TEMPORAL). Solo contarán grabaciones de hablantes nativos. La traducción automática no se presenta como confiable.',
         '<b>El nombre del proyecto</b> (“nina” = fuego, “willay” = avisar) todavía debe confirmarlo un hablante nativo.',
-        '<b>La interfaz, el guion de radio, el SMS y la tarjeta A5 están en inglés y español.</b> El texto en español todavía no se revisó con líderes comunales.',
+        '<b>La interfaz, el guion de radio, el SMS y la tarjeta A5 están en inglés y español.</b> El texto en español se escribió con ayuda de IA y todavía no se revisó con líderes comunales.',
       ],
     },
     sims: {

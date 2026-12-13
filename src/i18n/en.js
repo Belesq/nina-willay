@@ -491,7 +491,7 @@ export default {
       items: [
         '<b>Quechua audio is not recorded yet.</b> The phone simulator plays a Spanish synthetic voice or silence instead (labelled TEMP AUDIO). Only recordings by native speakers will count. Machine translation is not presented as reliable.',
         '<b>The project name</b> (“nina” for fire, “willay” for to tell or warn) is still to be confirmed by a native speaker.',
-        '<b>The interface, radio script, SMS and A5 card are in English and Spanish.</b> The Spanish text has not been reviewed with community leaders yet.',
+        '<b>The interface, radio script, SMS and A5 card are in English and Spanish.</b> The Spanish text was written with AI help and has not been reviewed with community leaders yet.',
       ],
     },
     sims: {
