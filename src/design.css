@@ -630,3 +630,11 @@ img, svg, video, canvas { max-width: 100%; }
 @media (hover: hover) { .status-page .status-list > li:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(32,59,50,.1); } }
 .status-green .status-dot { animation: live-ping 2.2s var(--ease-out) infinite; }
 @media (prefers-reduced-motion: reduce) { .live-dot, .status-green .status-dot, .ack-pulse .ack-counter-line strong { animation: none !important; } }
+@media (max-width: 760px) {
+  .site-header .inner { row-gap: 10px; }
+  .brand h1 { font-size: 1.4rem; }
+  .brand { grid-column: 1 / -1; grid-row: 1; }
+  .header-actions { grid-column: 1 / -1; grid-row: 2; flex-wrap: wrap; justify-content: flex-start; }
+  .header-badges { grid-row: 3; }
+  .tabbar { grid-row: 4; }
+}
