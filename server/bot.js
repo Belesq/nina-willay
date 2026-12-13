@@ -1,4 +1,4 @@
-import { COMMUNITY_IDS, findCommunity, formatReport, todaySummary } from './report.js';
+import { COMMUNITY_IDS, findCommunity, formatReport, sendQuechuaAlert, todaySummary } from './report.js';
 import { BLOCKS, TX, langOf } from './texts.js';
 import { NOTICES_PER_CHAT_PER_DAY, RATE_LIMIT_PER_MIN } from './store.js';
 
@@ -54,7 +54,9 @@ export async function handleUpdate(update, deps) {
 
   async function report(cid) {
     try {
-      await say(formatReport(await summaryFor(cid), lang));
+      const summary = await summaryFor(cid);
+      await say(formatReport(summary, lang));
+      await sendQuechuaAlert(tg, chatId, summary, deps.recordedAudio);
       return 'report';
     } catch {
       await say(t.weatherError);

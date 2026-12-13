@@ -5,6 +5,27 @@ import { COMMUNITIES } from '../src/data/communities.js';
 import { avoidRanges } from '../src/lib/prevention.js';
 import { computeIndicators } from '../src/engine/indices.js';
 import { pct, probabilityFor } from '../src/lib/probability.js';
+import { RECORDED } from '../src/engine/messages.js';
+
+export const PUBLIC_URL = (process.env.APP_URL || 'https://nina-willay-five.vercel.app').replace(/\/+$/, '');
+
+/** The Quechua alert recording that matches today's level, or null if the native recording is not in the app yet. */
+export function quechuaAlertAudio(summary, recorded = RECORDED, baseUrl = PUBLIC_URL) {
+  const key = ['High', 'Very high'].includes(summary.peak?.level) ? 'alert_high' : 'alert_low';
+  return recorded.has(key) ? { key, url: `${baseUrl}/audio/${key}.mp3` } : null;
+}
+
+/** Sends the matching Quechua audio after a text report. Missing recording: nothing happens. Never throws. */
+export async function sendQuechuaAlert(tg, chatId, summary, recorded = RECORDED) {
+  const a = quechuaAlertAudio(summary, recorded);
+  if (!a) return false;
+  try {
+    await tg('sendAudio', { chat_id: Number(chatId), audio: a.url, caption: 'Aviso en quechua' });
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 // Same engine and same community coordinates as the web app, so the bot and the web show identical numbers.
 export const COMMUNITY_IDS = COMMUNITIES.map((c) => c.id);

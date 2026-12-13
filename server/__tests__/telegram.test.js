@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createFakeRedis } from './fakeRedis.js';
 import { createStore, TTL_S } from '../store.js';
 import { parseCallback, parseCommand, handleUpdate } from '../bot.js';
-import { avoidRanges, formatReport, todaySummary, COMMUNITIES } from '../report.js';
+import { avoidRanges, formatReport, quechuaAlertAudio, todaySummary, COMMUNITIES } from '../report.js';
 import { computeIndicators } from '../../src/engine/indices.js';
 import { pct, probabilityFor } from '../../src/lib/probability.js';
 import { buildLog, dailyHandler, escalateHandler, logHandler, telegramHandler } from '../handlers.js';
@@ -136,6 +136,42 @@ describe('secrets', () => {
     expect(redisConfig({ KV_REST_API_URL: 'u', KV_REST_API_TOKEN: 't' }).source).toBe('KV_REST_API');
     expect(redisConfig({ UPSTASH_REDIS_REST_URL: 'u', UPSTASH_REDIS_REST_TOKEN: 't' }).source).toBe('UPSTASH_REDIS_REST');
     expect(redisConfig({})).toBeNull();
+  });
+});
+
+describe('Quechua audio in Telegram', () => {
+  const auth = (deps) => ({ authorization: `Bearer ${deps.cronSecret}` });
+  it('sends nothing extra while the recordings are missing', async () => {
+    const { deps, sent } = setup();
+    await handleUpdate(msg('/start'), deps);
+    await handleUpdate(tap('sub:calca'), deps);
+    await handleUpdate(msg('/calca'), deps);
+    await dailyHandler({ method: 'GET', headers: auth(deps), query: {} }, deps);
+    expect(sent.some((s) => s.method === 'sendAudio')).toBe(false);
+  });
+  it('sends the matching recording after /calca and the daily alert, with the public URL and caption', async () => {
+    const { deps, sent } = setup();
+    deps.recordedAudio = new Set(['alert_high', 'alert_low']);
+    await handleUpdate(msg('/start'), deps);
+    await handleUpdate(tap('sub:calca'), deps);
+    await handleUpdate(msg('/calca'), deps);
+    await dailyHandler({ method: 'GET', headers: auth(deps), query: {} }, deps);
+    const audios = sent.filter((s) => s.method === 'sendAudio');
+    expect(audios).toHaveLength(2);
+    const expected = quechuaAlertAudio(summaryOf('calca'), deps.recordedAudio);
+    for (const a of audios) {
+      expect(a.payload).toEqual({ chat_id: CHAT, audio: expected.url, caption: 'Aviso en quechua' });
+      expect(a.payload.audio).toMatch(/^https:\/\/.+\/audio\/alert_(high|low)\.mp3$/);
+    }
+    // each audio follows its text message
+    const idx = sent.findIndex((s) => s.method === 'sendAudio');
+    expect(sent[idx - 1].method).toBe('sendMessage');
+  });
+  it('picks alert_high on High/Very high days and alert_low otherwise; only if that file exists', () => {
+    const both = new Set(['alert_high', 'alert_low']);
+    expect(quechuaAlertAudio({ peak: { level: 'Very high' } }, both, 'https://x').url).toBe('https://x/audio/alert_high.mp3');
+    expect(quechuaAlertAudio({ peak: { level: 'Moderate' } }, both, 'https://x').url).toBe('https://x/audio/alert_low.mp3');
+    expect(quechuaAlertAudio({ peak: { level: 'High' } }, new Set(['alert_low']))).toBeNull();
   });
 });
 

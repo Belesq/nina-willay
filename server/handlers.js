@@ -1,7 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import { addDays } from '../src/engine/time.js';
 import { alertButtons, handleUpdate } from './bot.js';
-import { COMMUNITY_IDS, findCommunity, formatReport, todaySummary } from './report.js';
+import { COMMUNITY_IDS, findCommunity, formatReport, sendQuechuaAlert, todaySummary } from './report.js';
 import { TX } from './texts.js';
 
 // Framework-free handlers: ({ method, headers, query, body }, deps) -> { status, headers?, body }.
@@ -72,6 +72,7 @@ export async function dailyHandler(req, deps) {
         text: `${TX[lang].dailyIntro}\n\n${formatReport(summary, lang)}`,
         reply_markup: alertButtons(TX[lang], alert.id),
       });
+      await sendQuechuaAlert(tg, chatId, summary, deps.recordedAudio);
       sent++;
     }
   }
