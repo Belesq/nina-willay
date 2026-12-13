@@ -38,8 +38,8 @@ export function a5Classification(summary) {
   const inWindow = (hr) => summary.windows.some((w) => hr >= w.start && hr < w.end);
   const hours = Array.from({ length: 24 }, (_, hr) => {
     const h = summary.hours.find((x) => limaHour(x.time) === hr);
-    if (inWindow(hr)) return 'lower';
-    // Daytime hours outside the lowest-spread window are 'avoid fire' (red), matching the text on the card.
+    // Farmer-facing: no lowest-spread hours. Daytime hours to avoid are red; everything else is neutral.
+    if (inWindow(hr)) return 'other';
     if (hr >= 6 && hr < 18) return 'higher';
     if (h?.risk.score != null && h.risk.score >= 45) return 'higher';
     return 'other';
@@ -54,16 +54,16 @@ export function a5Classification(summary) {
 // Card text in English and Spanish (the community copy is printed in the selected interface language).
 const A5_TEXT = {
   en: {
-    avoidAll: 'AVOID ANY FIRE USE TODAY', avoid: 'AVOID FIRE', ifFire: 'If fire is used anyway, lowest spread (information, not authorization):', title: 'Nina Willay card', hours: 'Hours: Cusco time (UTC−5)',
+    avoidAll: 'AVOID ANY FIRE USE TODAY', avoid: 'AVOID FIRE', ifFire: 'If fire is used anyway: firebreak, water, never alone, tell the Willaq. Not a permit.', title: 'Nina Willay card', hours: 'Hours: Cusco time (UTC−5)',
     experimental: 'EXPERIMENTAL', demo: 'DEMO DATA', real: 'REAL DATA, OPEN-METEO',
-    legendLow: 'lowest spread (not a permit)', legendHigh: 'avoid fire', legendNight: 'night / other',
+    legendLow: 'outside the avoid hours (not a permit)', legendHigh: 'avoid fire', legendNight: 'night / other',
     firebreak: 'Firebreak', willaq: 'Tell Willaq', water: 'Water + soil',
     disclaimer: 'Experimental indicator. Does not guarantee safety. Follow local rules and authorities.',
   },
   es: {
-    avoidAll: 'EVITE TODO USO DE FUEGO HOY', avoid: 'EVITE FUEGO', ifFire: 'Si se usa fuego de todos modos, menor propagación (información, no autorización):', title: 'Tarjeta Nina Willay', hours: 'Horas: hora de Cusco (UTC−5)',
+    avoidAll: 'EVITE TODO USO DE FUEGO HOY', avoid: 'EVITE FUEGO', ifFire: 'Si se usa fuego de todos modos: cortafuego, agua, nunca solo, avise al Willaq. No es un permiso.', title: 'Tarjeta Nina Willay', hours: 'Horas: hora de Cusco (UTC−5)',
     experimental: 'EXPERIMENTAL', demo: 'DEMO', real: 'DATOS REALES, OPEN-METEO',
-    legendLow: 'menor propagación (no es permiso)', legendHigh: 'evite fuego', legendNight: 'noche / otro',
+    legendLow: 'fuera de las horas a evitar (no es permiso)', legendHigh: 'evite fuego', legendNight: 'noche / otro',
     firebreak: 'Cortafuego', willaq: 'Avise al Willaq', water: 'Agua + tierra',
     disclaimer: 'Indicador experimental. No garantiza seguridad. Siga las normas y a las autoridades locales.',
   },
@@ -81,7 +81,7 @@ export function buildA5Svg(summary, lang = 'en', contact = null) {
   // Hours to avoid first; the lowest-spread hours only as a small secondary line.
   const all = avoidAllDay(summary);
   const status = all ? T.avoidAll : `${T.avoid} ${avoidRanges(summary).map(span).join(' · ')}`;
-  const secondary = all ? '' : `${T.ifFire} ${summary.windows.map(span).join(' · ')}`;
+  const secondary = all ? '' : T.ifFire;
   const cx = 74, cy = 90;
 
   const segs = hours
@@ -153,7 +153,6 @@ export function buildA5Svg(summary, lang = 'en', contact = null) {
   ${sun}
   ${moon}
   <g transform="translate(10 135)">
-    <rect width="5" height="4" fill="${GREEN}"/><text x="7" y="3.4" font-size="3.2" fill="${INK}">${T.legendLow}</text>
     <rect x="62" width="5" height="4" fill="${RED}"/><text x="69" y="3.4" font-size="3.2" fill="${INK}">${T.legendHigh}</text>
     <rect x="94" width="5" height="4" fill="${GREY}"/><text x="101" y="3.4" font-size="3.2" fill="${INK}">${T.legendNight}</text>
   </g>

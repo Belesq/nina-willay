@@ -8,9 +8,9 @@ Built for the Blind Spot Hackathon 2026 (24 hours, team of four).
 
 Community-level fire **prevention before ignition** for rural Andean communities: it turns weather, satellite and community information into localized, explainable alerts that say first when to avoid any fire use, and it records when a Willaq confirms the warning — live via Telegram; field test with volunteers on Dec 13 (results in [`docs/FIELD_TEST.md`](docs/FIELD_TEST.md)).
 
-*We don't ignore rural reality: we make fire-weather legible, warnings verifiable, and coordination possible before the first match.*
+*We don't ignore rural reality: we make fire-weather legible, warnings confirmable by the Willaq, and coordination possible before the first match.*
 
-**No chatbot, no machine translation: readable rules, a model tested on unseen data, native-speaker voice, a trusted human messenger and proof of delivery — by app, Telegram, SMS or a voice call to a basic phone.**
+**No generative AI in how the system runs (we used AI assistants to write the code, declared in [section 11](#11-ai-tools-used)), no machine translation: readable rules, a model tested on unseen data, a native-speaker voice (recording in progress), a trusted human messenger who confirms receiving (✅) and relaying (📢) the warning — by app, Telegram, SMS or a voice call to a basic phone. It does not verify that every household was reached.**
 
 ## 2. Why it matters
 
@@ -29,9 +29,11 @@ Every dry season Peru's wildfires make headlines; then the rains come, the camer
 
 ## 4. Who else is working on it
 
-Detection, warnings and response already have many actors: SENAMHI (regional fire-weather advisories), SERFOR and NASA FIRMS (detection), IGP (research and indicators), INDECI (emergency response). We use them as **data sources, not competitors**. In our search we found no documented public tool combining hourly local prevention alerts, offline relay and delivery confirmation (our hypothesis). Chile has a burn-notice system, but it requires registered property documents.
+Detection, warnings and response already have many actors: SENAMHI (regional fire-weather advisories), SERFOR and NASA FIRMS (detection), IGP (research and indicators), INDECI (emergency response). We use them as **data sources, not competitors**. In our search we found no documented public tool combining hourly local prevention alerts, offline relay and a Willaq confirmation of receipt and relay (our hypothesis). Chile has a burn-notice system, but it requires registered property documents.
 
-**What already exists in the communities.** Communities already warn each other — community radio, loudspeakers, assemblies, WhatsApp groups, rondas. Nina Willay does not replace them; it feeds them: the Willaq gets a verifiable hourly forecast at 05:00 and the system records that the warning arrived. What is missing is not a channel, it is hourly information and proof of delivery.
+**Same name, different tool.** NinaWillay (ninawillay.earth, Moquegua, NASA Space Apps 2026): historical fire-hotspot tracker for Peru 2002–2026 from NASA FIRMS (post-ignition monitoring, no hourly prevention, messenger or confirmation). Same name by coincidence; complementary.
+
+**What already exists in the communities.** Communities already warn each other — community radio, loudspeakers, assemblies, WhatsApp groups, rondas. Nina Willay does not replace them; it feeds them: the Willaq gets an hourly forecast at 05:00, confirms receiving the warning (✅) and states whether they relayed it (📢); this does not verify that it reached every household. What is missing is not a channel, it is hourly information and a record of what the Willaq received and relayed.
 
 Full audit with search terms, what we found and what would prove us wrong: [`docs/NEGLECT.md`](docs/NEGLECT.md).
 
@@ -50,8 +52,8 @@ Only what was built in the 24 hours is judged, so here is what the app does. ✅
 | The cycle runs by itself once per Cusco day when the app is opened (not a scheduled server job) | ✅ |
 | Explanation card (status, variables, why, source and time, uncertainty, advice) | ✅ |
 | Radio script (EN/ES) and SMS text | ✅ |
-| Phone simulator: the judges' preview of the real SMS and voice call (same text and script; TEMP audio; nothing is sent from this screen) | ✅ |
-| Willaq panel in the web app (assign, confirm, escalate): **simulated**, demo people | ✅ |
+| Phone simulator (SMS and voice call with transcript): **DEMO**, provisional Spanish audio (Quechua recording in progress), nothing is sent. Real voice/SMS: see the Twilio row below | ✅ |
+| Willaq panel in the web app (assign, confirm, escalate): **DEMO** roles; the real flow is Telegram/call/SMS | ✅ |
 | **Real** Willaq channel on Telegram: 05:00 alert, ✅ confirmation and 📢 relayed buttons, reminder at 2 h and escalation at 4 h, anonymous /aviso notices (max 3 per chat per day), public anonymous log in the app — tested by the team; field test with volunteers on Dec 13 | ✅ |
 | Printable A5 card (SVG download) | ✅ |
 | Audit log (localStorage, labelled demo) | ✅ |
@@ -62,7 +64,7 @@ Only what was built in the 24 hours is judged, so here is what the app does. ✅
 | Protected-area layer (Machupicchu Historic Sanctuary) with proximity warning | ✅ |
 | Illustrative fire-spread simulation | ✅ |
 | Optional "Use my location" (rounded to ~1 km, never stored) | ✅ |
-| Installable app; offline it shows the last saved alert, labelled as not live | ✅ |
+| Installable app; offline = the last saved alert, labelled as not live | ✅ |
 | "What Nina Willay cannot do yet" page, privacy note, REAL/DEMO badges | ✅ |
 | Exploratory backtest against the FIRMS replay (not a validation; see below) | ✅ |
 | Four published fire-weather indices beside v0.1, thresholds pre-registered before the backtest | ✅ |
@@ -70,7 +72,7 @@ Only what was built in the 24 hours is judged, so here is what the app does. ✅
 | Live NASA FIRMS detections (last 48 h) on the map, through a server-side proxy that keeps the key secret | ✅ |
 | Tap any point on the map (for example a field): weather, hours to avoid fire, indices, slope and estimated dry-grass moisture, rounded to 0.01° and never stored | ✅ |
 | **Real voice call and SMS** (Twilio trial): consented numbers only (Telegram /llamada 📞 button or a CLI script), Quechua recording or short Spanish speech, "press 1 if you heard it" recorded as ✅ with a validated Twilio signature | ✅ (trial: verified numbers only) |
-| Delivery proof per channel (Telegram / voice / SMS) in the public log, counts only | ✅ |
+| Willaq confirmations (✅ received / 📢 relayed) per channel (Telegram / voice / SMS) in the public log, counts only; does not verify that every household was reached | ✅ |
 | "Did we get yesterday right?": yesterday's forecast vs what happened, pre-registered rule, running record with misses included | ✅ |
 | "Why" line (hour, gust, humidity in plain words) in every message: web, Telegram, radio, SMS and voice | ✅ |
 | "A similar day" from the 2023–2026 seasons (historical context) and "What the community sees" (anonymous Willaq signs from Telegram) | ✅ |
@@ -141,7 +143,7 @@ score = 0.45 * min(100, wind_kmh / 30 * 100)
 
 **Pre-registered v0.2 check (1 September–12 December 2026, 515 community-days, 48 hotspot days).** Before computing anything we committed four published indices and their thresholds (Fosberg FFWI ≥ 50, Ångström ≤ 2.5, VPD ≥ 2.7 kPa, gusts ≥ Beaufort 6). Every index was on average more fire-prone on hotspot days (AUC 0.67–0.81; v0.1 0.81), but none of the borrowed thresholds fits this valley: FFWI never reached 50, Ångström was "high" on 80% of days, and v0.1 flagged all 48 hotspot days but also 66% of the others. We did not tune any threshold. Hotspots here are mostly the burns themselves, so this partly measures when people burn, not when fires escape. Full table: [`docs/VALIDATION.md`](docs/VALIDATION.md).
 
-**Pre-registered v0.3 probability (fitted on 2023–2025, tested once on 2026).** We committed the target, five features, the model (L2 logistic regression, fixed λ) and the decision rule before downloading any data. Target: at least one VIIRS detection within 10 km of a community point that day. On the 2026 test season (515 community-days, never used for fitting) it reached AUC 0.80 (95% CI 0.73–0.85) and a Brier skill of 0.095 (0.037–0.143) over the season average, so, as pre-registered, Today and the Telegram report show "estimated probability of a satellite fire detection within 10 km today". Detections mostly reflect burning activity, not escaped fires. Data: [`data/training.csv`](data/training.csv); scripts: `scripts/build_training_set.mjs`, `scripts/train_v03.mjs`.
+**Pre-registered v0.3 probability (fitted on 2023–2025, tested once on 2026).** We committed the target, five features, the model (L2 logistic regression, fixed λ) and the decision rule before downloading any data. Target: at least one VIIRS detection within 10 km of a community point that day. On the 2026 test season (515 community-days, never used for fitting) it reached AUC 0.80 (95% CI 0.73–0.85) for days with at least one VIIRS satellite detection within 10 km — mostly burning activity, not escaped fires, and a Brier skill of 0.095 (0.037–0.143) over the season average, so, as pre-registered, Today and the Telegram report show "estimated probability of a satellite fire detection within 10 km today". Detections mostly reflect burning activity, not escaped fires. Data: [`data/training.csv`](data/training.csv); scripts: `scripts/build_training_set.mjs`, `scripts/train_v03.mjs`.
 
 Weather data by [Open-Meteo.com](https://open-meteo.com/).
 

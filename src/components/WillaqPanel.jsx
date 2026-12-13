@@ -3,15 +3,7 @@ import { useLang } from '../i18n/index.jsx';
 import { appendLog } from '../lib/auditLog.js';
 import Badge from './Badge.jsx';
 
-// FICTIONAL DEMO PEOPLE. No real names, no phone numbers.
-// g = grammatical gender, only for the Spanish word "ficticio/ficticia".
-const WILLAQ = {
-  calca: { primary: ['Rosa Q.', 'f'], backup: ['Julián M.', 'm'] },
-  pisac: { primary: ['Elena T.', 'f'], backup: ['Hugo C.', 'm'] },
-  urubamba: { primary: ['Martín Y.', 'm'], backup: ['Nilda P.', 'f'] },
-  ollantaytambo: { primary: ['Teresa H.', 'f'], backup: ['Raúl S.', 'm'] },
-  chinchero: { primary: ['Felipe A.', 'm'], backup: ['Lucía V.', 'f'] },
-};
+// DEMO ROLES ONLY: no names, no phone numbers. The real flow is the EN VIVO block (Telegram/call/SMS).
 
 const DEMO_TIMEOUT_S = 45;
 const KEY = 'ninawillay.willaq.v1';
@@ -37,9 +29,7 @@ const save = (all) => {
 export default function WillaqPanel({ summary }) {
   const { t } = useLang();
   const c = summary.community;
-  const raw = WILLAQ[c.id] ?? { primary: ['Willaq', 'm'], backup: [t('willaq.backup'), 'm'] };
-  const named = ([n, g]) => `${n} (${t(`willaq.fictional.${g}`)})`;
-  const people = { primary: named(raw.primary), backup: named(raw.backup) };
+  const people = { primary: t('willaq.primaryDemo', { name: c.name }), backup: t('willaq.backupDemo') };
   const stateKey = `${c.id}:${summary.date}`;
   const [all, setAll] = useState(load);
   const [now, setNow] = useState(Date.now());
@@ -104,8 +94,8 @@ export default function WillaqPanel({ summary }) {
       <h2 id="willaq-h">
         {t('willaq.title')} <Badge type="demoPeople">{t('willaq.badge')}</Badge>
       </h2>
-      <p className="willaq-demo-note"><strong>{t('willaq.demoNote')}</strong></p>
       <p className="sub">{t('willaq.sub', { s: DEMO_TIMEOUT_S, tz: t('time') })}</p>
+      <p className="meta">{t('willaq.realFlow')}</p>
       <div className="willaq-grid">
         {[
           ['primary', t('willaq.assigned'), people.primary],

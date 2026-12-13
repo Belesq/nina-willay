@@ -22,10 +22,11 @@ This is a record of what we searched and found, not a claim that nothing exists.
 | **Cusco Regional Government / COER** [S18] | Alerts and public calls to avoid fire use during high-risk periods. | Press releases, regional operations centre | Messaging to stop burning, but not hourly, community-level information or a record that the warning arrived. |
 | **Chile: CONAF burn notice** [S21] | Notice of controlled burns, a burn calendar, suspension on windy days. | Offices and online with login | Requires registration of a rural property with proof of ownership or lease, an ID, a roll number and a photo. This may not fit communities that manage land collectively (see 5.4). |
 | **Spain: Control Foc; US: Burn Permits** [S22] | Municipal burn authorizations, permitted dates, live map of active burns. | Mobile apps and web | Built around a permit-issuing authority and registered smartphone users. |
+| **NinaWillay** (ninawillay.earth, Moquegua, NASA Space Apps 2026) | Historical fire-hotspot tracker for Peru 2002–2026 from NASA FIRMS, in Spanish, Quechua (runasimi) and English. | Website | Post-ignition monitoring: no hourly prevention, no messenger and no confirmation. Same name by coincidence; complementary. |
 
 ### What communities already do
 
-Communities already warn each other — community radio, loudspeakers, assemblies, WhatsApp groups, rondas. Nina Willay does not replace them; it feeds them: the Willaq gets a verifiable hourly forecast at 05:00 and the system records that the warning arrived. What is missing is not a channel, it is hourly information and proof of delivery.
+Communities already warn each other — community radio, loudspeakers, assemblies, WhatsApp groups, rondas. Nina Willay does not replace them; it feeds them: the Willaq gets an hourly forecast at 05:00, confirms receiving the warning (✅) and states whether they relayed it (📢); this does not verify that it reached every household. What is missing is not a channel, it is hourly information and a record of what the Willaq received and relayed.
 
 ## 3. Search methodology
 
@@ -42,7 +43,7 @@ Peru has strong actors for detection (SERFOR, FIRMS), regional weather warnings 
 
 We phrase these as things that **may** be true, and we say what would show us we are wrong.
 
-1. **H1: Prevention before ignition.** In our search we found no documented public tool combining hourly local prevention alerts, offline relay and delivery confirmation. *We would be wrong if* a municipality, SERFOR office or NGO already sends hourly, community-level fire-weather warnings in the Sacred Valley and records that they arrived.
+1. **H1: Prevention before ignition.** In our search we found no documented public tool combining hourly local prevention alerts, offline relay and a Willaq confirmation of receipt and relay. *We would be wrong if* a municipality, SERFOR office or NGO already sends hourly, community-level fire-weather warnings in the Sacred Valley and records that they arrived.
 2. **H2: Scale of the warning.** SENAMHI's fire advisories are regional and cover several days [S12]. We did not find hourly, community-level guidance in plain language through radio or SMS. *We would be wrong if* SENAMHI or the regional government already sends community-level fire-weather messages by radio, SMS or Tambo boards.
 3. **H3: Satellites alone are not enough.** An IGP study reports omission errors of about 90% for small (1–5 ha) burned areas, and recommends hybrid monitoring with local reports [S9]. A community declaration is a second source that can corroborate or question a hotspot. *This is not a validated detection method.* Our cross-check only runs on a historical replay.
 4. **H4: Registration models may exclude communal land.** CONAF's system asks for ownership or lease documents and a property roll number [S21]. Researchers note that much land in the southern Peruvian Andes is collectively owned by Quechua communities [S7]. We therefore *hypothesize* that a Chile-style registration may not fit these communities, but we have not tested this with community members.
@@ -59,4 +60,4 @@ We phrase these as things that **may** be true, and we say what would show us we
 
 ## 7. Would this exist if we hadn't built it?
 
-We believe the *components* exist (weather data, satellite detection, plain-language warning design, and burn registers in other countries). We did not find them combined as a community-level prevention loop before ignition (hourly alert, offline relay, delivery confirmation) for Andean communities in Peru. We hold that as a hypothesis, and we would update it if the checks in section 5 show otherwise.
+We believe the *components* exist (weather data, satellite detection, plain-language warning design, and burn registers in other countries). We did not find them combined as a community-level prevention loop before ignition (hourly alert, offline relay, Willaq confirmation of receipt and relay) for Andean communities in Peru. We hold that as a hypothesis, and we would update it if the checks in section 5 show otherwise.

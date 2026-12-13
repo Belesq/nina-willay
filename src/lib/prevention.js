@@ -71,28 +71,28 @@ const T = {
     avoidAll: (s) => `Avoid any fire use ${day(s, 'en')} (06:00–18:00)`,
     avoid: (s, r) => `Avoid any fire use ${day(s, 'en')}: ${r}`,
     ifFire: 'If fire is used anyway',
-    lowest: (w) => `Lowest-spread hours (information, not authorization): ${w}.`,
+    lowest: (w) => `In Peru, open burning of agricultural solid waste is prohibited, except for the exceptions set out in the regulations (DS 011-2026-MIDAGRI). The only behaviour with no risk of escape is not lighting a fire; if a burn happens anyway, these hours only indicate lower spread, never a permit or a recommendation: ${w}.`,
     noLowest: 'There are no lowest-spread hours: the only lower-risk choice is not to use fire.',
     advice: [
       'Avoid any fire use in the hours above, and warn neighbours who plan to use fire.',
       'If fire is used anyway: clear a firebreak and keep water and tools ready.',
       'Never leave a fire alone; put it out if the wind picks up, and tell the Willaq.',
     ],
-    prohibited: 'Burning agricultural waste is prohibited in Peru (DS 011-2026-MIDAGRI, Art. 28).',
+    prohibited: 'In Peru, open burning of agricultural solid waste is prohibited, except for the exceptions set out in the regulations (DS 011-2026-MIDAGRI, Art. 28).',
     disclaimer: 'This is an experimental indicator: it does not guarantee safety. Follow local rules and authorities.',
   },
   es: {
     avoidAll: (s) => `Evite todo uso de fuego ${day(s, 'es')} (06:00–18:00)`,
     avoid: (s, r) => `Evite todo uso de fuego ${day(s, 'es')}: ${r}`,
     ifFire: 'Si en su comunidad se usa fuego de todos modos',
-    lowest: (w) => `Horas de menor propagación (información, no autorización): ${w}.`,
+    lowest: (w) => `En el Perú, la quema al aire libre de residuos sólidos agrarios está prohibida, salvo las excepciones previstas en la normativa (DS 011-2026-MIDAGRI). La única conducta sin riesgo de escape es no encender fuego; si aun así ocurre una quema, estas horas solo indican menor propagación, nunca un permiso ni una recomendación: ${w}.`,
     noLowest: 'No hay horas de menor propagación: la única opción de menor riesgo es no usar fuego.',
     advice: [
       'Evite todo uso de fuego en las horas indicadas y avise a los vecinos que piensan usar fuego.',
       'Si se usa fuego de todos modos: haga una línea cortafuego y tenga agua y herramientas listas.',
       'Nunca deje el fuego solo; apáguelo si sube el viento y avise al Willaq.',
     ],
-    prohibited: 'Quemar residuos agrarios está prohibido en el Perú (DS 011-2026-MIDAGRI, Art. 28).',
+    prohibited: 'En el Perú, la quema al aire libre de residuos sólidos agrarios está prohibida, salvo las excepciones previstas en la normativa (DS 011-2026-MIDAGRI, Art. 28).',
     disclaimer: 'Este es un indicador experimental: no garantiza seguridad. Siga las normas y a las autoridades locales.',
   },
 };
@@ -132,13 +132,11 @@ export function radioScript(summary, lang = 'en') {
     const avoid = list(avoidRanges(summary), lang);
     parts.push(es ? `${cap(day(summary, 'es'))} evite todo uso de fuego de ${avoid.replace(/–/g, ' a ')}.` : `${cap(day(summary, 'en'))} avoid any fire use from ${avoid.replace(/–/g, ' to ')}.`);
     if (whyFacts(summary)) parts.push(whyLine(summary, lang));
-    const w = list(summary.windows, lang);
     parts.push(
       es
-        ? `Si en su comunidad se usa fuego de todos modos, las horas de menor propagación son de ${w.replace(/–/g, ' a ')}: es solo información, no es un permiso.`
-        : `If your community uses fire anyway, the lowest-spread hours are ${w.replace(/–/g, ' to ')}: this is information only, not a permit.`,
+        ? 'Si en su comunidad se usa fuego de todos modos: haga cortafuego, tenga agua, nunca deje el fuego solo y avise al Willaq. Esto no es un permiso.'
+        : 'If your community uses fire anyway: clear a firebreak, keep water ready, never leave a fire alone and tell the Willaq. This is not a permit.',
     );
-    parts.push(es ? 'Haga cortafuego, tenga agua, nunca deje el fuego solo y avise al Willaq.' : 'Clear a firebreak, keep water ready, never leave a fire alone and tell the Willaq.');
   }
   parts.push(s.disclaimer);
   return parts.join(' ');
@@ -154,10 +152,9 @@ export function smsText(summary, lang = 'en') {
       : `${head} AVOID any fire use ${day(summary, 'en')}. Experimental, not a safety guarantee.`;
   }
   const avoid = avoidRanges(summary).map(span).join(', ');
-  const w = summary.windows.map(span).join(', ');
   return es
-    ? `${head} EVITE usar fuego ${avoid}. Si se usa igual: menor propagación ${w} (no es permiso). Cortafuego, agua, avise al Willaq. Experimental.`
-    : `${head} AVOID fire use ${avoid}. If used anyway: lowest spread ${w} (not a permit). Firebreak, water, tell the Willaq. Experimental.`;
+    ? `${head} EVITE usar fuego ${avoid}. Si se usa igual: cortafuego, agua, nunca solo, avise al Willaq. No es permiso. Experimental.`
+    : `${head} AVOID fire use ${avoid}. If used anyway: firebreak, water, never alone, tell the Willaq. Not a permit. Experimental.`;
 }
 
 /** Voice-call fragments: the engine's fixed recording set (src/engine/messages.js FRAGMENT_CATALOG). */
@@ -170,6 +167,15 @@ export const voiceFragments = (summary) => quechuaFragments(summary);
 /** "12–22" when the weather models disagree, otherwise the single best-estimate gust. */
 export function gustTxt(f, dash = '–') {
   return f.gustLo != null && f.gustHi != null && f.gustHi > f.gustLo ? `${f.gustLo}${dash}${f.gustHi}` : String(f.gust);
+}
+
+/** Shown under a gust range: the weather models tend to underestimate gusts in this valley (docs/VALIDATION.md). */
+export function gustCaveat(summary, lang = 'es') {
+  const f = whyFacts(summary);
+  if (!f || f.gust == null || f.gustLo == null || f.gustHi == null || !(f.gustHi > f.gustLo)) return null;
+  return lang === 'es'
+    ? 'Los modelos suelen subestimar las ráfagas del valle (2–16 km/h en nuestra comparación).'
+    : 'The models tend to underestimate gusts in the valley (by 2–16 km/h in our comparison).';
 }
 
 export function whyFacts(summary) {

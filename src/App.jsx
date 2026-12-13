@@ -48,22 +48,20 @@ export default function App() {
     <>
       <Header tab={tab} setTab={setTab} status={status} simple={simple} setSimple={setSimple} />
       <main id="content" tabIndex={-1}>
-        {!simple && tab === 'today' && <HowItWorks setTab={setTab} />}
-        {!simple && tab === 'today' && <WhoUses setTab={setTab} openSimple={() => setSimple(true)} />}
         {!simple && tab === 'today' && (
           <section className="field-masthead" aria-labelledby="field-title">
             <div className="field-copy">
               <p className="field-kicker">{lang === 'es' ? '01 · VALLE SAGRADO, CUSCO' : '01 · SACRED VALLEY, CUSCO'}</p>
-              <h2 id="field-title">{lang === 'es' ? 'Prevenir empieza antes del primer fósforo.' : 'Prevention starts before the first match.'}</h2>
+              <h2 id="field-title">{lang === 'es' ? 'Prevenir empieza antes del primer fósforo' : 'Prevention starts before the first match'}</h2>
               <p>{lang === 'es'
-                ? 'Cada mañana: qué horas evitar el fuego, por qué, y la confirmación de que el aviso llegó.'
-                : 'Every morning: which hours to avoid fire, why, and confirmation that the alert arrived.'}</p>
+                ? 'Aviso comunitario por hora para el Valle Sagrado: primero cuándo evitar todo uso de fuego y por qué, y el Willaq confirma que lo recibió.'
+                : 'An hourly community warning for the Sacred Valley: first when to avoid any fire use and why, and the Willaq confirms receiving it.'}</p>
               <div className="field-actions">
-                <button className="field-primary" type="button" onClick={() => setTab('map')}>{lang === 'es' ? 'Abrir el mapa' : 'Open the map'} <span aria-hidden="true">↗</span></button>
-                <button className="field-secondary" type="button" onClick={() => setTab('communicate')}>{lang === 'es' ? 'Preparar un mensaje' : 'Prepare a message'} <span aria-hidden="true">→</span></button>
+                <button className="field-primary field-season" type="button" onClick={() => window.dispatchEvent(new Event('nw:season'))}>
+                  {lang === 'es' ? 'Ver un día real de temporada de incendios (Calca, 6 oct 2026)' : 'See a real fire-season day (Calca, 6 Oct 2026)'} <span aria-hidden="true">↓</span>
+                </button>
               </div>
               <a className="field-outlook-link" href="#today-outlook-title">{lang === 'es' ? 'Ver el panorama de hoy ↓' : 'Jump to today’s outlook ↓'}</a>
-              <p className="field-index">{lang === 'es' ? 'CLIMA / TERRITORIO / COMUNIDAD' : 'WEATHER / TERRITORY / COMMUNITY'}</p>
             </div>
             <figure className="field-illustration">
               <img src="/valley-800.webp" width="800" height="267" alt={lang === 'es' ? 'Ilustración grabada del paisaje del Valle Sagrado' : 'Engraved illustration of the Sacred Valley landscape'} fetchPriority="high" />
@@ -72,7 +70,12 @@ export default function App() {
           </section>
         )}
         <ErrorBoundary name="dashboard">
-          <Dashboard tab={tab} setTab={setTab} onStatus={setStatus} simple={simple} />
+          <Dashboard tab={tab} setTab={setTab} onStatus={setStatus} simple={simple} intro={(
+            <>
+              <HowItWorks setTab={setTab} />
+              <WhoUses setTab={setTab} openSimple={() => setSimple(true)} />
+            </>
+          )} />
         </ErrorBoundary>
       </main>
       <footer className="site-footer">

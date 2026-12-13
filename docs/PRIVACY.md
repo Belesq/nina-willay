@@ -36,7 +36,7 @@ The Willaq channel is a real Telegram bot. Its data is stored in an **Upstash Re
 - **Weather requests go to Open-Meteo** with the coordinates of the selected demo community or, only if you chose "Use my location", your position rounded to about 1 km. As with any web request, Open-Meteo can see the visitor's IP address. Open-Meteo states that its API has no tracking or cookies.
 - **Fire hotspots** come from a file in our repository (a historical replay of NASA FIRMS data), not from a live request.
 - **Hosting:** the site is served by Vercel, which may keep standard request logs. We added no analytics or tracking scripts.
-- **SMS and voice calls are real, on a Twilio trial account.** They go only to numbers registered with consent (Telegram /llamada or a CLI script) and verified in Twilio. The web app's phone simulator sends nothing; it is a preview. No secrets are in the repository.
+- **Voice/SMS are REAL on a Twilio trial account** (verified numbers only, trial notice at the start of each call). The web app's phone simulator is a DEMO and sends nothing. Credentials stay in Vercel and local .env files; no secrets are in the repository.
 
 ## Rules we keep
 

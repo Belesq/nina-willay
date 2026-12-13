@@ -57,7 +57,7 @@ Read aloud or hand over before anyone takes part. Taking part is always **volunt
 
 > You are helping by recording short Quechua phrases for the **Nina Willay** alerts (see [RECORDING_SCRIPT.md](RECORDING_SCRIPT.md)).
 >
-> - Your voice will be used in the **prototype** (website, phone call, its web preview and Telegram bot) and in the project's **presentation video**.
+> - Your voice will be used in the **prototype** (website, phone demo, Twilio test call and Telegram bot) and in the project's **presentation video**.
 > - Only your **initials** will be shown, never your full name or phone number, unless you ask otherwise.
 > - You review and approve the phrases. You may **skip or change** any phrase.
 > - You can **withdraw your permission** at any time: we will delete your recordings from the project (what was already published in the video may remain in copies we do not control).

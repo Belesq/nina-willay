@@ -27,18 +27,19 @@ describe('prevention framing', () => {
   });
 
   for (const lang of ['en', 'es']) {
-    it(`puts the hours to avoid first and lowest-spread hours as information only (${lang})`, () => {
+    it(`puts the hours to avoid first; lowest-spread hours only in the technical view (${lang})`, () => {
       const s = summary(true);
       const card = preventionCard(s, lang);
       expect(card.status).toMatch(lang === 'es' ? /^Evite todo uso de fuego hoy: 10:00–18:00/ : /^Avoid any fire use today: 10:00–18:00/);
-      expect(card.lowest).toMatch(lang === 'es' ? /información, no autorización/ : /information, not authorization/);
+      expect(card.lowest).toMatch(lang === 'es' ? /nunca un permiso ni una recomendación/ : /never a permit or a recommendation/);
       const radio = radioScript(s, lang);
       const sms = smsText(s, lang);
       for (const text of [radio, sms]) {
         const avoidAt = text.search(lang === 'es' ? /[Ee]vite|EVITE/ : /[Aa]void|AVOID/);
-        const lowAt = text.search(lang === 'es' ? /menor propagación/ : /lowest[- ]spread/);
         expect(avoidAt).toBeGreaterThan(-1);
-        expect(avoidAt).toBeLessThan(lowAt);
+        // Farmer/Willaq-facing outputs never carry lowest-spread hours.
+        expect(text).not.toMatch(/menor propagación|lowest[- ]spread|lower spread/i);
+        expect(text).toMatch(lang === 'es' ? /no es (un )?permiso/i : /not a permit/i);
       }
       const all = [card.status, card.lowest, ...card.advice, radio, sms, buildA5Svg(s, lang), ...voiceFragments(s).flatMap((f) => [f.es, f.en])].join('\n');
       expect(all).not.toMatch(SAFE);

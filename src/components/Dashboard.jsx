@@ -28,6 +28,7 @@ import { seasonReplayDay } from '../lib/replayDay.js';
 import MessagesPanel from './MessagesPanel.jsx';
 import AuditLog from './AuditLog.jsx';
 import PhoneSimulator from './PhoneSimulator.jsx';
+import AckCounter from './AckCounter.jsx';
 import WillaqPanel from './WillaqPanel.jsx';
 import TelegramLive from './TelegramLive.jsx';
 import TrustPanel from './TrustPanel.jsx';
@@ -121,7 +122,7 @@ function ChapterIntro({ id, chapter, lang }) {
   );
 }
 
-export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
+export default function Dashboard({ tab = 'today', onStatus, simple = false, intro = null }) {
   const { t, lang } = useLang();
   const [selectedId, setSelectedId] = useState(COMMUNITIES[0].id);
   // Optional "Use my location": rounded position, in memory only (never stored), shown as a temporary point.
@@ -253,6 +254,15 @@ export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
     return s.hours.length ? { ...s, replay: true } : null;
   }, [replayWeather, seasonDay, seasonCommunity]);
   const season = mode === 'season';
+  // The hero's big button opens the real fire-season day (HISTORICAL REPLAY), never by default.
+  useEffect(() => {
+    const open = () => {
+      setMode('season');
+      setTimeout(() => document.getElementById('mode-h')?.parentElement?.scrollIntoView({ behavior: 'smooth' }), 50);
+    };
+    window.addEventListener('nw:season', open);
+    return () => window.removeEventListener('nw:season', open);
+  }, []);
   const todaySummary = season ? replaySummary : summary;
 
   // Weather source and time for the header badge (visible on every tab).
@@ -320,6 +330,8 @@ export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
         </section>
         {todaySummary && <TodayHeadline summary={todaySummary} replayHotspots={season ? seasonDay?.hotspots : null} />}
         {!season && summary && weather && dayOffset === 0 && <TrustPanel summary={summary} weather={weather} />}
+        <AckCounter />
+        {intro && <div className="col-12">{intro}</div>}
         {todaySummary && (season || dayOffset === 0) && <PhysicsExplainer key={season ? 'replay' : 'live'} summary={todaySummary} />}
         {!season && <ChapterIntro id="today-place-title" chapter="setting" lang={lang} />}
         {!season && communityBar('community-h', (
@@ -356,12 +368,17 @@ export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
         ))}
         {!season && !summary && weatherNotice}
         <ChapterIntro id="today-outlook-title" chapter="outlook" lang={lang} />
-        {todaySummary && <RiskChart summary={todaySummary} />}
         {todaySummary && <ExplanationCard summary={todaySummary} />}
         {todaySummary && (season ? replayWeather : weather) && <ProbabilityPanel summary={todaySummary} weather={season ? replayWeather : weather} />}
-        {todaySummary && (season ? replayWeather : weather) && <IndicatorPanel summary={todaySummary} weather={season ? replayWeather : weather} />}
-        <ChapterIntro id="today-cycle-title" chapter="cycle" lang={lang} />
-        <CycleRunner key={`${community.id}-${community.lat}-${community.lon}`} community={community} runOnMount={Boolean(community.temporary)} verifierContext={satellite ? { checks, sourceLabel: lang === 'es' && satellite.range ? t('sat.replayLabel', { range: satellite.range.replace(' to ', ' al ') }) : satellite.label } : undefined} />
+        <details className="col-12 tech-details">
+          <summary>{lang === 'es' ? 'Detalles técnicos' : 'Technical details'}</summary>
+          <div className="grid tech-details-body">
+            {todaySummary && <RiskChart summary={todaySummary} />}
+            {todaySummary && (season ? replayWeather : weather) && <IndicatorPanel summary={todaySummary} weather={season ? replayWeather : weather} />}
+            <ChapterIntro id="today-cycle-title" chapter="cycle" lang={lang} />
+            <CycleRunner key={`${community.id}-${community.lat}-${community.lon}`} community={community} runOnMount={Boolean(community.temporary)} verifierContext={satellite ? { checks, sourceLabel: lang === 'es' && satellite.range ? t('sat.replayLabel', { range: satellite.range.replace(' to ', ' al ') }) : satellite.label } : undefined} />
+          </div>
+        </details>
       </TabPanel>
 
       <TabPanel id="communicate" active={tab === 'communicate'}>
