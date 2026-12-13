@@ -46,6 +46,7 @@ Only what was built in the 24 hours is judged, so here is what the app does. ✅
 | Radio script (EN/ES) and SMS text | ✅ |
 | Phone simulator (SMS and voice call with transcript; TEMP audio, real calls not sent) | ✅ |
 | Willaq messenger (assign, confirm, escalate), demo people | ✅ |
+| Real Willaq channel on Telegram (05:00 alert, ✅ / 📢 buttons, reminder at 2 h, escalation at 4 h, anonymous notices, public counts in the app) — tested by the team only | ✅ |
 | Printable A5 card (SVG download) | ✅ |
 | Audit log (localStorage, labelled demo) | ✅ |
 | Burn declaration on the map | ✅ |
@@ -68,6 +69,22 @@ Rough but working beats polished but fake: every screen is labelled **REAL DATA*
 
 A judge's path: pick a community, press **Run today's cycle**, read the explanation card, open the radio script and phone simulator, declare a burn on the map, and check the satellite cross-check and Bayesian view.
 
+### How a comunero actually uses it
+
+1. **The Willaq** (the community messenger) joins the Telegram bot, types **/willaq** and picks the community. Every morning at about 05:00 the bot sends the day's alert: first the hours to avoid any fire use, then, if fire is used anyway, the hours of lower spread and the precautions.
+2. The Willaq taps **✅ Recibido**, passes the message on **by loudspeaker, community radio or word of mouth**, and taps **📢 Ya avisé a mi comunidad**. If there is no ✅ after 2 hours the bot sends a reminder; after 4 hours it tells the backup Willaq.
+3. **Anyone with a phone** can type **/calca** (or /pisac, /urubamba, /ollantaytambo, /chinchero) at any time, or **/aviso** to give an anonymous notice that fire will be used (community and time block only).
+4. **Households without phones** are covered by the printable A5 card on the community board, the Tambo or the radio station.
+5. **Why Telegram:** it is free for us and for users, has no per-message cost and delivers instantly. **WhatsApp is the next channel**, because it is what most people use, but its business API has costs and approval steps we could not do in 24 hours.
+
+The counts are public (anonymous) in the app's **Communicate** tab and at `/api/log`.
+
+### Set up the Telegram channel
+
+1. Vercel environment variables: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `CRON_SECRET`, `VITE_TELEGRAM_BOT_USERNAME` and the Upstash Redis integration (`KV_REST_API_URL` / `KV_REST_API_TOKEN`, or `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`).
+2. `vercel env pull .env.local`, then `node scripts/set_telegram_webhook.mjs` once the deploy is live (prints only `ok` or the error).
+3. GitHub repository secrets for the escalation workflow: `CRON_SECRET` (same value as in Vercel) and `APP_URL` (`https://nina-willay-five.vercel.app`).
+
 ### Run it locally
 
 Requires Node.js 22 or newer.
@@ -83,9 +100,9 @@ The web app needs no API keys. Only the scripts in `scripts/` (FIRMS download, T
 
 ## 7. How it works
 
-- **Architecture:** static web app, no backend. Vite + React + react-leaflet, deployed on Vercel from GitHub. Weather is fetched from Open-Meteo in the browser. FIRMS hotspots are a JSON file in the repo (historical replay). Declarations, logs and Willaq events live in localStorage.
+- **Architecture:** Vite + React + react-leaflet web app, deployed on Vercel from GitHub. Weather is fetched from Open-Meteo in the browser. FIRMS hotspots are a JSON file in the repo (historical replay). The web app keeps declarations and logs in localStorage. The Telegram channel runs as Vercel functions in `/api` (`telegram`, `daily`, `escalate`, `log`) with an Upstash Redis store; they import the same `src/engine` code, so the bot and the web show identical numbers.
 - **No LLM is needed.** Rules and templates produce every message, so the core cannot fail on a quota.
-- **Daily cycle:** it runs by itself once per Cusco calendar day, the first time the app is opened that day, and the **Run today's cycle** button still works at any time. In this prototype the cycle runs when the app is opened; a scheduled server-side run (e.g. every morning at 05:00) is a next step.
+- **Daily cycle:** in the web app it runs by itself once per Cusco calendar day, the first time the app is opened, and the **Run today's cycle** button works at any time. The Telegram alert is computed on the server every morning: a Vercel cron calls `/api/daily` at 10:00 UTC (05:00 Lima). On the Hobby plan, Vercel runs crons once a day and may fire them any time within that hour. A GitHub Actions workflow calls `/api/escalate` every 30 minutes (scheduled runs can be delayed).
 - **Data:** Open-Meteo hourly forecast (CC BY 4.0, non-commercial free tier) [S23]; NASA FIRMS VIIRS 375 m hotspots [S24]; five approximate pilot points in the Sacred Valley / Calca area (Calca, Pisac, Urubamba, Ollantaytambo, Chinchero).
 - **Risk indicator (experimental, weights are unvalidated assumptions):**
 

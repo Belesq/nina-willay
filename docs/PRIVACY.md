@@ -4,11 +4,27 @@ Nina Willay is a hackathon prototype. This note says what the app does with data
 
 ## What the app stores today
 
-- **Everything is local.** There is no backend and no database. Burn declarations, the audit log and Willaq events are stored in your own browser (localStorage) and are labelled as demo. The browser also keeps the last weather response for each of the five pilot communities (for offline mode), the chosen language, and the date and time of the last automatic daily cycle.
+- **The web app keeps its data in your browser.** The web app has no accounts and no database of its own. Burn declarations, the audit log and Willaq events are stored in your own browser (localStorage) and are labelled as demo. The browser also keeps the last weather response for each of the five pilot communities (for offline mode), the chosen language, and the date and time of the last automatic daily cycle.
 - **No accounts, no names, no phone numbers.** Declarations carry no real person's name, and the interface shows no phone numbers. Demo contacts are labelled **DEMO PEOPLE**.
 - **Location is approximate.** The five pilot communities (Calca, Pisac, Urubamba, Ollantaytambo, Chinchero) use approximate district-capital coordinates. Declared burns are demo points placed by clicking the map; they carry no name or contact. Nothing is meant to identify a household or field.
 - **"Use my location" is optional.** It is never requested when the app opens. The app first explains what is sent, then the browser asks for permission. The position is rounded to 2 decimals (about 1 km) before use, kept only in memory while the page is open, and never saved, not even in the offline copy. The audit log only records "location used: inside pilot area" or "outside pilot area". If permission is refused, the app simply keeps the pilot communities.
 - **You can clear it.** Clearing site data in the browser removes everything the app saved. The audit log also has a **Clear log** button, and the Willaq panel has **Reset demo**.
+
+## The Telegram bot (the only data stored on a server)
+
+The Willaq channel is a real Telegram bot. Its data lives in an Upstash Redis database used by our Vercel functions.
+
+- **What is stored, exactly:** the Telegram chat number; the community you chose; your Telegram language (Spanish or English, to answer in it); whether you are a Willaq or a backup Willaq for a community; and for each daily alert, the community, the day and the times it was sent, reminded, confirmed (✅), relayed (📢) or escalated. Nothing else: no name, no username, no phone number, no location, no message text.
+- **Anonymous notices (/aviso):** only the community, the day and a 3-hour time block. They are stored without the chat number.
+- **30 days:** every stored item expires 30 days after it was last written. A short rate-limit counter (20 messages per minute per chat) expires after 2 minutes.
+- **/stop deletes everything** linked to your chat immediately: your chat record, your community, your Willaq role and your alerts. Only anonymous daily counters stay (for example "Calca: 3 alerts sent, 2 confirmed"), and they also expire after 30 days.
+- **What is public:** `/api/log` and the "LIVE · Telegram" block in the app show only those anonymous counts per community and day, the median time to confirm and the anonymous notices. Chat numbers are never returned.
+- **Consent text shown on /start** (Spanish; English for English Telegram users):
+
+  > Qué guardamos: el número de este chat de Telegram, la comunidad que elija y las horas en que se envían y confirman los avisos. Nada más: ni su nombre, ni su teléfono, ni su ubicación. Todo se borra solo a los 30 días sin uso, y /stop lo borra todo al instante. Si elige una comunidad, acepta recibir el aviso diario a las 05:00.
+
+- **Telegram itself** sees your messages to the bot, as with any Telegram chat. We do not control Telegram's own data handling.
+- **Secrets** (bot token, webhook secret, cron secret, database keys) live only in Vercel environment variables and a local, git-ignored `.env.local`; they are not in the repository.
 
 ## What leaves your browser
 

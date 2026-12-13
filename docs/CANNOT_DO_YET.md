@@ -20,8 +20,8 @@ This file mirrors the in-app "What Nina Willay cannot do yet" page (`src/compone
 ## Community data and people
 
 - **Declarations, logs, Willaq events and people are demo data**, stored only in this browser (localStorage). There is no server, no shared register and no real user accounts.
-- **Willaq (assign, confirm, escalate) is a simulation.** No real person is contacted.
-- **The daily cycle runs when the app is opened.** In this prototype the cycle runs when the app is opened; a scheduled server-side run (e.g. every morning at 05:00) is a next step.
+- **The Willaq is now a real Telegram channel, tested only by the team.** The bot sends the 05:00 alert, records ✅ received and 📢 told the community, reminds after 2 h and escalates to a backup after 4 h. Nobody outside the team has used it yet; a field test is the next step. The Willaq panel in this tab is still a demo with fictional people.
+- **The 05:00 alert depends on free schedulers.** On the Vercel Hobby plan the daily job runs once a day and may fire any time within that hour; the 30-minute escalation check runs on GitHub Actions, which can be delayed. In the web app itself the cycle runs when the app is opened.
 - **SMS and voice calls are simulated** in the phone simulator. The web app cannot send any. If the demo video shows a real Twilio message or call, it was a one-time test to the team's own phone.
 - **We did not test delivery** with real phones, radios or networks, and offline mode only works after one visit with internet: it shows the last saved alert for a community, not new weather. We cannot show that a warning reached anyone in a community.
 - **No community user research yet.** We did not interview farmers or community leaders, and we have not tested the wording or the A5 card with them.
