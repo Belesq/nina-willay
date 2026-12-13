@@ -70,7 +70,11 @@ const A5_TEXT = {
 };
 export const A5_KEYS = A5_TEXT;
 
-export function buildA5Svg(summary, lang = 'en') {
+/**
+ * contact (optional): { bot, qr } where qr = { size, data } from qrcode's QRCode.create(url).modules.
+ * Adds a small 'Consultas: Telegram @bot → /calca' line and the QR (generated locally, no image host).
+ */
+export function buildA5Svg(summary, lang = 'en', contact = null) {
   const T = A5_TEXT[lang] ?? A5_TEXT.en;
   const { hours, strokes, drop } = a5Classification(summary);
   const name = esc(summary.community.name);
@@ -102,7 +106,7 @@ export function buildA5Svg(summary, lang = 'en') {
     `<line x1="${wx}" y1="${wy - 6 + i * 6}" x2="${wx + 14}" y2="${wy - 6 + i * 6}" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`
   ).join('');
   const wind = `<g>${windLines}<line x1="${wx + 18}" y1="${wy}" x2="${wx + 40}" y2="${wy}" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><path d="M ${wx + 40} ${wy - 4.5} L ${wx + 47} ${wy} L ${wx + 40} ${wy + 4.5} Z" fill="${INK}"/></g>
-    <text x="${wx + 24}" y="${wy + 13}" font-size="4" text-anchor="middle" fill="${INK}">${summary.daylight?.maxWind != null ? `max ${Math.round(summary.daylight.maxWind)} km/h` : 'wind n/a'}</text>`;
+    <text x="${wx + 24}" y="${wy + 13}" font-size="4" text-anchor="middle" fill="${INK}">${summary.daylight?.maxWind != null ? `${lang === 'es' ? 'máx' : 'max'} ${Math.round(summary.daylight.maxWind)} km/h` : (lang === 'es' ? 'viento s/d' : 'wind n/a')}</text>`;
 
   // Humidity drop: full / half / empty.
   const dx = 110, dy = 152;
@@ -111,7 +115,7 @@ export function buildA5Svg(summary, lang = 'en') {
   const humidity = `<defs><clipPath id="dropclip"><path d="${dropPath}"/></clipPath></defs>
     <rect x="${dx - 9}" y="${fillY}" width="18" height="${dy + 12 - fillY}" fill="#2a6fb0" clip-path="url(#dropclip)"/>
     <path d="${dropPath}" fill="none" stroke="#2a6fb0" stroke-width="1.2"/>
-    <text x="${dx}" y="${dy + 16}" font-size="4" text-anchor="middle" fill="${INK}">${summary.daylight?.minRh != null ? `min ${summary.daylight.minRh}% humidity` : 'humidity n/a'}</text>`;
+    <text x="${dx}" y="${dy + 16}" font-size="4" text-anchor="middle" fill="${INK}">${summary.daylight?.minRh != null ? `min ${summary.daylight.minRh}% ${lang === 'es' ? 'humedad' : 'humidity'}` : (lang === 'es' ? 'humedad s/d' : 'humidity n/a')}</text>`;
 
   // Checklist icons.
   const box = (x, y) => `<rect x="${x}" y="${y}" width="6" height="6" rx="1" fill="none" stroke="${INK}" stroke-width="0.8"/>`;
@@ -127,8 +131,8 @@ export function buildA5Svg(summary, lang = 'en') {
     [T.water, water],
   ]
     .map(([label, icon], i) => {
-      const x = 12 + i * 45;
-      return `<g>${icon(x + 8, 179)}${box(x, 194)}<text x="${x + 9}" y="${199}" font-size="4.2" fill="${INK}">${label}</text><text x="${x + 2}" y="${182}" font-size="5" font-weight="700" fill="${INK}">${i + 1}</text></g>`;
+      const x = 12 + i * (contact ? 37 : 45);
+      return `<g>${icon(x + 8, contact ? 177 : 179)}${box(x, contact ? 191 : 194)}<text x="${x + 9}" y="${contact ? 196 : 199}" font-size="${contact ? 3.6 : 4.2}" fill="${INK}">${label}</text><text x="${x + 2}" y="${contact ? 180 : 182}" font-size="5" font-weight="700" fill="${INK}">${i + 1}</text></g>`;
     })
     .join('');
 
@@ -157,12 +161,13 @@ export function buildA5Svg(summary, lang = 'en') {
   ${humidity}
   <line x1="10" y1="172" x2="138" y2="172" stroke="${GREY}" stroke-width="0.4"/>
   ${items}
+  ${contact ? contactBlock(contact, lang, INK) : ''}
   <text x="74" y="206.5" font-size="2.9" text-anchor="middle" fill="${INK}">${T.disclaimer}</text>
 </svg>`;
 }
 
-export function downloadA5Svg(summary, lang = 'en') {
-  const svg = buildA5Svg(summary, lang);
+export function downloadA5Svg(summary, lang = 'en', contact = null) {
+  const svg = buildA5Svg(summary, lang, contact);
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
   const a = document.createElement('a');
   a.href = url;
@@ -171,4 +176,17 @@ export function downloadA5Svg(summary, lang = 'en') {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** QR modules as one SVG path in a 17 mm square at the bottom right, plus the contact line. */
+function contactBlock({ bot, qr }, lang, ink) {
+  const line = `${lang === 'es' ? 'Consultas' : 'Questions'}: Telegram @${esc(bot)} → /calca`;
+  let qrSvg = '';
+  if (qr?.size) {
+    const S = 17, x0 = 121, y0 = 175, m = S / qr.size;
+    let d = '';
+    for (let r = 0; r < qr.size; r++) for (let c = 0; c < qr.size; c++) if (qr.data[r * qr.size + c]) d += `M${(x0 + c * m).toFixed(3)} ${(y0 + r * m).toFixed(3)}h${m.toFixed(3)}v${m.toFixed(3)}h-${m.toFixed(3)}z`;
+    qrSvg = `<rect x="${x0 - 1}" y="${y0 - 1}" width="${S + 2}" height="${S + 2}" fill="#fff"/><path d="${d}" fill="${ink}"/>`;
+  }
+  return `${qrSvg}<text x="10" y="202" font-size="3.2" font-weight="700" fill="${ink}">${line}</text>`;
 }
