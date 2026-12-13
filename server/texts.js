@@ -5,7 +5,7 @@ export const langOf = (from) => (String(from?.language_code ?? '').toLowerCase()
 export const TX = {
   es: {
     consent:
-      'Nina Willay es un aviso comunitario de prevención de incendios en el Valle Sagrado (Cusco): primero le dice en qué horas evitar todo uso de fuego y, solo como información, cuáles son las horas de menor propagación si se usa fuego de todos modos. ' +
+      'Nina Willay es un aviso comunitario de prevención de incendios en el Valle Sagrado (Cusco): le dice en qué horas evitar todo uso de fuego, por qué, y qué precauciones tomar si se usa fuego de todos modos (no es un permiso). ' +
       'Es un prototipo experimental: no es un permiso y no reemplaza a las autoridades.\n\n' +
       'Qué guardamos: el número de este chat de Telegram, la comunidad que elija y las horas en que se envían y confirman los avisos. ' +
       'Nada más: ni su nombre, ni su teléfono (salvo que usted lo comparta con /llamada), ni su ubicación. Todo se borra solo a los 30 días sin uso, y /stop lo borra todo al instante.\n\n' +
@@ -49,7 +49,7 @@ export const TX = {
   },
   en: {
     consent:
-      'Nina Willay is a community fire-prevention alert for the Sacred Valley (Cusco): first the hours to avoid any fire use and, as information only, the lowest-spread hours if fire is used anyway. ' +
+      'Nina Willay is a community fire-prevention alert for the Sacred Valley (Cusco): the hours to avoid any fire use, why, and which precautions to take if fire is used anyway (not a permit). ' +
       'It is an experimental prototype: it is not a permit and does not replace the authorities.\n\n' +
       'What we store: this Telegram chat number, the community you choose and the times alerts are sent and confirmed. ' +
       'Nothing else: not your name, phone (unless you share it with /llamada) or location. Everything is deleted automatically after 30 days without use, and /stop deletes it all immediately.\n\n' +
