@@ -72,15 +72,17 @@ score = 0.45 * min(100, wind_kmh / 30 * 100)
       + 0.20 * min(100, dry_days / 15 * 100)
 ```
 
-  Levels: Low, Moderate, High, Very high. A "lower relative risk" window is a block of at least 2 hours between 06:00 and 17:00 local with score below 45 and wind below 15 km/h. If none exists, the app says **Postpone burning today**. The idea of using dry days comes from IGP's monitoring [S14].
+  Levels: Low, Moderate, High, Very high. A "lower relative risk" window is a block of at least 2 hours between 06:00 and 17:00 Cusco time (UTC−5) with score below 45 and wind below 15 km/h. If none exists, the app says **Postpone burning today**. The idea of using dry days comes from IGP's monitoring [S14].
 - **Confidence levels** for information: satellite unverified, community report received, corroborated by a second source, confirmed by authority. A hotspot is never presented as a confirmed fire.
 - **Bayesian view:** illustrative, editable assumptions, *not calibrated values*.
+
+**Exploratory check (not a validation).** We compared the indicator with the NASA FIRMS replay for the five pilot points, 1 September–31 October 2026 (305 community-days). On the 46 community-days with a FIRMS hotspot within 10 km, the mean daily maximum indicator was 66.2, versus 58.3 on the 259 days without one (+7.9). All 46 hotspot days were High or Very high, but so were 222 of the 259 no-hotspot days (87.9% of all days were High or Very high). The indicator is too broad and needs calibration; a hotspot is not an escaped-fire label. Method, limitations and per-community numbers: [`docs/VALIDATION.md`](docs/VALIDATION.md).
 
 Weather data by [Open-Meteo.com](https://open-meteo.com/).
 
 ## 8. What Nina Willay cannot do yet
 
-It is an experiment. The indicator is unvalidated and is not a fire probability, the app never says "safe", hotspots are a historical replay, people and declarations are demo data, Quechua audio is a placeholder unless a native speaker recorded it, nothing was tested with real phones or communities, and it does not replace authorities or firefighters. Burning agrarian waste is prohibited in Peru, and this tool is not a permit system. See [`docs/CANNOT_DO_YET.md`](docs/CANNOT_DO_YET.md) and [`docs/PRIVACY.md`](docs/PRIVACY.md).
+It is an experiment. The indicator is unvalidated and is not a fire probability (a first exploratory check found it too broad: see [`docs/VALIDATION.md`](docs/VALIDATION.md)), it never says it guarantees anything, hotspots are a historical replay, people and declarations are demo data, Quechua audio is a placeholder unless a native speaker recorded it, nothing was tested with real phones or communities, and it does not replace authorities or firefighters. Burning agrarian waste is prohibited in Peru, and this tool is not a permit system. See [`docs/CANNOT_DO_YET.md`](docs/CANNOT_DO_YET.md) and [`docs/PRIVACY.md`](docs/PRIVACY.md).
 
 ## 9. Next steps and sustainability
 

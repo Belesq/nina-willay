@@ -5,6 +5,7 @@ This file mirrors the in-app "What Nina Willay cannot do yet" page (`src/compone
 ## The risk indicator
 
 - **It is experimental and unvalidated.** The weights (wind 0.45, low humidity 0.35, i.e. 100 minus relative humidity, dry days 0.20) are our assumptions. We did not calibrate them against real burn or fire outcomes.
+- **In a first exploratory check**, every hotspot day scored High or Very high, but so did 88% of all days; the indicator is too broad and is not calibrated. See `docs/VALIDATION.md`.
 - **It is not a fire probability** and it never says it guarantees anything. The best it says is "lower relative risk", with: *Experimental indicator. Does not guarantee safety. Follow local rules and authorities.*
 - **It uses a small set of variables** (wind, humidity, days since rain). It does not use terrain, fuel type or moisture, burn size, or local knowledge. Missing variables are listed in the app.
 - **Weather is a forecast for approximate points** (district capitals), not for the field where someone is burning.

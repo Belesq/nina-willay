@@ -13,6 +13,7 @@ export default function CannotDoYet() {
       <h2>The risk indicator</h2>
       <ul>
         <li><strong>It is experimental and unvalidated.</strong> The weights (wind 0.45, low humidity 0.35, i.e. 100 minus relative humidity, dry days 0.20) are our assumptions. We did not calibrate them against real burn or fire outcomes.</li>
+        <li><strong>In a first exploratory check</strong>, every hotspot day scored High or Very high, but so did 88% of all days; the indicator is too broad and is not calibrated. See <code>docs/VALIDATION.md</code>.</li>
         <li><strong>It is not a fire probability</strong> and it never says it guarantees anything. The best it says is “lower relative risk”, with: <em>Experimental indicator. Does not guarantee safety. Follow local rules and authorities.</em></li>
         <li><strong>It uses a small set of variables</strong> (wind, humidity, days since rain). It does not use terrain, fuel type or moisture, burn size, or local knowledge. Missing variables are listed in the app.</li>
         <li><strong>Weather is a forecast for approximate points</strong> (district capitals), not for the field where someone is burning.</li>
