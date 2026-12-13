@@ -18,6 +18,7 @@ export default {
     realSource: 'Datos reales, {provider} · {when}',
     realSaved: 'Datos reales, copia guardada, {provider} · {when}',
     realTitle: '{source}, consultado {at} ({tz})',
+    replaySource: 'Replay histórico, archivo de {provider} · {date}',
   },
   offline: {
     banner: 'Sin conexión — se muestra la última alerta guardada, del {time}, {tz}. Este clima no está en vivo.',
@@ -44,6 +45,25 @@ export default {
     unavailable: 'No pudimos encontrar su ubicación. Elija una de las comunidades de arriba.',
     logInside: 'Ubicación usada: dentro del área piloto',
     logOutside: 'Ubicación usada: fuera del área piloto',
+  },
+  headline: {
+    title: 'Hoy de un vistazo — {name}',
+    avoid: 'Evite cualquier uso de fuego {when} entre {ranges}',
+    avoidAll: 'Evite cualquier uso de fuego {when} (06:00–18:00)',
+    contrast: 'Pico de la tarde <b>{peak}</b> a las {peakAt} frente al mínimo de madrugada <b>{low}</b> a las {lowAt}: <b>{diff} puntos menos</b> en la madrugada.',
+    replayHotspots: 'Ese día se detectaron <b>{n} puntos de calor de NASA FIRMS</b> a menos de {km} km de la comunidad.',
+    replayTz: '· {tz}',
+    replayNote: 'Un punto de calor no es un incendio confirmado.',
+    notAuthorization: 'Información, no autorización',
+  },
+  mode: {
+    label: 'Qué mostrar',
+    live: 'En vivo (hoy, dic)',
+    season: 'Temporada de incendios real (Calca, {date})',
+    seasonNote: 'Replay histórico: clima del archivo de Open-Meteo y puntos de calor de NASA FIRMS de un día real pasado, el día de setiembre–octubre de 2026 con más puntos de calor a menos de 10 km de Calca. El ciclo diario y las demás pestañas siguen usando datos en vivo.',
+    loading: 'Cargando el clima del archivo para el {date}…',
+    error: 'No se pudo cargar el clima del archivo (Open-Meteo): {error}. No se muestra nada en su lugar.',
+    noDay: 'El replay no tiene puntos de calor cerca de Calca en setiembre–octubre de 2026, así que no hay un día de temporada que mostrar.',
   },
   live: {
     title: 'Canal de Telegram',
@@ -180,6 +200,7 @@ export default {
   card: {
     titleToday: 'Tarjeta de hoy — {name}',
     titleTomorrow: 'Tarjeta de mañana — {name}',
+    titleReplay: 'Tarjeta del {date}, replay histórico — {name}',
     why: 'Por qué',
     uncertainty: 'Incertidumbre',
     advice: 'Consejos de prevención',
@@ -493,7 +514,7 @@ export default {
     satellite: {
       h: 'Datos satelitales',
       items: [
-        '<b>Los puntos de calor son un replay histórico, no datos en vivo.</b> Son detecciones reales de NASA FIRMS VIIRS del 3 de setiembre al 30 de octubre de 2026, cargadas desde un archivo del repositorio.',
+        '<b>Los puntos de calor son un replay histórico, no datos en vivo.</b> Son 671 detecciones reales de NASA FIRMS VIIRS del 1 de setiembre al 12 de diciembre de 2026 (la primera el 3 de setiembre, la última el 12 de diciembre), cargadas desde un archivo del repositorio. Los datos del satélite más antiguo (Suomi NPP) solo estaban disponibles hasta el 2 de noviembre.',
         '<b>Un punto de calor no es un incendio confirmado.</b> Los satélites pueden no ver quemas pequeñas o cortas, y las nubes o el humo pueden taparlas. La NASA recomienda no usar estos datos para decisiones tácticas a escala local.',
         '<b>El cruce es una demostración.</b> Si una declaración coincide con un punto de calor, se da un <em>nivel de confianza sobre la información</em>, nunca una culpa a una persona o comunidad. No se ha probado en campo.',
       ],

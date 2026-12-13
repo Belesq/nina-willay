@@ -496,3 +496,12 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .table-wrap { overflow-x: auto; }
 .tg-join > div { flex: 1 1 260px; }
 .status-secondary { margin: 8px 0 0; font-size: .95rem; }
+
+/* Today headline: avoid first, contrast second, lowest-spread hours last */
+.today-headline .headline-avoid { background: #8f1d14; color: #fff; font-weight: 800; font-size: 1.35rem; line-height: 1.3; padding: 14px 16px; border-radius: 10px; margin: 0 0 8px; }
+.today-headline .headline-contrast { font-size: 1.05rem; margin: 10px 0; }
+.today-headline .headline-replay { border-left: 4px solid var(--line); padding: 4px 10px; margin: 10px 0; }
+.today-headline .headline-secondary { margin-top: 12px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 8px; font-size: .95rem; }
+.today-headline .headline-secondary h3 { font-size: .95rem; margin: 0 0 4px; }
+.today-headline .headline-secondary ul { margin: 6px 0 0; padding-left: 18px; }
+.mode-switch { margin-bottom: 12px; }

@@ -16,6 +16,10 @@ import CycleRunner from './CycleRunner.jsx';
 import LocationPanel from './LocationPanel.jsx';
 import RiskChart from './RiskChart.jsx';
 import ExplanationCard from './ExplanationCard.jsx';
+import TodayHeadline from './TodayHeadline.jsx';
+import { fetchArchiveHourly } from '../engine/weather.js';
+import { limaTime } from '../engine/time.js';
+import { seasonReplayDay } from '../lib/replayDay.js';
 import MessagesPanel from './MessagesPanel.jsx';
 import AuditLog from './AuditLog.jsx';
 import PhoneSimulator from './PhoneSimulator.jsx';
@@ -216,6 +220,31 @@ export default function Dashboard({ tab = 'today', onStatus }) {
     return s.hours.length ? { ...s, saved: Boolean(weather.saved) } : null;
   }, [weather, community, dayOffset]);
 
+  // "Real fire season" mode (Today tab only): a real past day for Calca, HISTORICAL REPLAY.
+  const [mode, setMode] = useState('live');
+  const [replayWeather, setReplayWeather] = useState(null);
+  const [replayError, setReplayError] = useState(null);
+  const seasonCommunity = COMMUNITIES.find((c) => c.id === 'calca') ?? COMMUNITIES[0];
+  const seasonDay = useMemo(() => (satellite ? seasonReplayDay(hotspots, seasonCommunity) : null), [satellite, hotspots, seasonCommunity]);
+  useEffect(() => {
+    if (mode !== 'season' || !seasonDay || replayWeather?.archiveDate === seasonDay.date) return undefined;
+    let alive = true;
+    setReplayError(null);
+    fetchArchiveHourly(seasonCommunity.lat, seasonCommunity.lon, seasonDay.date)
+      .then((w) => alive && setReplayWeather(w))
+      .catch((e) => alive && setReplayError(e.message || 'request failed'));
+    return () => {
+      alive = false;
+    };
+  }, [mode, seasonDay, replayWeather, seasonCommunity]);
+  const replaySummary = useMemo(() => {
+    if (!replayWeather || !seasonDay) return null;
+    const s = dailySummary(seasonCommunity, replayWeather, 0, limaTime(seasonDay.date, 12));
+    return s.hours.length ? { ...s, replay: true } : null;
+  }, [replayWeather, seasonDay, seasonCommunity]);
+  const season = mode === 'season';
+  const todaySummary = season ? replaySummary : summary;
+
   // Weather source and time for the header badge (visible on every tab).
   useEffect(() => {
     const base = error ? { error } : weather ? { summary: { source: weather.source, fetchedAt: weather.fetchedAt, isDemo: Boolean(engine.IS_MOCK), saved: Boolean(weather.saved) } } : null;
@@ -254,8 +283,26 @@ export default function Dashboard({ tab = 'today', onStatus }) {
   return (
     <>
       <TabPanel id="today" active={tab === 'today'}>
-        <ChapterIntro id="today-place-title" chapter="setting" lang={lang} />
-        {communityBar('community-h', (
+        <section className="panel col-12 mode-switch" aria-labelledby="mode-h">
+          <h2 id="mode-h" className="visually-hidden">{t('mode.label')}</h2>
+          <div className="tabs" role="group" aria-label={t('mode.label')} style={{ margin: 0 }}>
+            <button type="button" aria-pressed={!season} onClick={() => setMode('live')}>{t('mode.live')}</button>
+            <button type="button" aria-pressed={season} onClick={() => setMode('season')} disabled={!seasonDay}>
+              {t('mode.season', { date: seasonDay?.date ?? '…' })}
+            </button>
+          </div>
+          {season && (
+            <p className="meta" style={{ marginTop: 8 }}>
+              <Badge type="replay" /> {t('mode.seasonNote')}
+            </p>
+          )}
+          {satellite && !seasonDay && <p className="meta">{t('mode.noDay')}</p>}
+          {season && replayError && <p className="error" role="alert">{t('mode.error', { error: replayError })}</p>}
+          {season && !replayError && !replaySummary && seasonDay && <p className="meta" aria-live="polite">{t('mode.loading', { date: seasonDay.date })}</p>}
+        </section>
+        {todaySummary && <TodayHeadline summary={todaySummary} replayHotspots={season ? seasonDay?.hotspots : null} />}
+        {!season && <ChapterIntro id="today-place-title" chapter="setting" lang={lang} />}
+        {!season && communityBar('community-h', (
           <>
             {COMMUNITIES_SOURCE && (
               <p className="meta">
@@ -287,10 +334,10 @@ export default function Dashboard({ tab = 'today', onStatus }) {
             </div>
           </>
         ))}
-        {!summary && weatherNotice}
+        {!season && !summary && weatherNotice}
         <ChapterIntro id="today-outlook-title" chapter="outlook" lang={lang} />
-        {summary && <RiskChart summary={summary} />}
-        {summary && <ExplanationCard summary={summary} />}
+        {todaySummary && <RiskChart summary={todaySummary} />}
+        {todaySummary && <ExplanationCard summary={todaySummary} />}
         <ChapterIntro id="today-cycle-title" chapter="cycle" lang={lang} />
         <CycleRunner key={`${community.id}-${community.lat}-${community.lon}`} community={community} runOnMount={Boolean(community.temporary)} verifierContext={satellite ? { checks, sourceLabel: lang === 'es' && satellite.range ? t('sat.replayLabel', { range: satellite.range.replace(' to ', ' al ') }) : satellite.label } : undefined} />
       </TabPanel>

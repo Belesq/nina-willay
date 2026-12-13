@@ -11,7 +11,9 @@ export default function ExplanationCard({ summary }) {
   return (
     <section className="panel col-12" aria-labelledby="card-h">
       <h2 id="card-h">
-        {t(summary.dayOffset === 1 ? 'card.titleTomorrow' : 'card.titleToday', { name: summary.community.name })} <Badge type="experimental" />
+        {summary.replay
+          ? t('card.titleReplay', { name: summary.community.name, date: summary.date })
+          : t(summary.dayOffset === 1 ? 'card.titleTomorrow' : 'card.titleToday', { name: summary.community.name })} <Badge type="experimental" />
         <SourceBadge summary={summary} />
       </h2>
       <p className="status postpone" role="status">

@@ -12,7 +12,10 @@ export async function fetchHourly(lat, lon, fetchImpl = fetch) {
   });
   const response = await fetchImpl(`${API}?${params}`);
   if (!response.ok) throw new Error(`Open-Meteo request failed (${response.status})`);
-  const data = await response.json();
+  return { source: 'Open-Meteo (forecast API)', fetchedAt: new Date().toISOString(), hours: parseHourly(await response.json()), pastDays: PAST_DAYS };
+}
+
+function parseHourly(data) {
   const h = data.hourly;
   if (!h || !Array.isArray(h.time) || !Array.isArray(h.temperature_2m)) {
     throw new Error('Open-Meteo returned an incomplete hourly response');
@@ -28,5 +31,22 @@ export async function fetchHourly(lat, lon, fetchImpl = fetch) {
     windDir: h.wind_direction_10m?.[i] ?? null,
     precip: h.precipitation?.[i] ?? null,
   }));
-  return { source: 'Open-Meteo (forecast API)', fetchedAt: new Date().toISOString(), hours, pastDays: PAST_DAYS };
+  return hours;
+}
+
+export const ARCHIVE_API = 'https://archive-api.open-meteo.com/v1/archive';
+
+/**
+ * Historical hourly weather (Open-Meteo archive API) for a past day, with PAST_DAYS of lookback
+ * so days-since-rain works exactly as in live mode. Same shape as fetchHourly().
+ */
+export async function fetchArchiveHourly(lat, lon, date, fetchImpl = fetch) {
+  const day = (offset) => new Date(Date.parse(`${date}T12:00:00Z`) + offset * 86400000).toISOString().slice(0, 10);
+  const params = new URLSearchParams({
+    latitude: String(lat), longitude: String(lon), hourly: HOURLY,
+    start_date: day(-PAST_DAYS), end_date: date, timezone: 'America/Lima', wind_speed_unit: 'kmh',
+  });
+  const response = await fetchImpl(`${ARCHIVE_API}?${params}`);
+  if (!response.ok) throw new Error(`Open-Meteo archive request failed (${response.status})`);
+  return { source: 'Open-Meteo (historical archive API)', fetchedAt: new Date().toISOString(), hours: parseHourly(await response.json()), pastDays: PAST_DAYS, archiveDate: date };
 }

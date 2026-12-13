@@ -1,0 +1,78 @@
+name: Refresh NASA FIRMS replay
+
+on:
+  schedule:
+    - cron: '23 11 * * *' # 06:23 in Lima
+  workflow_dispatch:
+    inputs:
+      historical:
+        description: Recheck all available VIIRS observations since September 2026
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firms-replay
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    # AGENTS.md freezes the entire contest repository after the deadline.
+    # Enable this workflow on the fork's default branch with a rotated FIRMS_MAP_KEY.
+    if: >-
+      github.event.repository.fork == true &&
+      github.repository != 'Belesq/nina-willay' &&
+      github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Resume from the fork's last published snapshot
+        run: |
+          if git show-ref --verify --quiet refs/remotes/origin/firms-daily; then
+            git restore --source=origin/firms-daily --worktree -- src/data/firms_replay.json
+          fi
+
+      - name: Fetch and validate VIIRS observations
+        env:
+          FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}
+          HISTORICAL: ${{ inputs.historical }}
+        run: |
+          if [[ -z "$FIRMS_MAP_KEY" ]]; then
+            echo "::error::Set FIRMS_MAP_KEY in the fork's Actions secrets."
+            exit 1
+          fi
+          if [[ "$HISTORICAL" == "true" ]]; then
+            node scripts/fetch_firms.mjs --historical
+          else
+            node scripts/fetch_firms.mjs
+          fi
+
+      - name: Publish only the replay to firms-daily
+        run: |
+          file=src/data/firms_replay.json
+          if git show-ref --verify --quiet refs/remotes/origin/firms-daily; then
+            cp "$file" "$RUNNER_TEMP/replay.json"
+            git restore --worktree -- "$file"
+            git switch --detach origin/firms-daily
+            cp "$RUNNER_TEMP/replay.json" "$file"
+          fi
+          git add -- "$file"
+          if ! git diff --cached --quiet -- "$file"; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Refresh Sacred Valley VIIRS replay" -- "$file"
+          fi
+          # Create the branch on the first run even if the initial snapshot is current.
+          git push origin HEAD:refs/heads/firms-daily

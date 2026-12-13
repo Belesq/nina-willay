@@ -52,7 +52,7 @@ Main ones:
 - INDECI via Andina, 25 Nov 2024 [S15]; news coverage of the 2024–2026 fire seasons [S16–S18]
 - El Peruano, DS 011-2026-MIDAGRI, Art. 28, 9 Oct 2026 [S19]
 - Chile CONAF burn notice [S21]
-- Data: Open-Meteo weather (CC BY 4.0) [S23]; NASA FIRMS VIIRS hotspots, historical replay 1 Sep–31 Oct 2026 [S24]; INEI district-capital coordinates; SERNANP boundary via MINAM Geoservidor
+- Data: Open-Meteo weather (CC BY 4.0) [S23]; NASA FIRMS VIIRS hotspots, historical replay 1 Sep–12 Dec 2026, 671 detections [S24]; INEI district-capital coordinates; SERNANP boundary via MINAM Geoservidor
 
 Non-English sources are in Spanish; the English summaries are our own paraphrases.
 

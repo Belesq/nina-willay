@@ -19,6 +19,7 @@ export default {
     realSource: 'Real data, {provider} · {when}',
     realSaved: 'Real data, saved copy, {provider} · {when}',
     realTitle: '{source}, fetched {at} ({tz})',
+    replaySource: 'Historical replay, {provider} archive · {date}',
   },
   offline: {
     banner: 'Offline — showing the last saved alert from {time}, {tz}. This weather is not live.',
@@ -45,6 +46,25 @@ export default {
     unavailable: 'We could not find your location. Choose one of the communities above.',
     logInside: 'Location used: inside pilot area',
     logOutside: 'Location used: outside pilot area',
+  },
+  headline: {
+    title: 'Today at a glance — {name}',
+    avoid: 'Avoid any fire use {when} between {ranges}',
+    avoidAll: 'Avoid any fire use {when} (06:00–18:00)',
+    contrast: 'Afternoon peak <b>{peak}</b> at {peakAt} vs early-morning low <b>{low}</b> at {lowAt}: <b>{diff} points lower</b> in the early morning.',
+    replayHotspots: '<b>{n} NASA FIRMS hotspots</b> were detected within {km} km of the community that day.',
+    replayTz: '· {tz}',
+    replayNote: 'A hotspot is not a confirmed fire.',
+    notAuthorization: 'Information, not authorization',
+  },
+  mode: {
+    label: 'What to show',
+    live: 'Live (today, Dec)',
+    season: 'Real fire season (Calca, {date})',
+    seasonNote: 'Historical replay: Open-Meteo archive weather and NASA FIRMS hotspots for a real past day, the day in Sep–Oct 2026 with the most hotspots within 10 km of Calca. The daily cycle and the other tabs keep using live data.',
+    loading: 'Loading the archive weather for {date}…',
+    error: 'Could not load the archive weather (Open-Meteo): {error}. Nothing is shown instead.',
+    noDay: 'The replay has no hotspots near Calca in Sep–Oct 2026, so there is no season day to show.',
   },
   live: {
     title: 'Telegram channel',
@@ -181,6 +201,7 @@ export default {
   card: {
     titleToday: "Today's card — {name}",
     titleTomorrow: "Tomorrow's card — {name}",
+    titleReplay: 'Card for {date}, historical replay — {name}',
     why: 'Why',
     uncertainty: 'Uncertainty',
     advice: 'Preventive advice',
@@ -494,7 +515,7 @@ export default {
     satellite: {
       h: 'Satellite data',
       items: [
-        '<b>Hotspots are a historical replay, not live.</b> They are real NASA FIRMS VIIRS detections from 3 September to 30 October 2026, loaded from a file in the repo.',
+        '<b>Hotspots are a historical replay, not live.</b> They are 671 real NASA FIRMS VIIRS detections for 1 September–12 December 2026 (first on 3 Sep, last on 12 Dec), loaded from a file in the repo. Older-satellite (Suomi NPP) data was only available through 2 November.',
         '<b>A hotspot is not a confirmed fire.</b> Satellites can miss small or short burns and can be blocked by cloud or smoke. NASA advises against tactical, local-scale use of these data.',
         '<b>The cross-check is a demonstration.</b> Matching a declaration to a hotspot gives a <em>confidence level for the information</em>, never blame on a person or community. It has not been tested in the field.',
       ],
