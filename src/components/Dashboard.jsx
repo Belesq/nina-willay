@@ -329,10 +329,10 @@ export default function Dashboard({ tab = 'today', onStatus, simple = false, int
           {season && !replayError && !replaySummary && seasonDay && <p className="meta" aria-live="polite">{t('mode.loading', { date: seasonDay.date })}</p>}
         </section>
         {todaySummary && <TodayHeadline summary={todaySummary} replayHotspots={season ? seasonDay?.hotspots : null} />}
-        {!season && summary && weather && dayOffset === 0 && <TrustPanel summary={summary} weather={weather} />}
         <AckCounter />
-        {intro && <div className="col-12">{intro}</div>}
         {todaySummary && (season || dayOffset === 0) && <PhysicsExplainer key={season ? 'replay' : 'live'} summary={todaySummary} />}
+        {!season && summary && weather && dayOffset === 0 && <TrustPanel summary={summary} weather={weather} />}
+        {intro && <div className="col-12">{intro}</div>}
         {!season && <ChapterIntro id="today-place-title" chapter="setting" lang={lang} />}
         {!season && communityBar('community-h', (
           <>

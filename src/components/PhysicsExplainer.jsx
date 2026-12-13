@@ -128,13 +128,20 @@ export default function PhysicsExplainer({ summary, simple = false, initialHour 
       <div className="phys-stage">
       <label className="phys-slider">
         <span>{t('phys.hour')}: <strong>{hh(hour)}</strong></span>
-        <input type="range" min="6" max="18" step="1" value={hour} onChange={(e) => { const v = Number(e.target.value); if (available.includes(v)) setHour(v); }} aria-valuetext={hh(hour)} />
+        <input type="range" min="6" max="18" step="1" list="phys-ticks" value={hour} onChange={(e) => { const v = Number(e.target.value); if (available.includes(v)) setHour(v); }} aria-valuetext={hh(hour)} />
+        <datalist id="phys-ticks">{Array.from({ length: 13 }, (_, i) => <option key={i} value={6 + i} />)}</datalist>
       </label>
+      <div className="phys-jumps" role="group" aria-label={t('phys.hour')}>
+        {[[6, t('phys.jumpDawn')], [14, t('phys.jumpPeak')]].map(([h, label]) => (
+          <button key={h} type="button" className="btn-ghost phys-jump" aria-pressed={hour === h} disabled={!available.includes(h)} onClick={() => setHour(h)}><span className="mono">{hh(h)}</span> {label}</button>
+        ))}
+      </div>
 
       <p className="phys-big" aria-live="polite">{t(`phys.big${step}`)}</p>
       <div
         className="phys-scene"
         data-step={step}
+        style={{ '--gust-dur': `${Math.max(0.35, Math.min(2.4, 24 / Math.max(1, d.gust || 1))).toFixed(2)}s` }}
         role="img"
         aria-label={t('phys.sceneAlt', { hour: hh(hour), gust: d.gust, rh: d.rh })}
         onClick={onScene}
