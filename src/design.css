@@ -296,7 +296,7 @@ main { max-width: 1380px; padding: 28px 32px 56px; }
 .field-secondary:hover { color: #fff; text-decoration: underline; text-underline-offset: 5px; }
 .field-outlook-link { display: inline-block; margin-top: 13px; color: #f4e2b9; font-size: .83rem; text-underline-offset: 4px; }
 .field-outlook-link:hover { color: #fff; }
-.field-index { margin: 32px 0 0; color: #b8cabe; font-size: .66rem; font-weight: 750; letter-spacing: .15em; }
+.field-index { margin: 32px 0 0; color: #b8cabe; font-size: .7rem; font-weight: 750; letter-spacing: .12em; }
 .field-illustration { position: relative; min-height: 410px; margin: 0; overflow: hidden; background: #d9d7c6; }
 .field-illustration img { display: block; width: 100%; height: 100%; min-height: 410px; object-fit: cover; object-position: center; }
 .field-illustration figcaption { position: absolute; right: 18px; bottom: 18px; padding: 7px 10px; color: #243b31; background: rgba(255,253,246,.92); font-size: .75rem; }
@@ -327,9 +327,22 @@ main { max-width: 1380px; padding: 28px 32px 56px; }
 .sms { border: 1px solid #c5d0bf; border-radius: 2px; }
 .tabpanel:has(#msg-h) { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
 #panel-communicate > .panel:has(#msg-h) { grid-column: span 7; }
-#panel-communicate > .panel:has(#phone-h) { grid-column: span 5; grid-row: span 2; padding: 24px 18px; background: #ebe4d4; }
+#panel-communicate > .panel:has(#phone-h) { grid-column: span 5; padding: 24px 18px; background: #ebe4d4; }
 #panel-communicate > .panel:has(#willaq-h), #panel-communicate > .panel:has(#a5-h) { grid-column: 1 / -1; }
 .site-footer { padding-top: 38px; padding-bottom: 44px; border-top: 7px solid #d69e4d; }
+
+@media (max-width: 900px) {
+  .site-header .inner { grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; }
+  .header-badges { grid-column: 1 / -1; grid-row: 2; justify-content: start; padding-top: 8px; }
+  .header-actions { grid-column: 2; grid-row: 1; }
+  .tabbar { grid-column: 1 / -1; grid-row: 3; }
+  .field-masthead { grid-template-columns: minmax(0, 1fr) minmax(270px, .9fr); }
+  .map-workspace { grid-template-columns: minmax(0, 1fr) minmax(220px, 250px); column-gap: 16px; }
+  .tabpanel:has(#msg-h) { grid-template-columns: minmax(0, 1fr); }
+  #panel-communicate > * { grid-column: 1 / -1; }
+  #panel-communicate > .panel:has(#msg-h), #panel-communicate > .panel:has(#phone-h) { grid-column: 1 / -1; grid-row: auto; }
+  #panel-communicate > .panel:has(#phone-h) { padding-inline: 0; background: transparent; }
+}
 
 @media (max-width: 760px) {
   .site-header { padding: 14px 16px 0; }
@@ -343,17 +356,17 @@ main { max-width: 1380px; padding: 28px 32px 56px; }
   .tour-start { min-height: 40px; padding-inline: 8px; font-size: .72rem; }
   .header-badges { grid-column: 1 / -1; grid-row: 2; justify-content: start; padding: 10px 0 2px; }
   .tabbar { grid-column: 1 / -1; grid-row: 3; margin: 10px -16px 0; }
-  main { padding: 18px 16px 38px; }
+  main { padding: 18px 16px 88px; }
   .field-masthead { grid-template-columns: 1fr; margin-bottom: 22px; }
-  .field-copy { padding: 30px 24px 24px; }
-  .field-kicker { margin-bottom: 14px; }
-  .field-copy h2 { max-width: 11ch; font-size: clamp(2.8rem, 12vw, 4rem); }
-  .field-copy > p:not(.field-kicker):not(.field-index) { margin-top: 14px; font-size: .95rem; }
-  .field-actions { margin-top: 20px; }
-  .field-illustration { min-height: 0; height: 190px; }
+  .field-copy { padding: 22px 20px 16px; }
+  .field-kicker { margin-bottom: 8px; }
+  .field-copy h2 { max-width: 12ch; font-size: clamp(2.4rem, 10vw, 3.2rem); }
+  .field-copy > p:not(.field-kicker):not(.field-index) { margin-top: 10px; font-size: .92rem; }
+  .field-actions { margin-top: 14px; }
+  .field-illustration { min-height: 0; height: 140px; }
   .field-illustration img { min-height: 0; height: 100%; object-position: center 53%; }
   .field-illustration figcaption { right: 10px; bottom: 10px; font-size: .68rem; }
-  .field-index { margin-top: 22px; }
+  .field-index { display: none; }
   .chapter-intro { margin-top: 20px; padding: 18px 0 12px; }
   .chapter-intro h2 { font-size: clamp(2rem, 9vw, 2.7rem); }
   .chapter-map { margin-top: 7px; padding: 8px 0 4px; border-top: 0; }
@@ -372,7 +385,7 @@ main { max-width: 1380px; padding: 28px 32px 56px; }
 @media (max-width: 420px) {
   .site-header { padding-inline: 12px; }
   .tabbar { margin-inline: -12px; }
-  .header-badges .badge { font-size: .6rem; padding: 3px 6px; }
+  .header-badges .badge { font-size: .64rem; padding: 3px 7px; }
   .disclaimer .inner { align-items: flex-start; padding-inline: 12px; }
   .disclaimer .inner > p { margin: 0; }
   main { padding-inline: 12px; }
