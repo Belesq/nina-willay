@@ -18,6 +18,7 @@ import RiskChart from './RiskChart.jsx';
 import ExplanationCard from './ExplanationCard.jsx';
 import TodayHeadline from './TodayHeadline.jsx';
 import IndicatorPanel from './IndicatorPanel.jsx';
+import SeasonWeeksChart from './SeasonWeeksChart.jsx';
 import { fetchArchiveHourly } from '../engine/weather.js';
 import { limaTime } from '../engine/time.js';
 import { seasonReplayDay } from '../lib/replayDay.js';
@@ -422,6 +423,7 @@ export default function Dashboard({ tab = 'today', onStatus }) {
       <TabPanel id="about" active={tab === 'about'}>
         <ValleyCover />
         <WhyStrip />
+        <SeasonWeeksChart />
         <ChapterIntro id="about-notes-title" chapter="notes" lang={lang} />
         <CannotDoYet />
         <ExploratoryCheck />
