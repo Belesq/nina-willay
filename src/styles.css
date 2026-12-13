@@ -622,3 +622,12 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .status-last, .status-detail { grid-column: 2 / 4; }
 .status-steps li { margin-bottom: 8px; }
 .status-link { min-height: 40px; display: inline-flex; align-items: center; padding: 0 10px; color: #1e7b34; font-weight: 700; text-decoration: none; }
+
+/* How it works */
+.how-works { max-width: 1200px; margin: 8px auto; padding: 10px 14px; background: #fffaf0; border: 1px solid #e3d8c6; border-radius: 12px; }
+.how-works h2 { margin: 0 0 6px; font-size: 1.1rem; }
+.how-works ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.how-works li { display: flex; flex-direction: column; gap: 4px; padding: 8px; background: #fff; border-radius: 8px; }
+.how-ev { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.how-ev a, .how-ev .btn-link { min-height: 40px; display: inline-flex; align-items: center; color: #9c3a1f; font-weight: 600; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; font-size: inherit; }
+.how-line { margin: 8px 0 0; font-weight: 700; }
