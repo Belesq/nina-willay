@@ -2,18 +2,18 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 const STEP_MS = 6500;
 const STOPS = [
-  { sel: '.why', title: 'Why this exists', text: 'Out-of-control agricultural burns cause most forest fires in Peru. Every dry season it makes headlines, then it is forgotten. Nina Willay works before ignition.' },
-  { sel: 'section:has(#cycle-h)', title: 'Run the daily cycle', text: 'One button runs four rule-based steps: Forecaster, Verifier, Critic, Communicator. No AI model, so the rules can be read and checked.' },
-  { sel: 'section:has(#chart-h)', title: 'Hourly indicator', text: 'Real Open-Meteo weather becomes an experimental 0–100 indicator. Green bands are lower relative risk hours. It is not a fire probability.' },
-  { sel: 'section:has(#card-h)', title: 'Explanation card', text: 'Status, the variables behind it, why, uncertainty, the source and the fetch time, plus three preventive steps.' },
-  { sel: 'section:has(#msg-h), section:has(#phone-h)', title: 'Messages and phone', text: 'A ~30 s radio script (EN/ES), an SMS and a simulated voice call built from short audio fragments. Quechua audio needs a native speaker.' },
-  { sel: 'section:has(#willaq-h)', title: 'Willaq messengers', text: 'A local messenger confirms the warning was delivered. With no confirmation in time, it escalates to a backup. Demo people only.' },
-  { sel: 'section:has(#community-h), section:has(#sat-h)', title: 'Declare a burn, cross-check satellites', text: 'Click the map to declare a planned burn. Satellite hotspots are checked against declarations (2 km, inside the window). A hotspot is not a confirmed fire, and nobody is blamed.' },
-  { sel: 'section:has(#bayes-h)', title: 'Bayesian reasoning', text: 'How much should a declaration change what we believe? Move the sliders: the assumptions are illustrative, not calibrated.' },
-  { sel: '.nav a[href="#/cannot-do-yet"]', title: 'What it cannot do yet', text: 'Honest limits: unvalidated weights, approximate locations, no shared database, no real Quechua audio yet. Read this page before trusting it.' },
+  { tab: 'about', sel: '.why', title: 'Why this exists', text: 'Out-of-control agricultural burns cause most forest fires in Peru. Every dry season it makes headlines, then it is forgotten. Nina Willay works before ignition.' },
+  { tab: 'today', sel: 'section:has(#cycle-h)', title: 'Run the daily cycle', text: 'One button runs four rule-based steps: Forecaster, Verifier, Critic, Communicator. No AI model, so the rules can be read and checked.' },
+  { tab: 'today', sel: 'section:has(#chart-h)', title: 'Hourly indicator', text: 'Real Open-Meteo weather becomes an experimental 0–100 indicator. Green bands are lower relative risk hours. It is not a fire probability.' },
+  { tab: 'today', sel: 'section:has(#card-h)', title: 'Explanation card', text: 'Status, the variables behind it, why, uncertainty, the source and the fetch time, plus three preventive steps.' },
+  { tab: 'communicate', sel: 'section:has(#msg-h), section:has(#phone-h)', title: 'Messages and phone', text: 'A ~30 s radio script (EN/ES), an SMS and a simulated voice call built from short audio fragments. Quechua audio needs a native speaker.' },
+  { tab: 'communicate', sel: 'section:has(#willaq-h)', title: 'Willaq messengers', text: 'A local messenger confirms the warning was delivered. With no confirmation in time, it escalates to a backup. Demo people only.' },
+  { tab: 'map', sel: 'section:has(#map-h), section:has(#sat-h)', title: 'Declare a burn, cross-check satellites', text: 'Click the map to declare a planned burn. Satellite hotspots are checked against declarations (2 km, inside the window). A hotspot is not a confirmed fire, and nobody is blamed.' },
+  { tab: 'map', sel: 'section:has(#bayes-h)', title: 'Bayesian reasoning', text: 'How much should a declaration change what we believe? Move the sliders: the assumptions are illustrative, not calibrated.' },
+  { tab: 'about', sel: 'article:has(#cdy-h), section:has(#check-h)', title: 'What it cannot do yet', text: 'Honest limits: unvalidated weights (a first check found the indicator too broad), approximate locations, no shared database, no real Quechua audio yet. Read this before trusting it.' },
 ];
 
-export default function Tour() {
+export default function Tour({ setTab }) {
   const [step, setStep] = useState(-1);
   const [paused, setPaused] = useState(false);
   const [targetReady, setTargetReady] = useState(true);
@@ -46,9 +46,11 @@ export default function Tour() {
 
     clear();
     setTargetReady(false);
+    setTab?.(STOPS[step].tab);
 
+    // Only elements in the visible tab count (hidden tabs stay mounted).
     const focusTarget = () => {
-      const els = [...document.querySelectorAll(STOPS[step].sel)];
+      const els = [...document.querySelectorAll(STOPS[step].sel)].filter((el) => el.offsetParent !== null);
       if (!els.length) return false;
 
       els.forEach((el) => el.classList.add('tour-focus'));
@@ -61,19 +63,20 @@ export default function Tour() {
       return true;
     };
 
-    if (!focusTarget()) {
-      const observer = new MutationObserver(() => {
+    let observer = null;
+    const start = setTimeout(() => {
+      if (focusTarget()) return;
+      observer = new MutationObserver(() => {
         if (focusTarget()) observer.disconnect();
       });
-      observer.observe(document.body, { childList: true, subtree: true });
-      return () => {
-        observer.disconnect();
-        clear();
-      };
-    }
-
-    return clear;
-  }, [step, reduce]);
+      observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    }, 80);
+    return () => {
+      clearTimeout(start);
+      observer?.disconnect();
+      clear();
+    };
+  }, [step, reduce, setTab]);
 
   useEffect(() => {
     if (step < 0 || paused || !targetReady || reduce) return undefined;
@@ -84,6 +87,7 @@ export default function Tour() {
   useEffect(() => {
     if (step < 0) return undefined;
     const onKey = (event) => {
+      if (event.target.closest?.('[role="tablist"], input, select, textarea')) return;
       if (event.key === 'Escape') stop();
       if (event.key === 'ArrowRight') go(step + 1);
       if (event.key === 'ArrowLeft') go(step - 1);

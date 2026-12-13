@@ -29,7 +29,7 @@ export default function MessagesPanel({ summary }) {
   }
 
   return (
-    <section className="panel col-5" aria-labelledby="msg-h">
+    <section className="panel col-12" aria-labelledby="msg-h">
       <h2 id="msg-h">Messages <SourceBadge summary={summary} /> <Badge type="demo">Not sent</Badge></h2>
       <p className="sub">Ready to read on community radio (~30 s) or send by SMS. Nothing is sent from this page. Hours are {TIME_LABEL}.</p>
 

@@ -26,6 +26,9 @@ import { loadSatellite, loadExampleDeclarations, SATELLITE_KIND } from '../lib/s
 import HotspotLayer from './HotspotLayer.jsx';
 import SatellitePanel from './SatellitePanel.jsx';
 import BayesView from './BayesView.jsx';
+import CannotDoYet from './CannotDoYet.jsx';
+import { ExploratoryCheck, Credits } from './AboutPanels.jsx';
+import { TabPanel } from './TabBar.jsx';
 
 const EXAMPLE_DECLARATIONS = loadExampleDeclarations(SATELLITE_KIND);
 const NO_HOTSPOTS = [];
@@ -45,7 +48,7 @@ const DAYS = [
   { offset: 1, label: 'Tomorrow (forecast)' },
 ];
 
-export default function Dashboard() {
+export default function Dashboard({ tab = 'today', onStatus }) {
   const [selectedId, setSelectedId] = useState(COMMUNITIES[0].id);
   const community = COMMUNITIES.find((c) => c.id === selectedId);
   const [weather, setWeather] = useState(null);
@@ -114,108 +117,152 @@ export default function Dashboard() {
     return s.hours.length ? s : null;
   }, [weather, community, dayOffset]);
 
+  // Weather source and time for the header badge (visible on every tab).
+  useEffect(() => {
+    onStatus?.(error ? { error } : weather ? { summary: { source: weather.source, fetchedAt: weather.fetchedAt, isDemo: Boolean(engine.IS_MOCK) } } : null);
+  }, [weather, error, onStatus]);
+
+  const retry = () => setAttempt((n) => n + 1);
+  // Shown on tabs that need the weather when it is not there (never fake numbers).
+  const weatherNotice = (
+    <div className="col-12">
+      {error ? (
+        <div className="error-box" role="alert">
+          <p>
+            <strong>Could not load weather from Open-Meteo</strong> for {community.name}: {error}. No indicator, window or
+            message is shown, because Nina Willay does not guess weather.
+          </p>
+          <button type="button" className="btn" onClick={retry}>Try again</button>
+        </div>
+      ) : weather && !summary ? (
+        <p className="error" role="alert">No hourly data for this day in the weather response.</p>
+      ) : (
+        <p className="meta" aria-live="polite">Loading weather for {community.name}…</p>
+      )}
+    </div>
+  );
+  const communityBar = (headingId, extra) => (
+    <section className="panel col-12" aria-labelledby={headingId}>
+      <h2 id={headingId}>
+        Community <Badge type="approx" /> <Badge type="demo">Demo communities</Badge>
+      </h2>
+      <p className="sub">Five pilot communities in the Sacred Valley (approximate district-capital coordinates). The choice is shared by all tabs.</p>
+      <CommunitySelector communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} />
+      {extra}
+    </section>
+  );
+
   return (
-    <div className="grid">
-      <WhyStrip />
-      <section className="panel col-12" aria-labelledby="community-h">
-        <h2 id="community-h">
-          Community <Badge type="approx" /> <Badge type="demo">Demo communities</Badge>
-        </h2>
-        <p className="sub">Five pilot communities in the Sacred Valley (approximate district-capital coordinates). Declare a planned burn by clicking on the map. Small dots are satellite hotspots; D = declared burn.</p>
-        {COMMUNITIES_SOURCE && (
-          <p className="meta">
-            Coordinates: district capitals, not the fields where people burn. Source:{' '}
-            {COMMUNITIES_SOURCE.url ? (
-              <a href={COMMUNITIES_SOURCE.url} target="_blank" rel="noopener noreferrer">{COMMUNITIES_SOURCE.label}</a>
-            ) : (
-              COMMUNITIES_SOURCE.label
+    <>
+      <TabPanel id="today" active={tab === 'today'}>
+        {communityBar('community-h', (
+          <>
+            {COMMUNITIES_SOURCE && (
+              <p className="meta">
+                Coordinates: district capitals, not the fields where people burn. Source:{' '}
+                {COMMUNITIES_SOURCE.url ? (
+                  <a href={COMMUNITIES_SOURCE.url} target="_blank" rel="noopener noreferrer">{COMMUNITIES_SOURCE.label}</a>
+                ) : (
+                  COMMUNITIES_SOURCE.label
+                )}
+                .
+              </p>
             )}
-            .
+            <div className="row" role="group" aria-label="Choose the day">
+              <div className="tabs" style={{ margin: 0 }}>
+                {DAYS.map((d) => (
+                  <button key={d.offset} type="button" aria-pressed={dayOffset === d.offset} onClick={() => setDayOffset(d.offset)}>
+                    {d.label}
+                  </button>
+                ))}
+              </div>
+              {summary?.isForecast && <span className="meta">Forecast: less certain than today.</span>}
+            </div>
+          </>
+        ))}
+        {!summary && weatherNotice}
+        <CycleRunner key={community.id} community={community} verifierContext={satellite ? { checks, sourceLabel: satellite.label } : undefined} />
+        {summary && <RiskChart summary={summary} />}
+        {summary && <ExplanationCard summary={summary} />}
+      </TabPanel>
+
+      <TabPanel id="communicate" active={tab === 'communicate'}>
+        {!summary && weatherNotice}
+        {summary && (
+          <p className="col-12 meta tab-context">
+            Messages for <strong>{community.name}</strong>, {summary.dayOffset === 1 ? 'tomorrow' : 'today'} ({summary.date}). Change the community or day in the Today tab.
           </p>
         )}
-        <CommunitySelector communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} />
-        <CommunityMap communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} picking={declaring} extraPoints={frameHotspots}>
-          <MapClickCatcher active={declaring} onPick={(p) => { setDraft(p); setDeclaring(false); }} />
-          <DeclarationLayer declarations={declarations} draft={draft} />
-          <HotspotLayer checks={checks} selectedId={hotspotId} onSelect={setHotspotId} />
-          {spread?.grid && <SpreadLayer result={spread} />}
-          {showProtected && <ProtectedAreaLayer areas={protectedAreas} communities={COMMUNITIES} />}
-        </CommunityMap>
-        <DeclareForm
-          communities={COMMUNITIES}
-          draft={draft}
-          declaring={declaring}
-          setDeclaring={setDeclaring}
-          declarations={declarations}
-          protectedAreas={protectedAreas}
-          suggestedWindow={summary && summary.dayOffset === 0 ? summary.windows[0] : null}
-          onDone={() => { setDraft(null); setDeclaring(false); }}
-        />
-        <div className="layer-toggles">
-          <label>
-            <input type="checkbox" checked={showProtected} onChange={(e) => setShowProtected(e.target.checked)} /> Machupicchu Historic Sanctuary (SERNANP)
-          </label>
-          {showProtected && protectedAreas && (
-            <span className="meta">
-              Green dashed line. Source:{' '}
-              <a href={protectedAreas[0]?.sourceUrl ?? 'https://geoservidorperu.minam.gob.pe/'} target="_blank" rel="noopener noreferrer">SERNANP official boundary via MINAM Geoservidor</a>
-              , simplified for the web (~20 m). Declared burns within {NEAR_PROTECTED_KM} km get a “near protected area” note.
-            </span>
-          )}
-          {showProtected && !protectedAreas && !paError && <span className="meta">Loading boundary…</span>}
-          {paError && <span className="error" role="alert">{paError}</span>}
-        </div>
-        {error && (
-          <div className="error-box" role="alert">
-            <p>
-              <strong>Could not load weather from Open-Meteo</strong> for {community.name}: {error}. No indicator, window or
-              message is shown, because Nina Willay does not guess weather.
-            </p>
-            <button type="button" className="btn" onClick={() => setAttempt((n) => n + 1)}>Try again</button>
+        {summary && <MessagesPanel summary={summary} />}
+        {summary && <PhoneSimulator summary={summary} />}
+        {summary && <WillaqPanel summary={summary} />}
+        {summary && <PrintableCard summary={summary} />}
+      </TabPanel>
+
+      <TabPanel id="map" active={tab === 'map'}>
+        <section className="panel col-12" aria-labelledby="map-h">
+          <h2 id="map-h">
+            Map and burn declarations <Badge type="approx" /> <Badge type="demo">Demo communities</Badge>
+          </h2>
+          <p className="sub">Declare a planned burn by clicking on the map. Small dots are satellite hotspots; D = declared burn. Click a community to select it.</p>
+          <CommunitySelector communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} />
+          <CommunityMap communities={COMMUNITIES} selectedId={selectedId} onSelect={setSelectedId} picking={declaring} extraPoints={frameHotspots} visible={tab === 'map'}>
+            <MapClickCatcher active={declaring} onPick={(p) => { setDraft(p); setDeclaring(false); }} />
+            <DeclarationLayer declarations={declarations} draft={draft} />
+            <HotspotLayer checks={checks} selectedId={hotspotId} onSelect={setHotspotId} />
+            {spread?.grid && <SpreadLayer result={spread} />}
+            {showProtected && <ProtectedAreaLayer areas={protectedAreas} communities={COMMUNITIES} />}
+          </CommunityMap>
+          <DeclareForm
+            communities={COMMUNITIES}
+            draft={draft}
+            declaring={declaring}
+            setDeclaring={setDeclaring}
+            declarations={declarations}
+            protectedAreas={protectedAreas}
+            suggestedWindow={summary && summary.dayOffset === 0 ? summary.windows[0] : null}
+            onDone={() => { setDraft(null); setDeclaring(false); }}
+          />
+          <div className="layer-toggles">
+            <label>
+              <input type="checkbox" checked={showProtected} onChange={(e) => setShowProtected(e.target.checked)} /> Machupicchu Historic Sanctuary (SERNANP)
+            </label>
+            {showProtected && protectedAreas && (
+              <span className="meta">
+                Green dashed line. Source:{' '}
+                <a href={protectedAreas[0]?.sourceUrl ?? 'https://geoservidorperu.minam.gob.pe/'} target="_blank" rel="noopener noreferrer">SERNANP official boundary via MINAM Geoservidor</a>
+                , simplified for the web (~20 m). Declared burns within {NEAR_PROTECTED_KM} km get a “near protected area” note.
+              </span>
+            )}
+            {showProtected && !protectedAreas && !paError && <span className="meta">Loading boundary…</span>}
+            {paError && <span className="error" role="alert">{paError}</span>}
           </div>
-        )}
-        {!weather && !error && <p className="meta" aria-live="polite">Loading weather…</p>}
-      </section>
-      {satellite ? (
-        <SatellitePanel satellite={satellite} checks={checks} selectedId={hotspotId} onSelect={setHotspotId} community={community} />
-      ) : (
-        <section className="panel col-12" aria-labelledby="sat-h">
-          <h2 id="sat-h">Satellite hotspots vs declared burns</h2>
-          {satError ? <p className="error" role="alert">Could not load satellite data: {satError}</p> : <p className="meta" aria-live="polite">Loading satellite data…</p>}
         </section>
-      )}
-      <BayesView check={checks.find((c) => c.hotspot.id === hotspotId) ?? null} />
-      <CycleRunner key={community.id} community={community} verifierContext={satellite ? { checks, sourceLabel: satellite.label } : undefined} />
-      <div className="col-12 row" role="group" aria-label="Choose the day">
-        <div className="tabs" style={{ margin: 0 }}>
-          {DAYS.map((d) => (
-            <button key={d.offset} type="button" aria-pressed={dayOffset === d.offset} onClick={() => setDayOffset(d.offset)}>
-              {d.label}
-            </button>
-          ))}
-        </div>
-        {summary?.isForecast && <span className="meta">Forecast: less certain than today.</span>}
-      </div>
-      {error && (
-        <div className="col-12 error-box">
-          <p>Weather unavailable for {community.name}: the chart, card and messages will appear when the request succeeds.</p>
-          <button type="button" className="btn" onClick={() => setAttempt((n) => n + 1)}>Try again</button>
-        </div>
-      )}
-      {weather && !summary && <p className="col-12 error" role="alert">No hourly data for this day in the weather response.</p>}
-      {summary && <RiskChart summary={summary} />}
-      {summary && <ExplanationCard summary={summary} />}
-      {summary && <MessagesPanel summary={summary} />}
-      {summary && <PhoneSimulator summary={summary} />}
-      {summary && <WillaqPanel summary={summary} />}
-      {summary && typeof applyCommunityObservations === 'function' && (
-        <ObservationsPanel key={`${community.id}-${dayOffset}`} summary={summary} apply={applyCommunityObservations} label={ADJUSTMENT_LABEL} onResult={setObserved} />
-      )}
-      {summary && typeof simulateSpread === 'function' && (
-        <SpreadPanel key={`spread-${community.id}`} summary={summary} weather={weather} declarations={declarations} simulate={simulateSpread} result={spread} setResult={setSpread} communityDryDays={observed?.summary?.communityObservations?.observedDryDays ?? null} />
-      )}
-      {summary && <PrintableCard summary={summary} />}
-      <AuditLog />
-    </div>
+        {satellite ? (
+          <SatellitePanel satellite={satellite} checks={checks} selectedId={hotspotId} onSelect={setHotspotId} community={community} />
+        ) : (
+          <section className="panel col-12" aria-labelledby="sat-h">
+            <h2 id="sat-h">Satellite hotspots vs declared burns</h2>
+            {satError ? <p className="error" role="alert">Could not load satellite data: {satError}</p> : <p className="meta" aria-live="polite">Loading satellite data…</p>}
+          </section>
+        )}
+        <BayesView check={checks.find((c) => c.hotspot.id === hotspotId) ?? null} />
+        {!summary && weatherNotice}
+        {summary && typeof applyCommunityObservations === 'function' && (
+          <ObservationsPanel key={`${community.id}-${dayOffset}`} summary={summary} apply={applyCommunityObservations} label={ADJUSTMENT_LABEL} onResult={setObserved} />
+        )}
+        {summary && typeof simulateSpread === 'function' && (
+          <SpreadPanel key={`spread-${community.id}`} summary={summary} weather={weather} declarations={declarations} simulate={simulateSpread} result={spread} setResult={setSpread} communityDryDays={observed?.summary?.communityObservations?.observedDryDays ?? null} />
+        )}
+      </TabPanel>
+
+      <TabPanel id="about" active={tab === 'about'}>
+        <WhyStrip />
+        <CannotDoYet />
+        <ExploratoryCheck />
+        <AuditLog />
+        <Credits />
+      </TabPanel>
+    </>
   );
 }

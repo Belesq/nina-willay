@@ -7,7 +7,7 @@ import LegalNote from './LegalNote.jsx';
 export default function ExplanationCard({ summary }) {
   const card = buildCard(summary);
   return (
-    <section className="panel col-7" aria-labelledby="card-h">
+    <section className="panel col-12" aria-labelledby="card-h">
       <h2 id="card-h">
         {summary.dayOffset === 1 ? "Tomorrow's" : "Today's"} card — {summary.community.name} <Badge type="experimental" />
         <SourceBadge summary={summary} />

@@ -68,12 +68,12 @@ export default function SatellitePanel({ satellite, checks, selectedId, onSelect
               const sel = c.hotspot.id === selectedId;
               return (
                 <tr key={c.hotspot.id} className={sel ? 'selected' : ''}>
-                  <td>{fmt(c.hotspot.time)}</td>
-                  <td>{c.declared ? 'planned (declared)' : 'undeclared'}</td>
-                  <td><i className="swatch" style={{ background: lvl.color }} /> {lvl.label}</td>
-                  <td>{PRIORITY[c.priority]}</td>
-                  <td>{c.hotspot.instrument} {c.hotspot.satellite}</td>
-                  <td><button type="button" className="btn-ghost" aria-pressed={sel} onClick={() => onSelect(c.hotspot.id)}>{sel ? 'Selected' : 'Explain'}</button></td>
+                  <td data-label="Detected">{fmt(c.hotspot.time)}</td>
+                  <td data-label="Status">{c.declared ? 'planned (declared)' : 'undeclared'}</td>
+                  <td data-label="Confidence"><i className="swatch" style={{ background: lvl.color }} /> {lvl.label}</td>
+                  <td data-label="Priority">{PRIORITY[c.priority]}</td>
+                  <td data-label="Satellite" className="col-sat">{c.hotspot.instrument} {c.hotspot.satellite}</td>
+                  <td className="col-action"><button type="button" className="btn-ghost" aria-pressed={sel} onClick={() => onSelect(c.hotspot.id)}>{sel ? 'Selected' : 'Explain'}</button></td>
                 </tr>
               );
             })}

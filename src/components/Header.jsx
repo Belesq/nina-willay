@@ -1,7 +1,11 @@
 import Badge from './Badge.jsx';
+import SourceBadge from './SourceBadge.jsx';
+import TabBar from './TabBar.jsx';
+import Tour from './Tour.jsx';
 import { IS_MOCK } from '../engine/index.js';
 
-export default function Header({ route }) {
+// Compact header, the same on every tab: name, data labels, tour button and the tab bar.
+export default function Header({ tab, setTab, status }) {
   return (
     <>
       <a className="skip-link" href="#content">Skip to content</a>
@@ -14,19 +18,20 @@ export default function Header({ route }) {
           <div className="header-badges" aria-label="Data labels">
             <Badge type="experimental">Experimental indicator</Badge>
             {IS_MOCK && <Badge type="demo" title="The UI is running on the mock engine">Demo engine</Badge>}
+            {status?.summary && <SourceBadge summary={status.summary} />}
+            {status?.error && <Badge type="demo" title={status.error}>Weather unavailable</Badge>}
+            {!status && <span className="badge badge-loading">Loading weather…</span>}
           </div>
-          <nav className="nav" aria-label="Main">
-            <a href="#/" aria-current={route === 'dashboard' ? 'page' : undefined}>Dashboard</a>
-            <a href="#/cannot-do-yet" aria-current={route === 'cannot' ? 'page' : undefined}>What it cannot do yet</a>
-          </nav>
+          <Tour setTab={setTab} />
+          <TabBar tab={tab} onChange={setTab} />
         </div>
       </header>
-      <div className="disclaimer" role="note">
+      <section className="disclaimer" aria-label="Important notice">
         <div className="inner">
-          <strong>⚠</strong>
-          <span>Experimental indicator. Does not guarantee safety. Follow local rules and authorities. Does not replace official warnings, authorities or firefighters.</span>
+          <strong aria-hidden="true">⚠</strong>
+          <p>Experimental indicator. Does not guarantee safety. Follow local rules and authorities. Does not replace official warnings, authorities or firefighters.</p>
         </div>
-      </div>
+      </section>
     </>
   );
 }

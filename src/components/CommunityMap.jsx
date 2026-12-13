@@ -7,7 +7,7 @@ const NO_POINTS = [];
 
 // On load: fit all communities. On selection change: pan to the selected one without zooming
 // in, so the other communities stay visible when possible.
-function Framing({ points, selected }) {
+function Framing({ points, selected, visible }) {
   const map = useMap();
   const first = useRef(true);
   useEffect(() => {
@@ -24,6 +24,15 @@ function Framing({ points, selected }) {
     };
   }, [map, points]);
   useEffect(() => {
+    if (!visible) return undefined;
+    // The map's tab just became visible: Leaflet must re-measure its container, then frame the points again.
+    const t = setTimeout(() => {
+      map.invalidateSize({ animate: false });
+      map.fitBounds(points, { ...FIT, animate: false });
+    }, 60);
+    return () => clearTimeout(t);
+  }, [visible, map, points]);
+  useEffect(() => {
     if (first.current) {
       first.current = false;
       return;
@@ -35,7 +44,7 @@ function Framing({ points, selected }) {
   return null;
 }
 
-export default function CommunityMap({ communities, selectedId, onSelect, picking = false, extraPoints = NO_POINTS, children }) {
+export default function CommunityMap({ communities, selectedId, onSelect, picking = false, extraPoints = NO_POINTS, visible = true, children }) {
   const selected = communities.find((c) => c.id === selectedId);
   // Always includes all communities; extra points (hotspots) widen the frame if needed.
   const points = useMemo(() => [...boundsOf(communities), ...boundsOf(extraPoints)], [communities, extraPoints]);
@@ -63,7 +72,7 @@ export default function CommunityMap({ communities, selectedId, onSelect, pickin
             </CircleMarker>
           );
         })}
-        <Framing points={points} selected={selected} />
+        <Framing points={points} selected={selected} visible={visible} />
         {children}
       </MapContainer>
     </div>
