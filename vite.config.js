@@ -34,6 +34,9 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//], // serverless functions are never answered by the service worker
         runtimeCaching: [],
         cleanupOutdatedCaches: true,
+        // A new deploy takes over at once (otherwise it waits until every tab is closed and people keep seeing the old version).
+        skipWaiting: true,
+        clientsClaim: true,
       },
     }),
   ],
