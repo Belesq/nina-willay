@@ -24,7 +24,7 @@ This file mirrors the in-app "What Nina Willay cannot do yet" page (`src/compone
 
 ## Satellite data
 
-- **Hotspots are a historical replay, not live.** They are 671 real NASA FIRMS VIIRS detections for 1 September–12 December 2026 (first on 3 Sep, last on 12 Dec), loaded from a file in the repo. Older-satellite (Suomi NPP) data was only available through 2 November. The replay was last refreshed on 12 Dec 2026; `scripts/fetch_firms.mjs` and `.github/workflows/firms.yml` can refresh it with a NASA FIRMS MAP_KEY (not configured in this repo).
+- **The season replay is historical; the live layer covers only 48 h.** The replay is 671 real NASA FIRMS VIIRS detections for 1 September–12 December 2026 (first on 3 Sep, last on 12 Dec), loaded from a file in the repo. Older-satellite (Suomi NPP) data was only available through 2 November. The replay was last refreshed on 12 Dec 2026; `scripts/fetch_firms.mjs` and `.github/workflows/firms.yml` can refresh it with a NASA FIRMS MAP_KEY (not configured in this repo).
 - **A hotspot is not a confirmed fire.** Satellites can miss small or short burns and can be blocked by cloud or smoke. NASA advises against tactical, local-scale use of these data.
 - **The cross-check is a demonstration.** Matching a declaration to a hotspot gives a *confidence level for the information*, never blame on a person or community. It has not been tested in the field.
 
@@ -34,7 +34,7 @@ This file mirrors the in-app "What Nina Willay cannot do yet" page (`src/compone
 - **The Willaq is now a real Telegram channel, tested only by the team.** REAL now: the 05:00 Telegram alert, the ✅ confirmation and 📢 relayed buttons, the reminder at 2 h and escalation at 4 h, and the public anonymous log. Still SIMULATED: SMS, voice calls, the phone simulator and the Willaq panel with fictional people. A field test with volunteers is planned for Dec 13 (results in docs/FIELD_TEST.md); until then, only the team has used it.
 - **The 05:00 alert depends on free schedulers.** On the Vercel Hobby plan the daily job runs once a day and may fire any time within that hour; the 30-minute escalation check runs on GitHub Actions, which can be delayed. In the web app itself the cycle runs when the app is opened.
 - **SMS and voice calls are simulated** in the phone simulator. The web app cannot send any. If the demo video shows a real Twilio message or call, it was a one-time test to the team's own phone.
-- **We did not test delivery** with real phones, radios or networks, and offline mode only works after one visit with internet: it shows the last saved alert for a community, not new weather. We cannot show that a warning reached anyone in a community.
+- **Delivery is only proven on Telegram, and only for our own test chats.** Telegram alerts and ✅ confirmations are real and counted in the public log; voice calls and SMS run on a Twilio trial (verified numbers only). We did not test delivery with community phones, radios or networks, and offline mode only works after one visit with internet: it shows the last saved alert for a community, not new weather. We cannot show that a warning reached anyone in a community.
 - **No community user research yet.** We did not interview farmers or community leaders, and we have not tested the wording or the A5 card with them.
 
 ## Language
