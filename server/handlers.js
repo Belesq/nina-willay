@@ -9,6 +9,7 @@ import { TX } from './texts.js';
 export { safeEqual, bearerOk } from './auth.js';
 import { bearerOk, header, safeEqual } from './auth.js';
 import { deliver } from './voice.js';
+import { sendExplain } from './explainPng.js';
 import { dayFacts } from '../src/lib/yesterday.js';
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
@@ -65,6 +66,7 @@ export async function dailyHandler(req, deps) {
         reply_markup: alertButtons(TX[lang], alert.id),
       });
       await sendQuechuaAlert(tg, chatId, summary, deps.recordedAudio);
+      if (deps.explainImage !== false) await sendExplain(tg, chatId, summary, lang);
       if (chat?.willaqOf === cid) await tg('sendMessage', { chat_id: Number(chatId), text: TX[lang].signsAsk, reply_markup: signButtons(TX[lang], cid) });
       sent++;
     }

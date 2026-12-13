@@ -75,6 +75,7 @@ Only what was built in the 24 hours is judged, so here is what the app does. ✅
 | "Why" line (hour, gust, humidity in plain words) in every message: web, Telegram, radio, SMS and voice | ✅ |
 | "A similar day" from the 2023–2026 seasons (historical context) and "What the community sees" (anonymous Willaq signs from Telegram) | ✅ |
 | "Who uses what?" strip, **Simple mode** (/simple: big text, one action, audio button, pictograms) and an illustrative physics explainer with today's real data | ✅ |
+| "Why is the afternoon dangerous?" explainer (/explica?c=calca&h=14): valley cross-section in 5 steps with today's real hourly gust, humidity and Fosberg grass moisture, hour slider, tap-to-explain, and a seeded ILLUSTRATIVE fire automaton (McArthur slope rule) comparing 06:00 vs 14:00; also in the fire-season replay. Telegram gets the same comparison as a PNG (server-side SVG → PNG with bundled DejaVu fonts) with a "▶ Ver por qué" button; SMS and voice add the why | ✅ |
 
 Rough but working beats polished but fake: every screen is labelled **REAL DATA**, **HISTORICAL REPLAY**, **DEMO PEOPLE / DEMO DATA**, **TEMP AUDIO**, **EXPERIMENTAL** or **ILLUSTRATIVE SIMULATION**.
 

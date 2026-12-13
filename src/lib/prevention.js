@@ -198,6 +198,8 @@ const hh = (h) => String(h).padStart(2, '0');
 const avoidWords = (summary) =>
   avoidAllDay(summary) ? null : avoidRanges(summary).map((r) => `${hh(r.start)} a ${hh(r.end)}`).join(' y ');
 
+export const EXPLAIN_HOST = 'nina-willay-five.vercel.app';
+
 /** Spanish SMS in the GSM-7 alphabet (no á í ó ú, so one 160-character segment). */
 export function smsShort(summary) {
   const f = whyFacts(summary);
@@ -205,10 +207,16 @@ export function smsShort(summary) {
   const when = avoidWords(summary);
   const head = when ? `Nina Willay ${name}: evite usar fuego de ${when} h.` : `Nina Willay ${name}: hoy evite todo uso de fuego.`;
   const why = f ? ` A las ${hh(f.hour)} h${f.gust != null ? `, rafagas ${f.gust} km/h` : ''}${f.rh != null ? `, humedad ${f.rh}%` : ''}.` : '';
-  let text = `${head}${why} No es permiso para quemar. Experimental.`;
-  if (text.length > 160) text = `${head} No es permiso para quemar. Experimental.`;
-  return text;
+  const link = ` ${EXPLAIN_HOST}/explica?c=${summary.community.id}`;
+  // One GSM-7 segment: drop the least important parts first, never the hours, the link or 'not a permit'.
+  const short = head.replace(/^Nina Willay /, '');
+  for (const text of [`${head}${why} No es permiso para quemar.${link}`, `${short}${why} No es permiso para quemar.${link}`, `${head} No es permiso para quemar.${link}`]) {
+    if (text.length <= 160) return text;
+  }
+  return `${head} No es permiso.${link}`.slice(0, 160);
 }
+
+export const WHY_AFTERNOON_ES = 'En la tarde el viento sube por la ladera y el pasto se seca; por eso el fuego se escapa más fácil.';
 
 /** Spanish text for a voice call without a Quechua recording: hours to avoid, why, not a permit. */
 export function voiceSpanish(summary) {
@@ -219,6 +227,7 @@ export function voiceSpanish(summary) {
     `Aviso de Nina Willay para ${name}.`,
     when ? `Hoy evite usar fuego de ${when} horas.` : 'Hoy evite todo uso de fuego.',
     f ? `Por qué: a las ${f.hour} horas${f.gust != null ? ` habrá ráfagas de ${f.gust} kilómetros por hora` : ''}${f.rh != null ? ` y humedad de ${f.rh} por ciento` : ''}.` : '',
+    WHY_AFTERNOON_ES,
     'Esto no es un permiso para quemar. Es un indicador experimental.',
   ].filter(Boolean).join(' ');
 }

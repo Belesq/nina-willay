@@ -72,7 +72,7 @@ describe('Quechua recording set (prevention framing)', () => {
       const s = summary(calm);
       const f = voiceFragments(s);
       expect(f.every((x) => keys.has(x.key) && x.qu === null && x.file === `/audio/${x.key}.mp3`)).toBe(true);
-      expect(f.slice(-4).map((x) => x.key)).toEqual(['if_fire', 'precautions', 'not_permit', 'closing']);
+      expect(f.slice(-5).map((x) => x.key)).toEqual(['why_afternoon', 'if_fire', 'precautions', 'not_permit', 'closing']);
       const spoken = f.filter((x) => x.key.startsWith('hour_')).map((x) => Number(x.key.slice(5)));
       if (!f.some((x) => x.key === 'avoid_all')) expect(spoken).toEqual(avoidRanges(s).flatMap((r) => [r.start, r.end]));
       const all = f.map((x) => `${x.es} ${x.en}`).join(' ');

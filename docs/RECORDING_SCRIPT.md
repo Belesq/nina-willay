@@ -30,25 +30,26 @@ Iniciales: ________  Fecha: ____________  ¿Acepta? Sí / No
 | 8 | `day_tomorrow` | Mañana. | ______________________________ |
 | 9 | `alert_high` | Hoy hay condiciones de mucho peligro de fuego. Escuche al Willaq. | ______________________________ |
 | 10 | `alert_low` | Hoy el peligro de fuego es menor, pero tenga cuidado. | ______________________________ |
-| 11 | `avoid_all` | Hoy evite todo uso de fuego. | ______________________________ |
-| 12 | `avoid_from` | Evite el fuego desde | ______________________________ |
-| 13 | `to` | hasta | ______________________________ |
-| 14 | `hour_06` | 06:00 | ______________________________ |
-| 15 | `hour_07` | 07:00 | ______________________________ |
-| 16 | `hour_08` | 08:00 | ______________________________ |
-| 17 | `hour_09` | 09:00 | ______________________________ |
-| 18 | `hour_10` | 10:00 | ______________________________ |
-| 19 | `hour_11` | 11:00 | ______________________________ |
-| 20 | `hour_12` | 12:00 | ______________________________ |
-| 21 | `hour_13` | 13:00 | ______________________________ |
-| 22 | `hour_14` | 14:00 | ______________________________ |
-| 23 | `hour_15` | 15:00 | ______________________________ |
-| 24 | `hour_16` | 16:00 | ______________________________ |
-| 25 | `hour_17` | 17:00 | ______________________________ |
-| 26 | `hour_18` | 18:00 | ______________________________ |
-| 27 | `if_fire` | Si en su comunidad se usa fuego de todos modos: | ______________________________ |
-| 28 | `precautions` | Haga cortafuego, tenga agua, nunca deje el fuego solo, avise al Willaq. | ______________________________ |
-| 29 | `not_permit` | Esto no es un permiso para quemar. | ______________________________ |
-| 30 | `closing` | Gracias. Cuidemos nuestra comunidad. | ______________________________ |
+| 11 | `why_afternoon` | En la tarde el viento sube por la ladera y el pasto se seca; por eso el fuego se escapa más fácil. | ______________________________ |
+| 12 | `avoid_all` | Hoy evite todo uso de fuego. | ______________________________ |
+| 13 | `avoid_from` | Evite el fuego desde | ______________________________ |
+| 14 | `to` | hasta | ______________________________ |
+| 15 | `hour_06` | 06:00 | ______________________________ |
+| 16 | `hour_07` | 07:00 | ______________________________ |
+| 17 | `hour_08` | 08:00 | ______________________________ |
+| 18 | `hour_09` | 09:00 | ______________________________ |
+| 19 | `hour_10` | 10:00 | ______________________________ |
+| 20 | `hour_11` | 11:00 | ______________________________ |
+| 21 | `hour_12` | 12:00 | ______________________________ |
+| 22 | `hour_13` | 13:00 | ______________________________ |
+| 23 | `hour_14` | 14:00 | ______________________________ |
+| 24 | `hour_15` | 15:00 | ______________________________ |
+| 25 | `hour_16` | 16:00 | ______________________________ |
+| 26 | `hour_17` | 17:00 | ______________________________ |
+| 27 | `hour_18` | 18:00 | ______________________________ |
+| 28 | `if_fire` | Si en su comunidad se usa fuego de todos modos: | ______________________________ |
+| 29 | `precautions` | Haga cortafuego, tenga agua, nunca deje el fuego solo, avise al Willaq. | ______________________________ |
+| 30 | `not_permit` | Esto no es un permiso para quemar. | ______________________________ |
+| 31 | `closing` | Gracias. Cuidemos nuestra comunidad. | ______________________________ |
 
 Las horas (`hour_06` a `hour_18`) son solo la hora, por ejemplo «a las seis de la mañana», como se dice en su comunidad.

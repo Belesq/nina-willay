@@ -4,7 +4,7 @@ These are the fragment keys returned by `quechuaFragments()` in `src/engine/mess
 
 The Quechua text is intentionally not written here: the speaker says it in their own words. The Spanish and English text is the meaning, not a script to translate word for word. The printable version for the recording session is [`docs/RECORDING_SCRIPT.md`](../../docs/RECORDING_SCRIPT.md).
 
-How a message is assembled: `greeting` → community → `day_today`/`day_tomorrow` → `alert_high` or `alert_low` → `avoid_all`, or for each range `avoid_from` + hour + `to` + hour → `if_fire` → `precautions` → `not_permit` → `closing`.
+How a message is assembled: `greeting` → community → `day_today`/`day_tomorrow` → `alert_high` or `alert_low` → `avoid_all`, or for each range `avoid_from` + hour + `to` + hour → `why_afternoon` → `if_fire` → `precautions` → `not_permit` → `closing`.
 
 | Key / file name | Spanish meaning | English meaning |
 |---|---|---|
@@ -18,6 +18,7 @@ How a message is assembled: `greeting` → community → `day_today`/`day_tomorr
 | `day_tomorrow` | Mañana. | Tomorrow. |
 | `alert_high` | Hoy hay condiciones de mucho peligro de fuego. Escuche al Willaq. | Today there are conditions of high fire danger. Listen to the Willaq. |
 | `alert_low` | Hoy el peligro de fuego es menor, pero tenga cuidado. | Today the fire danger is lower, but be careful. |
+| `why_afternoon` | En la tarde el viento sube por la ladera y el pasto se seca; por eso el fuego se escapa más fácil. | In the afternoon the wind climbs the slope and the grass dries; that is why fire escapes more easily. |
 | `avoid_all` | Hoy evite todo uso de fuego. | Today avoid any fire use. |
 | `avoid_from` | Evite el fuego desde | Avoid fire from |
 | `to` | hasta | to |

@@ -49,6 +49,6 @@ describe('phone simulator uses real files when present', () => {
       expect(f.find((x) => x.key === 'greeting').temp).toBe(false);
       expect(f.filter((x) => x.key !== 'greeting').every((x) => x.temp)).toBe(true);
     } finally { RECORDED.delete('greeting'); }
-    expect(FRAGMENT_CATALOG.length).toBe(30);
+    expect(FRAGMENT_CATALOG.length).toBe(31);
   });
 });

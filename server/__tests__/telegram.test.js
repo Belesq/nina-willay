@@ -270,7 +270,7 @@ describe('bot flow with mocked Redis', () => {
     await handleUpdate(msg('/pisac', 'en'), deps);
     expect(sent[0].payload.text).toContain('What we store');
     expect(sent[1].payload.text).toContain('Avoid any fire use');
-    for (const s of sent) expect(s.payload.text).not.toMatch(SAFE_WORDS);
+    for (const s of sent) expect(s.payload.text ?? s.payload.caption ?? '').not.toMatch(SAFE_WORDS);
   });
 });
 
