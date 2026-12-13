@@ -3,6 +3,7 @@ import { dailySummary } from '../src/engine/risk.js';
 import { buildCard } from '../src/engine/messages.js';
 import { COMMUNITIES } from '../src/data/communities.js';
 import { avoidRanges } from '../src/lib/prevention.js';
+import { computeIndicators } from '../src/engine/indices.js';
 
 // Same engine and same community coordinates as the web app, so the bot and the web show identical numbers.
 export const COMMUNITY_IDS = COMMUNITIES.map((c) => c.id);
@@ -26,6 +27,10 @@ const T = {
     precautions: ['• Haga una línea cortafuego.', '• Tenga agua cerca.', '• Nunca deje el fuego solo.', '• Avise al Willaq antes de empezar.'],
     values: '📊 Valores del indicador:',
     source: (t) => `Datos: Open-Meteo, consultado a las ${t} (hora de Cusco).`,
+    indices: '📐 Índices publicados (umbrales pre-registrados, no validados aquí):',
+    agreement: (n) => `• ${n} de 4 índices publicados indican condiciones altas.`,
+    pct: (name, p, d) => `• Pico de la tarde ${name}: más seco que el ${p}% de los últimos ${d} días aquí.`,
+    hi: (h) => (h == null ? 'sin datos' : h ? 'alto' : 'no alto'),
     label: '⚠️ Indicador experimental — no es un permiso. Quemar residuos agrarios está prohibido (DS 011-2026-MIDAGRI).',
   },
   en: {
@@ -37,6 +42,10 @@ const T = {
     precautions: ['• Clear a firebreak.', '• Keep water close.', '• Never leave the fire alone.', '• Tell the Willaq before you start.'],
     values: '📊 Indicator values:',
     source: (t) => `Data: Open-Meteo, fetched at ${t} (Cusco time).`,
+    indices: '📐 Published indices (thresholds pre-registered, not validated here):',
+    agreement: (n) => `• ${n} of 4 published indices indicate high conditions.`,
+    pct: (name, p, d) => `• ${name} afternoon peak: drier than ${p}% of the last ${d} days here.`,
+    hi: (h) => (h == null ? 'no data' : h ? 'high' : 'not high'),
     label: '⚠️ Experimental indicator — not a permit. Burning agricultural waste is prohibited in Peru (DS 011-2026-MIDAGRI).',
   },
 };
@@ -52,6 +61,19 @@ export function formatReport(summary, lang = 'es') {
   lines.push(summary.postpone ? s.noWindows : s.windows(summary.windows.map(span).join(', ')));
   lines.push(...s.precautions, '', s.values);
   lines.push(...card.variables.map((v) => `• ${v.label}: ${v.value}`));
+  const ind = summary.indicators;
+  if (ind) {
+    const v = (x) => (x == null ? '—' : x);
+    lines.push('', s.indices, s.agreement(ind.agreement.high));
+    if (ind.percentile?.v01.pct != null) lines.push(s.pct('v0.1', ind.percentile.v01.pct, ind.percentile.v01.days));
+    if (ind.percentile?.ffwi.pct != null) lines.push(s.pct('Fosberg', ind.percentile.ffwi.pct, ind.percentile.ffwi.days));
+    lines.push(
+      `• Fosberg FFWI: ${v(ind.ffwi.value)} (${s.hi(ind.ffwi.high)})`,
+      `• Ångström: ${v(ind.angstrom.value)} (${s.hi(ind.angstrom.high)})`,
+      `• VPD: ${v(ind.vpd.value)} kPa (${s.hi(ind.vpd.high)})`,
+      `• ${lang === 'en' ? 'Gust' : 'Ráfaga'}: ${v(ind.gust.value)} km/h, Beaufort ${v(ind.gust.beaufort)} (${s.hi(ind.gust.high)})`,
+    );
+  }
   lines.push('', s.source(hhmm(summary.fetchedAt)), '', s.label);
   return lines.join('\n');
 }
@@ -61,5 +83,6 @@ export async function todaySummary(cid, { fetchImpl = fetch, now = Date.now() } 
   const c = findCommunity(cid);
   if (!c) throw new Error('unknown community');
   const weather = await fetchHourly(c.lat, c.lon, fetchImpl);
-  return dailySummary(c, weather, 0, now);
+  // Same indicator numbers as the web panel (src/engine/indices.js).
+  return { ...dailySummary(c, weather, 0, now), indicators: computeIndicators(c, weather, now) };
 }

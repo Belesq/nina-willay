@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { createFakeRedis } from './fakeRedis.js';
 import { createStore, TTL_S } from '../store.js';
 import { parseCallback, parseCommand, handleUpdate } from '../bot.js';
-import { avoidRanges, formatReport, COMMUNITIES } from '../report.js';
+import { avoidRanges, formatReport, todaySummary, COMMUNITIES } from '../report.js';
+import { computeIndicators } from '../../src/engine/indices.js';
 import { buildLog, dailyHandler, escalateHandler, logHandler, telegramHandler } from '../handlers.js';
 import { redisConfig } from '../redis.js';
 import { dailySummary } from '../../src/engine/risk.js';
@@ -56,6 +57,27 @@ describe('report formatting', () => {
     expect(es).toContain('Si en su comunidad se usa fuego de todos modos:');
     expect(es).toContain('Indicador experimental — no es un permiso. Quemar residuos agrarios está prohibido (DS 011-2026-MIDAGRI).');
     expect(es).toMatch(/Días sin lluvia: .*14/);
+  });
+
+  it('adds the published indices with the same numbers the web panel computes', async () => {
+    const w = weatherFixture();
+    w.hours.forEach((h) => { h.vpd = 3; });
+    const time = w.hours.map((h) => new Date(Date.parse(h.time) - 5 * 3600000).toISOString().slice(0, 16)); // Open-Meteo local format
+    const fetchImpl = async () => ({ ok: true, json: async () => ({ hourly: {
+      time, temperature_2m: w.hours.map((h) => h.temp), relative_humidity_2m: w.hours.map((h) => h.rh),
+      precipitation: w.hours.map((h) => h.precip), wind_speed_10m: w.hours.map((h) => h.wind),
+      wind_gusts_10m: w.hours.map((h) => h.gust ?? null), vapour_pressure_deficit: w.hours.map((h) => h.vpd),
+    } }) });
+    const s = await todaySummary('calca', { fetchImpl, now: NOW });
+    const web = computeIndicators(COMMUNITIES.find((c) => c.id === 'calca'), { ...w, history: w.hours }, NOW);
+    expect(s.indicators.vpd).toEqual(web.vpd);
+    expect(s.indicators.agreement).toEqual(web.agreement);
+    for (const lang of ['es', 'en']) {
+      const text = formatReport(s, lang);
+      expect(text).toContain(`VPD: ${web.vpd.value} kPa`);
+      expect(text).toMatch(lang === 'es' ? /\d de 4 índices publicados/ : /\d of 4 published indices/);
+      expect(text).not.toMatch(SAFE_WORDS);
+    }
   });
 
   it('says to avoid all fire use when there is no window', () => {
