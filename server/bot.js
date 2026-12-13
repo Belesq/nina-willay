@@ -1,0 +1,146 @@
+import { COMMUNITY_IDS, findCommunity, formatReport, todaySummary } from './report.js';
+import { BLOCKS, TX, langOf } from './texts.js';
+import { RATE_LIMIT_PER_MIN } from './store.js';
+
+const COMMANDS = new Set(['start', 'hoy', 'willaq', 'aviso', 'stop', 'help', ...COMMUNITY_IDS]);
+const ALERT_ID = /^[a-f0-9]{12}$/;
+
+/** "/Calca@NinaWillayBot extra" -> "calca". Returns null for anything that is not a known command. */
+export function parseCommand(text) {
+  if (typeof text !== 'string' || text.length > 200) return null;
+  const m = text.trim().match(/^\/([A-Za-z_]+)(?:@[A-Za-z0-9_]+)?(?:\s|$)/);
+  if (!m) return null;
+  const cmd = m[1].toLowerCase();
+  return COMMANDS.has(cmd) ? cmd : null;
+}
+
+/** "ack:0a1b2c3d4e5f" -> { action, arg, arg2 } after validation, or null. */
+export function parseCallback(data) {
+  if (typeof data !== 'string' || data.length > 64) return null;
+  const [action, arg, arg2] = data.split(':');
+  if (['sub', 'wq', 'av'].includes(action) && COMMUNITY_IDS.includes(arg)) return { action, arg };
+  if (action === 'avb' && COMMUNITY_IDS.includes(arg) && /^[0-3]$/.test(arg2 ?? '')) return { action, arg, arg2: Number(arg2) };
+  if (['ack', 'rel'].includes(action) && ALERT_ID.test(arg ?? '')) return { action, arg };
+  return null;
+}
+
+const communityButtons = (prefix) => ({
+  inline_keyboard: COMMUNITY_IDS.map((id) => [{ text: findCommunity(id).name, callback_data: `${prefix}:${id}` }]),
+});
+
+export const alertButtons = (t, aid) => ({
+  inline_keyboard: [[{ text: t.btnReceived, callback_data: `ack:${aid}` }], [{ text: t.btnRelayed, callback_data: `rel:${aid}` }]],
+});
+
+/**
+ * Handles one Telegram update. deps: { store, tg(method, payload), summaryFor(cid), now }.
+ * Returns a short status string (for tests); never throws on bad input.
+ */
+export async function handleUpdate(update, deps) {
+  const { store, tg } = deps;
+  const summaryFor = deps.summaryFor ?? ((cid) => todaySummary(cid));
+  const msg = update?.message;
+  const cb = update?.callback_query;
+  const chatId = msg?.chat?.id ?? cb?.message?.chat?.id;
+  if (!Number.isSafeInteger(chatId)) return 'ignored';
+  const lang = langOf(msg?.from ?? cb?.from);
+  const t = TX[lang];
+  const say = (text, extra = {}) => tg('sendMessage', { chat_id: chatId, text, ...extra });
+
+  if ((await store.rateHit(chatId)) > RATE_LIMIT_PER_MIN) {
+    if (cb) await tg('answerCallbackQuery', { callback_query_id: cb.id });
+    return 'rate_limited';
+  }
+
+  async function report(cid) {
+    try {
+      await say(formatReport(await summaryFor(cid), lang));
+      return 'report';
+    } catch {
+      await say(t.weatherError);
+      return 'weather_error';
+    }
+  }
+
+  if (msg) {
+    const cmd = parseCommand(msg.text);
+    if (!cmd) {
+      await say(t.help);
+      return 'help';
+    }
+    if (cmd === 'start') {
+      await say(t.consent, { reply_markup: communityButtons('sub') });
+      return 'start';
+    }
+    if (cmd === 'stop') {
+      await store.deleteChat(chatId, COMMUNITY_IDS);
+      await say(t.stopped);
+      return 'stopped';
+    }
+    if (cmd === 'help') {
+      await say(t.help);
+      return 'help';
+    }
+    if (cmd === 'willaq') {
+      await say(t.willaqChoose, { reply_markup: communityButtons('wq') });
+      return 'willaq_choose';
+    }
+    if (cmd === 'aviso') {
+      await say(t.avisoChoose, { reply_markup: communityButtons('av') });
+      return 'aviso_choose';
+    }
+    if (cmd === 'hoy') {
+      const chat = await store.getChat(chatId);
+      if (!chat?.community) {
+        await say(t.chooseFirst);
+        return 'choose_first';
+      }
+      return report(chat.community);
+    }
+    return report(cmd); // /calca, /pisac, ...
+  }
+
+  // Inline buttons
+  const c = parseCallback(cb?.data);
+  const answer = (text) => tg('answerCallbackQuery', { callback_query_id: cb.id, ...(text ? { text } : {}) });
+  if (!c) {
+    await answer();
+    return 'bad_callback';
+  }
+  const name = findCommunity(c.arg)?.name;
+  if (c.action === 'sub') {
+    await store.subscribe(chatId, c.arg, lang);
+    await answer();
+    await say(t.subscribed(name));
+    return 'subscribed';
+  }
+  if (c.action === 'wq') {
+    const role = await store.setWillaq(chatId, c.arg, lang);
+    await answer();
+    await say(t.willaq[role](name));
+    return `willaq_${role}`;
+  }
+  if (c.action === 'av') {
+    await answer();
+    await say(t.avisoBlock(name), {
+      reply_markup: { inline_keyboard: t.blocks.map((b, i) => [{ text: b, callback_data: `avb:${c.arg}:${i}` }]) },
+    });
+    return 'aviso_block';
+  }
+  if (c.action === 'avb') {
+    const b = BLOCKS[c.arg2];
+    await store.addNotice({ cid: c.arg, date: store.today(), start: b.start, end: b.end });
+    await answer();
+    await say(t.avisoThanks(name, t.blocks[c.arg2]));
+    return 'notice';
+  }
+  // ack / rel: only the chat the alert was sent to can confirm it.
+  const alert = await store.getAlert(c.arg);
+  if (!alert || alert.chatId !== String(chatId)) {
+    await answer(t.gone);
+    return 'gone';
+  }
+  const changed = await store.ack(alert, c.action === 'rel' ? 'relayed' : 'received');
+  await answer(changed ? (c.action === 'rel' ? t.relayed : t.received) : t.already);
+  return changed ? c.action : 'already';
+}
