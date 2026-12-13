@@ -4,7 +4,8 @@ import Dashboard from './components/Dashboard.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import { IS_MOCK } from './engine/index.js';
 import { DEFAULT_TAB, tabFromHash } from './lib/tabs.js';
-import { useLang } from './i18n/index.jsx';
+import { isSimplePath, useLang } from './i18n/index.jsx';
+import WhoUses from './components/WhoUses.jsx';
 
 // One URL; the hash picks the tab (#today, #communicate, #map, #about). No router.
 function useTab() {
@@ -35,12 +36,19 @@ export default function App() {
   const { t, lang } = useLang();
   const [tab, setTab] = useTab();
   const [status, setStatus] = useState(null); // weather source/time, shown as a badge in the header
+  const [simple, setSimpleState] = useState(isSimplePath);
+  const setSimple = useCallback((on) => {
+    setSimpleState(on);
+    window.history.replaceState(null, '', on ? '/simple' : `/#${tab}`);
+    window.scrollTo(0, 0);
+  }, [tab]);
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);
   return (
     <>
-      <Header tab={tab} setTab={setTab} status={status} />
+      <Header tab={tab} setTab={setTab} status={status} simple={simple} setSimple={setSimple} />
       <main id="content" tabIndex={-1}>
-        {tab === 'today' && (
+        {!simple && tab === 'today' && <WhoUses setTab={setTab} openSimple={() => setSimple(true)} />}
+        {!simple && tab === 'today' && (
           <section className="field-masthead" aria-labelledby="field-title">
             <div className="field-copy">
               <p className="field-kicker">{lang === 'es' ? '01 · VALLE SAGRADO, CUSCO' : '01 · SACRED VALLEY, CUSCO'}</p>
@@ -62,7 +70,7 @@ export default function App() {
           </section>
         )}
         <ErrorBoundary name="dashboard">
-          <Dashboard tab={tab} setTab={setTab} onStatus={setStatus} />
+          <Dashboard tab={tab} setTab={setTab} onStatus={setStatus} simple={simple} />
         </ErrorBoundary>
       </main>
       <footer className="site-footer">

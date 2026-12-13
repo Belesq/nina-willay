@@ -9,7 +9,7 @@ import { useLiveLog } from '../lib/liveLog.js';
 
 const SIGNS = ['pasto', 'viento', 'humo'];
 
-function useYesterday(cid) {
+export function useYesterday(cid) {
   const [state, setState] = useState({ status: 'loading' });
   useEffect(() => {
     let alive = true;

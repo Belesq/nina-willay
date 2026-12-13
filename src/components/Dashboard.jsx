@@ -31,6 +31,8 @@ import PhoneSimulator from './PhoneSimulator.jsx';
 import WillaqPanel from './WillaqPanel.jsx';
 import TelegramLive from './TelegramLive.jsx';
 import TrustPanel from './TrustPanel.jsx';
+import SimpleView from './SimpleView.jsx';
+import PhysicsExplainer from './PhysicsExplainer.jsx';
 import { useLiveLog } from '../lib/liveLog.js';
 import PrintableCard from './PrintableCard.jsx';
 import DeclarationLayer, { MapClickCatcher } from './DeclarationLayer.jsx';
@@ -118,7 +120,7 @@ function ChapterIntro({ id, chapter, lang }) {
   );
 }
 
-export default function Dashboard({ tab = 'today', onStatus }) {
+export default function Dashboard({ tab = 'today', onStatus, simple = false }) {
   const { t, lang } = useLang();
   const [selectedId, setSelectedId] = useState(COMMUNITIES[0].id);
   // Optional "Use my location": rounded position, in memory only (never stored), shown as a temporary point.
@@ -288,6 +290,14 @@ export default function Dashboard({ tab = 'today', onStatus }) {
     </section>
   );
 
+  if (simple) {
+    return (
+      <SimpleView summary={dayOffset === 0 ? summary : null} communities={COMMUNITIES} selectedId={community.id} onSelect={(id) => { setDayOffset(0); setSelectedId(id); }} error={error && !weather}>
+        {summary && weather && <PhysicsExplainer summary={summary} weather={weather} simple />}
+      </SimpleView>
+    );
+  }
+
   return (
     <>
       <TabPanel id="today" active={tab === 'today'}>
@@ -310,6 +320,7 @@ export default function Dashboard({ tab = 'today', onStatus }) {
         </section>
         {todaySummary && <TodayHeadline summary={todaySummary} replayHotspots={season ? seasonDay?.hotspots : null} />}
         {!season && summary && weather && dayOffset === 0 && <TrustPanel summary={summary} weather={weather} />}
+        {!season && summary && weather && dayOffset === 0 && <PhysicsExplainer summary={summary} weather={weather} />}
         {!season && <ChapterIntro id="today-place-title" chapter="setting" lang={lang} />}
         {!season && communityBar('community-h', (
           <>

@@ -14,9 +14,18 @@ const KEY = 'ninawillay.lang.v1';
 function storedLang() {
   try {
     const v = localStorage.getItem(KEY);
-    return v === 'es' || v === 'en' ? v : 'en';
+    if (v === 'es' || v === 'en') return v;
+    return isSimplePath() ? 'es' : 'en'; // Simple mode is for the community: Spanish first
   } catch {
     return 'en';
+  }
+}
+
+export function isSimplePath() {
+  try {
+    return window.location.pathname.replace(/\/+$/, '') === '/simple' || window.location.hash === '#simple';
+  } catch {
+    return false;
   }
 }
 
