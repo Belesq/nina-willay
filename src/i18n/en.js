@@ -137,6 +137,8 @@ export default {
     disclaimer: 'Experimental indicator. Does not guarantee safety. Follow local rules and authorities.',
   },
   phys: {
+    jumpDawn: 'Dawn',
+    jumpPeak: 'Peak',
     big1: "1. The sun heats the slope",
     big2: "2. Warm air rises: wind",
     big3: "3. The air dries out",

@@ -638,3 +638,45 @@ img, svg, video, canvas { max-width: 100%; }
   .header-badges { grid-row: 3; }
   .tabbar { grid-row: 4; }
 }
+
+/* ===================================================================
+   Field-instrument system (stage 1): alabaster surfaces, technical
+   borders, Space Grotesk / Inter / JetBrains Mono, spring motion.
+   =================================================================== */
+:root {
+  --bg: #F4F3EE; --surface: #ECEAE2; --surface-2: #F9F8F4;
+  --ink: #121316; --muted: #4A4D55; --line: rgba(20, 21, 24, .14);
+  --danger: #FF3B1D; --danger-ink: #C8290F; --danger-deep: #B5240C; --danger-tint: rgba(255, 59, 29, .10);
+  --window-ink: #1B4332; --window-bg: #D8F3DC; --live: #00C853;
+  --accent: #C8290F; --accent-ink: #FFFFFF;
+  --font-display: 'Space Grotesk', system-ui, sans-serif; --font-body: 'Inter', system-ui, sans-serif; --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --editorial: var(--font-display);
+  --spring: cubic-bezier(.34, 1.56, .64, 1); --ease-out: cubic-bezier(.22, 1, .36, 1);
+}
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+h1, h2, h3, .field-copy h2, .brand h1, .phys-big, .phys-scrolly li { font-family: var(--font-display); letter-spacing: -.03em; line-height: 1.05; }
+h2, h3 { line-height: 1.15; }
+.mono, time, .phys-slider strong, .ack-counter-line, .status-last, .live-table td, .tg-table td, .phys-step-count, .header-badges .badge { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.panel { background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; box-shadow: none; }
+@media (hover: hover) { .panel:hover { box-shadow: none; border-color: rgba(20,21,24,.28); } }
+.btn, a.btn, .field-primary { background: var(--danger-ink); border-color: var(--danger-ink); color: #fff; }
+.btn-ghost { border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); }
+.badge { font-family: var(--font-mono); letter-spacing: .04em; border-radius: 3px; }
+/* Verdict in 5 seconds */
+.today-headline .headline-avoid { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.7rem, 5.4vw, 3.1rem); line-height: 1.05; letter-spacing: -.03em; color: var(--danger-deep); background: var(--danger-tint); border-left: 6px solid var(--danger); padding: 14px 18px; border-radius: 4px; }
+/* Explorable stage */
+.phys-jumps { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 10px; }
+.phys-jump[aria-pressed='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.phys-jump .mono { font-weight: 500; }
+.phys-slider input[type='range']::-webkit-slider-runnable-track { background: linear-gradient(90deg, #7FB2D9 0%, #F2BD58 50%, var(--danger) 72%, var(--danger-deep) 100%); }
+.phys-slider input[type='range']::-moz-range-track { background: linear-gradient(90deg, #7FB2D9 0%, #F2BD58 50%, var(--danger) 72%, var(--danger-deep) 100%); }
+.phys-slider input[type='range']::-webkit-slider-thumb { border-color: var(--ink); }
+.phys-scene .phys-gust { animation-duration: var(--gust-dur, 1.6s); }
+.phys-scene { border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+/* Live telemetry */
+.live-dot { background: var(--live); }
+@keyframes live-ping { 0% { box-shadow: 0 0 0 0 rgba(0,200,83,.55); } 70% { box-shadow: 0 0 0 10px rgba(0,200,83,0); } 100% { box-shadow: 0 0 0 0 rgba(0,200,83,0); } }
+/* Lowest-spread hours: technical view only */
+.status.window, .window-chip { color: var(--window-ink); background: var(--window-bg); }
+@media (prefers-reduced-motion: reduce) { .phys-scene .phys-gust { animation: none !important; } }
+.live-dot.live-dot--amber { background: #b26a00; animation: none; }

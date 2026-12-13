@@ -136,6 +136,8 @@ export default {
     disclaimer: 'Indicador experimental. No garantiza seguridad. Siga las normas y a las autoridades locales.',
   },
   phys: {
+    jumpDawn: 'Amanecer',
+    jumpPeak: 'Pico',
     big1: "1. El sol calienta la ladera",
     big2: "2. El aire caliente sube: viento",
     big3: "3. El aire se seca",
