@@ -365,7 +365,7 @@ export default {
       { title: '¿Quién usa qué? y Modo simple', text: 'Cada persona tiene su camino. El Modo simple (/simple) es para el Willaq y la comunidad: letra grande, qué hacer hoy, botón de audio y dibujos de precauciones.' },
       { title: 'Mapa y satélites en vivo', text: 'Declaraciones, la repetición histórica y las detecciones de NASA FIRMS de las últimas 48 h. Una detección no es un incendio confirmado y no se culpa a nadie.' },
       { title: 'Toque su chacra', text: 'Toque cualquier punto del mapa: clima, horas para evitar el fuego, índices, pendiente y humedad estimada del pasto seco en ese lugar. Se redondea a 0,01° y nunca se guarda.' },
-      { title: 'Lo que aún no puede hacer', text: 'Límites honestos: ubicaciones aproximadas, clima en cuadrícula, aún sin audio nativo en quechua, la probabilidad es solo para cinco comunidades. Léalo antes de confiar.' },
+      { title: 'Lo que aún no puede hacer', text: 'Límites honestos: ubicaciones aproximadas, clima en cuadrícula, audio en quechua para 21 de 36 frases, la probabilidad es solo para cinco comunidades. Léalo antes de confiar.' },
     ],
   },
   dash: {
@@ -776,7 +776,7 @@ export default {
     language: {
       h: 'Idioma',
       items: [
-        '<b>Todavía no hay audio grabado en quechua.</b> El simulador de teléfono usa una voz sintética en español o silencio (etiquetado «Audio provisional en español (grabación en quechua en curso)»). Solo contarán grabaciones de hablantes nativos. La traducción automática no se presenta como confiable.',
+        "<b>Grabaciones en quechua de una hablante nativa (solo iniciales, consentimiento registrado) para 21 frases (saludo, las 5 comunidades, hoy/mañana, las horas de 06 a 17 y «hasta»); el resto sigue en español provisional.</b> Los fragmentos sin grabación llevan la etiqueta «Audio provisional en español (grabación en quechua en curso)».",
         '<b>El nombre del proyecto</b> (“nina” = fuego, “willay” = avisar) todavía debe confirmarlo un hablante nativo.',
         '<b>La interfaz, el guion de radio, el SMS y la tarjeta A5 están en inglés y español.</b> El texto en español se escribió con ayuda de IA y todavía no se revisó con líderes comunales.',
       ],

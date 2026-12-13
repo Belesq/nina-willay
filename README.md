@@ -10,7 +10,7 @@ Built for the Blind Spot Hackathon 2026 (24 hours, team of four).
 >
 > *ES:* No tiene relación con ninawillay.earth (un registro histórico de puntos de calor hecho para NASA Space Apps 2026 en Moquegua). Mismo nombre quechua por coincidencia ('aviso de fuego'); construido desde cero durante el Blind Spot Hackathon — vea el historial de commits desde el 12 dic 2026, 13:00 Lima.
 
-**Field test (13 Dec 2026, informal, not a validation).** N volunteers + 1 community member (brief verbal meeting). Real log: 7 Telegram alerts sent (manually with force=1, not the 05:00 cron), 1 ✅ received (median 2 min), 0 📢 relayed, 0 escalated.
+**Field test (13 Dec 2026, informal, not a validation).** 4 volunteers + 1 community member (brief verbal meeting). Real log: 7 Telegram alerts sent (manually with force=1, not the 05:00 cron), 1 ✅ received (median 2 min), 0 📢 relayed, 0 escalated.
 Feedback: main idea understood (avoid fire at critical hours); the message was too long and technical. Same day we shortened it to plain words, moved technical details behind a 📊 button, and prepared Quechua audio. Details: [`docs/FIELD_TEST.md`](docs/FIELD_TEST.md).
 
 ## 1. One-line pitch
@@ -61,7 +61,7 @@ Only what was built in the 24 hours is judged, so here is what the app does. ✅
 | The cycle runs by itself once per Cusco day when the app is opened (not a scheduled server job) | ✅ |
 | Explanation card (status, variables, why, source and time, uncertainty, advice) | ✅ |
 | Radio script (EN/ES) and SMS text | ✅ |
-| Phone simulator (SMS and voice call with transcript): **DEMO**, provisional Spanish audio (Quechua recording in progress), nothing is sent. Real voice/SMS: see the Twilio row below | ✅ |
+| Phone simulator (SMS and voice call with transcript): **DEMO**, Quechua recordings by a native speaker (initials only, consent recorded) for 21 phrases (greeting, the 5 communities, today/tomorrow, the hours 06–17 and "to"); the rest still provisional Spanish; nothing is sent. Real voice/SMS: see the Twilio row below | ✅ |
 | Willaq panel in the web app (assign, confirm, escalate): **DEMO** roles; the real flow is Telegram/call/SMS | ✅ |
 | **Real** Willaq channel on Telegram: 05:00 alert, ✅ confirmation and 📢 relayed buttons, reminder at 2 h and escalation at 4 h, anonymous /aviso notices (max 3 per chat per day), public anonymous log in the app — tested by the team; field test with volunteers on Dec 13 | ✅ |
 | Printable A5 card (SVG download) | ✅ |
@@ -158,7 +158,7 @@ Weather data by [Open-Meteo.com](https://open-meteo.com/).
 
 ## 8. What Nina Willay cannot do yet
 
-It is an experiment. The indicator is unvalidated and is not a fire probability (a first exploratory check found it too broad: see [`docs/VALIDATION.md`](docs/VALIDATION.md)), it never says it guarantees anything, hotspots are a historical replay, people and declarations are demo data, Quechua audio is a placeholder unless a native speaker recorded it, delivery was tested on real phones by the team and N volunteers on 13 Dec (Telegram; see [`docs/FIELD_TEST.md`](docs/FIELD_TEST.md)), SMS and voice calls are real but on a Twilio trial account (verified numbers only), and it does not replace authorities or firefighters. Burning agrarian waste is prohibited in Peru, and this tool is not a permit system. See [`docs/CANNOT_DO_YET.md`](docs/CANNOT_DO_YET.md) and [`docs/PRIVACY.md`](docs/PRIVACY.md).
+It is an experiment. The indicator is unvalidated and is not a fire probability (a first exploratory check found it too broad: see [`docs/VALIDATION.md`](docs/VALIDATION.md)), it never says it guarantees anything, hotspots are a historical replay, people and declarations are demo data, Quechua audio is a placeholder unless a native speaker recorded it, delivery was tested on real phones by the team and 4 volunteers on 13 Dec (Telegram; see [`docs/FIELD_TEST.md`](docs/FIELD_TEST.md)), SMS and voice calls are real but on a Twilio trial account (verified numbers only), and it does not replace authorities or firefighters. Burning agrarian waste is prohibited in Peru, and this tool is not a permit system. See [`docs/CANNOT_DO_YET.md`](docs/CANNOT_DO_YET.md) and [`docs/PRIVACY.md`](docs/PRIVACY.md).
 
 ## 9. Next steps and sustainability
 

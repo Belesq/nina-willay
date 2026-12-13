@@ -1,6 +1,6 @@
 # Field test with volunteers (Telegram Willaq channel)
 
-**Status: done on 13 Dec 2026. Informal first test with N people, not a validation.** N = number of volunteers, set by the team (same value as `FIELD_N` in `src/lib/fieldTest.js`).
+**Status: done on 13 Dec 2026. Informal first test with 5 people (4 volunteers + 1 community member), not a validation.**
 
 ## What we test
 
@@ -23,7 +23,7 @@ We do not record names, phone numbers or locations.
 |---|---|
 | Date of the alerts | 13 Dec 2026 |
 | Sent automatically or manually | **Manually** (`/api/daily` with `force=1`) for the test, not by the 05:00 cron |
-| Participants | N volunteers + 1 community member (brief meeting, verbal) |
+| Participants | 4 volunteers + 1 community member (brief meeting, verbal) |
 | Alerts sent / received (✅) / relayed (📢) / escalated | 7 / 1 / 0 / 0 (Calca 3, Urubamba 2, Ollantaytambo 2 sent) |
 | Median minutes to ✅ | 2 (one confirmation, Ollantaytambo) |
 | Voice / SMS in this test | 0 / 0 (Telegram only) |
@@ -44,4 +44,4 @@ We do not record names, phone numbers or locations.
 
 ## Not done yet
 
-Training session, WhatsApp channel, validation with community authorities. This was an informal first test with N people, not a validation.
+Training session, WhatsApp channel, validation with community authorities. This was an informal first test with 5 people (4 volunteers + 1 community member), not a validation.
