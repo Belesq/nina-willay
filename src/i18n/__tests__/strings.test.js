@@ -38,7 +38,7 @@ describe('interface dictionary', () => {
   it('keeps the required Spanish labels', () => {
     expect(es.badge.real).toBe('Datos reales');
     expect(es.badge.replay).toBe('Replay histórico');
-    expect(es.badge.temp).toBe('Audio temporal');
+    expect(es.badge.temp).toBe('Audio provisional');
     expect(es.badge.illustrative).toBe('Simulación ilustrativa');
     expect(es.badge.demo).toBe('Demo');
     expect(es.badge.experimental).toBe('Experimental');

@@ -33,13 +33,13 @@ This file mirrors the in-app "What Nina Willay cannot do yet" page (`src/compone
 - **Declarations, logs, Willaq events and people are demo data**, stored only in this browser (localStorage), with no shared register and no user accounts. The only server-side data belongs to the Telegram channel (see [PRIVACY.md](PRIVACY.md)).
 - **The Willaq is now a real Telegram channel, tested only by the team.** REAL now: the 05:00 Telegram alert, the ✅ confirmation and 📢 relayed buttons, the reminder at 2 h and escalation at 4 h, and the public anonymous log. Still SIMULATED: SMS, voice calls, the phone simulator and the Willaq panel with fictional people. A field test with volunteers is planned for Dec 13 (results in docs/FIELD_TEST.md); until then, only the team has used it.
 - **The 05:00 alert depends on free schedulers.** On the Vercel Hobby plan the daily job runs once a day and may fire any time within that hour; the 30-minute escalation check runs on GitHub Actions, which can be delayed. In the web app itself the cycle runs when the app is opened.
-- **SMS and voice calls are simulated** in the phone simulator. The web app cannot send any. If the demo video shows a real Twilio message or call, it was a one-time test to the team's own phone.
+- **Channel labels.** Telegram = REAL. Voice/SMS = REAL on a Twilio trial account (verified numbers only, trial notice at the start of each call). The in-app phone simulator = DEMO: it sends nothing. Offline mode = the last saved alert, not new weather.
 - **Willaq confirmations are recorded live only on Telegram, and only for our own test chats; they never verify that a warning reached every household.** Telegram alerts and ✅ confirmations are real and counted in the public log; voice calls and SMS run on a Twilio trial (verified numbers only). We did not test delivery with community phones, radios or networks, and offline mode only works after one visit with internet: it shows the last saved alert for a community, not new weather. We cannot show that a warning reached anyone in a community.
 - **No community user research yet.** We did not interview farmers or community leaders, and we have not tested the wording or the A5 card with them.
 
 ## Language
 
-- **Quechua audio is not recorded yet.** The phone simulator plays a Spanish synthetic voice or silence instead (labelled TEMP AUDIO). Only recordings by native speakers will count. Machine translation is not presented as reliable.
+- **Quechua audio is not recorded yet.** The phone simulator plays a Spanish synthetic voice or silence instead (labelled "Provisional Spanish audio (Quechua recording in progress)"). Only recordings by native speakers will count. Machine translation is not presented as reliable.
 - **The project name** ("nina" for fire, "willay" for to tell or warn) is still to be confirmed by a native speaker.
 - **The interface, radio script, SMS and A5 card are in English and Spanish.** The Spanish text was written with AI help and has not been reviewed with community leaders yet.
 

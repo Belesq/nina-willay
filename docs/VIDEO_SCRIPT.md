@@ -4,10 +4,10 @@ Judges stop watching at exactly 2:00, so we aim to finish at **1:55**. Narration
 
 **Rules for recording**
 - Use the deployed URL: https://nina-willay-five.vercel.app. Show the real app working, one full workflow, with no faked screens. If Open-Meteo fails while recording, show nothing fake: try again later.
-- Keep the REAL / DEMO / HISTORICAL REPLAY / TEMP AUDIO badges visible.
+- Keep the REAL / DEMO / HISTORICAL REPLAY / provisional-audio badges visible.
 - Never say "safe", and never suggest any hour is allowed. Say "hours to avoid any fire use" first, and "lowest-spread hours (information, not authorization)" only after.
 - Satellite data is always the "historical NASA FIRMS replay", never live.
-- Say clearly what is REAL (Telegram alert, ✅ confirmation, reminder and escalation, public anonymous log) and what is SIMULATED (SMS, voice calls, phone simulator, Willaq panel with demo people).
+- Say clearly what is REAL (Telegram alert, ✅ confirmation, reminder and escalation, public anonymous log) and what is REAL on a Twilio trial (voice/SMS, verified numbers only, trial notice at the start) and what is DEMO (the in-app phone simulator, the Willaq panel with demo people).
 - Put the source on screen as small text whenever a number appears.
 - Do not show real names or phone numbers. If you show a real Twilio message, use a team member's own phone, and blur the number.
 
@@ -19,7 +19,7 @@ Judges stop watching at exactly 2:00, so we aim to finish at **1:55**. Narration
 | **0:30–0:39** | **Today:** select **Calca**. Click **Run today's cycle**; the steps appear one after another: Forecaster, Verifier, Critic, Communicator. (The line "Ran automatically today at…" may be visible: the cycle also runs on the first opening of each day.) | "Pick Calca. One click runs today's cycle: forecaster, verifier, critic, communicator." |
 | **0:39–0:49** | Hourly chart with **REAL DATA** badge, source and timestamp, then the explanation card (status, variables, why, uncertainty, missing data). | "Weather is real hourly data from Open-Meteo, with source and time. Our experimental indicator shows why, and what's missing." |
 | **0:49–0:55** | The card headline in red: **"Avoid any fire use today: …"**, then the line below it: "If fire is used anyway — lowest-spread hours (information, not authorization)". Show the disclaimer and the legal note. | "First, the hours to avoid any fire. Lowest-spread hours are information, never permission." |
-| **0:55–1:06** | **Communicate** tab: radio script and SMS, then the **phone simulator** playing the voice call with transcript (**TEMP AUDIO** badge visible). Then press **ES** in the header: the whole interface switches to Spanish. | "It writes a radio script and an SMS, and simulates a voice call. The Quechua audio is a labeled placeholder. Everything switches to Spanish for community leaders." |
+| **0:55–1:06** | **Communicate** tab: radio script and SMS, then the **phone simulator** playing the voice call with transcript (**Provisional Spanish audio (Quechua recording in progress)** badge visible). Then press **ES** in the header: the whole interface switches to Spanish. | "It writes a radio script and an SMS, and simulates a voice call. The Quechua audio is a labeled placeholder. Everything switches to Spanish for community leaders." |
 | **1:06–1:13** | **REAL:** a team phone with @NinaWillayBot showing the 05:00 alert (hours to avoid first); tap **✅ Recibido**. Cut to **Communicate → "LIVE · Telegram"** with the count updated. The bot shows no names. | "This part is real: the Willaq gets the alert on Telegram at five a.m., confirms it, and it appears in a public, anonymous log." |
 | **1:13–1:22** | **Map & verify** tab: declare a burn on the map. A **HISTORICAL REPLAY** hotspot appears with its confidence level. Then open the **Bayes** view and change one assumption. | "Community notices are cross-checked against a historical NASA FIRMS replay, with confidence levels, never blame." |
 | **1:22–1:30** | **About** tab: the exploratory check. Small source line: "FIRMS replay, 1 Sep–31 Oct 2026, docs/VALIDATION.md". | "We tested it: every hotspot day scored High, but so did eighty-eight percent of all days. It isn't calibrated yet." |

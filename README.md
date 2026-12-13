@@ -50,7 +50,7 @@ Only what was built in the 24 hours is judged, so here is what the app does. ✅
 | The cycle runs by itself once per Cusco day when the app is opened (not a scheduled server job) | ✅ |
 | Explanation card (status, variables, why, source and time, uncertainty, advice) | ✅ |
 | Radio script (EN/ES) and SMS text | ✅ |
-| Phone simulator (SMS and voice call with transcript): **simulated**, TEMP audio, nothing is sent | ✅ |
+| Phone simulator (SMS and voice call with transcript): **DEMO**, provisional Spanish audio (Quechua recording in progress), nothing is sent. Real voice/SMS: see the Twilio row below | ✅ |
 | Willaq panel in the web app (assign, confirm, escalate): **simulated**, demo people | ✅ |
 | **Real** Willaq channel on Telegram: 05:00 alert, ✅ confirmation and 📢 relayed buttons, reminder at 2 h and escalation at 4 h, anonymous /aviso notices (max 3 per chat per day), public anonymous log in the app — tested by the team; field test with volunteers on Dec 13 | ✅ |
 | Printable A5 card (SVG download) | ✅ |
@@ -62,7 +62,7 @@ Only what was built in the 24 hours is judged, so here is what the app does. ✅
 | Protected-area layer (Machupicchu Historic Sanctuary) with proximity warning | ✅ |
 | Illustrative fire-spread simulation | ✅ |
 | Optional "Use my location" (rounded to ~1 km, never stored) | ✅ |
-| Installable app; offline it shows the last saved alert, labelled as not live | ✅ |
+| Installable app; offline = the last saved alert, labelled as not live | ✅ |
 | "What Nina Willay cannot do yet" page, privacy note, REAL/DEMO badges | ✅ |
 | Exploratory backtest against the FIRMS replay (not a validation; see below) | ✅ |
 | Four published fire-weather indices beside v0.1, thresholds pre-registered before the backtest | ✅ |
