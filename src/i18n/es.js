@@ -493,7 +493,7 @@ export default {
     satellite: {
       h: 'Datos satelitales',
       items: [
-        '<b>Los puntos de calor son un replay histórico, no datos en vivo.</b> Son detecciones reales de NASA FIRMS VIIRS del 3 de setiembre al 30 de octubre de 2026, cargadas desde un archivo del repositorio.',
+        '<b>Los puntos de calor son un replay histórico, no datos en vivo.</b> Son 671 detecciones reales de NASA FIRMS VIIRS del 1 de setiembre al 12 de diciembre de 2026 (la primera el 3 de setiembre, la última el 12 de diciembre), cargadas desde un archivo del repositorio. Los datos del satélite más antiguo (Suomi NPP) solo estaban disponibles hasta el 2 de noviembre.',
         '<b>Un punto de calor no es un incendio confirmado.</b> Los satélites pueden no ver quemas pequeñas o cortas, y las nubes o el humo pueden taparlas. La NASA recomienda no usar estos datos para decisiones tácticas a escala local.',
         '<b>El cruce es una demostración.</b> Si una declaración coincide con un punto de calor, se da un <em>nivel de confianza sobre la información</em>, nunca una culpa a una persona o comunidad. No se ha probado en campo.',
       ],

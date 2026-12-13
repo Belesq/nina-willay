@@ -494,7 +494,7 @@ export default {
     satellite: {
       h: 'Satellite data',
       items: [
-        '<b>Hotspots are a historical replay, not live.</b> They are real NASA FIRMS VIIRS detections from 3 September to 30 October 2026, loaded from a file in the repo.',
+        '<b>Hotspots are a historical replay, not live.</b> They are 671 real NASA FIRMS VIIRS detections for 1 September–12 December 2026 (first on 3 Sep, last on 12 Dec), loaded from a file in the repo. Older-satellite (Suomi NPP) data was only available through 2 November.',
         '<b>A hotspot is not a confirmed fire.</b> Satellites can miss small or short burns and can be blocked by cloud or smoke. NASA advises against tactical, local-scale use of these data.',
         '<b>The cross-check is a demonstration.</b> Matching a declaration to a hotspot gives a <em>confidence level for the information</em>, never blame on a person or community. It has not been tested in the field.',
       ],
