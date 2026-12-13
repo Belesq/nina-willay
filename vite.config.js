@@ -31,6 +31,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webp,geojson}'],
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api\//], // serverless functions are never answered by the service worker
         runtimeCaching: [],
         cleanupOutdatedCaches: true,
       },

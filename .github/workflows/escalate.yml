@@ -1,0 +1,25 @@
+name: Willaq escalation
+
+# Every 30 minutes: remind a Willaq after 2 h without "Recibido" and escalate to the backup after 4 h.
+# Needs two repository secrets: CRON_SECRET (same value as in Vercel) and APP_URL (https://nina-willay-five.vercel.app).
+# GitHub may delay scheduled runs by several minutes.
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  escalate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call /api/escalate
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          APP_URL: ${{ secrets.APP_URL }}
+        run: |
+          if [ -z "$CRON_SECRET" ] || [ -z "$APP_URL" ]; then echo "CRON_SECRET or APP_URL repository secret is missing"; exit 1; fi
+          curl -fsS --max-time 60 -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/escalate"
