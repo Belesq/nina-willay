@@ -47,7 +47,7 @@ export async function dailyHandler(req, deps) {
   const { store, tg } = deps;
   const clock = deps.now ?? Date.now;
   const iso = () => new Date(clock()).toISOString();
-  const summaryFor = deps.summaryFor ?? ((cid) => todaySummary(cid));
+  const summaryFor = deps.summaryFor ?? ((cid) => todaySummary(cid, { store: deps.store }));
   const force = req.query?.force === '1';
   const date = store.today();
   const run = { date, startedAt: iso(), automatic: !force, steps: [] };

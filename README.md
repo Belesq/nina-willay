@@ -4,6 +4,8 @@
 
 Built for the Blind Spot Hackathon 2026 (24 hours, team of four).
 
+**Resilience.** It uses open public sources; if one does not answer, the alert still goes out with the last saved data (Redis 48 h on the server, this device in the browser) and says the time: "Datos guardados de HH:MM (la fuente pública no responde ahora)".
+
 > **Name note.** Not related to ninawillay.earth (a historical fire-hotspot tracker made for NASA Space Apps 2026 in Moquegua). Same Quechua phrase by coincidence ('fire warning'); built from scratch during the Blind Spot Hackathon — see commit history from 12 Dec 2026, 13:00 Lima.
 >
 > *ES:* No tiene relación con ninawillay.earth (un registro histórico de puntos de calor hecho para NASA Space Apps 2026 en Moquegua). Mismo nombre quechua por coincidencia ('aviso de fuego'); construido desde cero durante el Blind Spot Hackathon — vea el historial de commits desde el 12 dic 2026, 13:00 Lima.

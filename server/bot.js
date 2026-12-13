@@ -52,7 +52,7 @@ export const alertButtons = (t, aid, cid) => ({
  */
 export async function handleUpdate(update, deps) {
   const { store, tg } = deps;
-  const summaryFor = deps.summaryFor ?? ((cid) => todaySummary(cid));
+  const summaryFor = deps.summaryFor ?? ((cid) => todaySummary(cid, { store: deps.store }));
   const msg = update?.message;
   const cb = update?.callback_query;
   const chatId = msg?.chat?.id ?? cb?.message?.chat?.id;

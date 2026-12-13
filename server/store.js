@@ -244,6 +244,13 @@ export function createStore(r, now = () => Date.now()) {
 
     /** The 05:00 forecast facts for a community and day (gust, min RH, avoid hours). No personal data. */
     /** Public log of the last automatic 05:00 cycle (no chat ids, no numbers). */
+    // Last good weather per community (48 h): the alert still goes out, with its time, if Open-Meteo does not answer.
+    async saveWeather(cid, weather) {
+      await r.set(`${P}wx:${cid}`, { savedAt: now(), weather }, { ex: 48 * 3600 });
+    },
+    async lastWeather(cid) {
+      return (await r.get(`${P}wx:${cid}`)) ?? null;
+    },
     async saveRun(run) {
       await r.set(`${P}run:last`, run, { ex: TTL_S });
     },
