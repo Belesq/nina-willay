@@ -7,3 +7,6 @@ dist
 *.log
 .claude/
 .vite/
+
+.vercel
+.env*
